@@ -11,6 +11,11 @@
 | Chave pública (front) | publishable key em Settings → API; localmente em `.env.cloud-dev` (não versionado) |
 | Senha do banco | gerada aleatoriamente e não registrada; redefinir no painel (Database → Settings) se for necessária |
 
+## Front de homologação
+
+- URL: https://boi-delivery-portal-hml.netlify.app · variáveis públicas `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` definidas na Netlify (escopo de build).
+- Verificado: rota SPA (`/convite` → 200), cabeçalhos de segurança e login conectado ao Supabase sem erros de console.
+
 ## Configurado
 
 - **Migrations:** 6 aplicadas via Management API (`scripts/cloud-migrate.mjs`), com histórico em `supabase_migrations.schema_migrations`.
@@ -27,7 +32,7 @@
 
 ## Pendências
 
-1. **Primeiro superadmin:** precisa do e-mail de quem administrará o painel.
+1. **Primeiro superadmin:** convite enviado em 10/12/2026 para o e-mail indicado pelo responsável (`scripts/bootstrap-superadmin.mjs`). O Auth aceitou o envio pelo SMTP da Hostinger. Vínculo e convite ficam pendentes até o aceite (expira em 17/12/2026); o MFA é exigido no primeiro acesso ao painel.
 2. **E-mail:** SMTP da Hostinger configurado em 10/12/2026. Falta um envio real de teste (primeiro convite). Recomendações: trocar a senha da caixa, que foi enviada pelo chat, e redigitá-la direto no painel da Supabase (Authentication → Emails → SMTP); evoluir o DMARC para `p=quarantine` após monitorar a entrega.
-3. **Front publicado:** os links de convite e recuperação apontam para `127.0.0.1:5173`. Um deploy de homologação (ex.: Netlify) exige autorização. Depois dele, atualizar `site_url`, redirects e `APP_SITE_URL`.
+3. **Front de homologação publicado** (autorizado em 10/12/2026): https://boi-delivery-portal-hml.netlify.app (Netlify, equipe "Prime2B Dev.", projeto `boi-delivery-portal-hml`). `site_url`, redirects e `APP_SITE_URL`/`APP_ALLOWED_ORIGINS` apontam para ele. Cabeçalhos: CSP, HSTS, X-Frame-Options DENY, nosniff, noindex (`netlify.toml`). O deploy foi feito por upload manual; ligar o deploy contínuo pelo GitHub exige instalar o app da Netlify no repositório.
 4. **Rotação do token de acesso:** o token pessoal salvo no ambiente tem acesso a toda a organização Prime2B. Recomenda-se revogá-lo no painel ao fim da configuração, ou usar um token de escopo menor quando disponível.
