@@ -31,4 +31,4 @@ Plano e critérios: `docs/p1/plano.md`. Ambiente: Supabase local (sem nuvem, sem
 - [x] Projeto Supabase em nuvem `boi-delivery-portal-dev` (sa-east-1) criado com autorização; migrations, Auth, função e paridade de segurança verificados (`docs/p1/nuvem.md`)
 - [x] Grants determinísticos (migration `harden_grants`) após achado de privilégios padrão na nuvem
 - [x] SMTP Hostinger configurado; front de homologação na Netlify (https://boi-delivery-portal-hml.netlify.app); convite do primeiro superadmin enviado
-- [ ] Aceite do convite e cadastro do MFA pelo superadmin (ação do responsável)
+- [x] Primeiro superadmin cadastrado pelo responsável em 10/12/2026 (aceite + MFA; informado pelo responsável, não verificado no banco após a revogação do token)
