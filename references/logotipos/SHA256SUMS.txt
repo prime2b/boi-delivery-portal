@@ -1,0 +1,3 @@
+cd835cca8fe4df06dc6b516d27e1b239a696b89d2d5c539d8bc37ded8cedfb9e  icone-app.png
+ad958875d446b3b9243a4b3b98b05e7d830df52bda8c31a28737ddd91a1fc7b2  logo-branco-amarelo.png
+2901c7cf17d9a237d5b8d78c0becd397568b46b25127a434e2a69a45d223318c  logo-vermelho-amarelo.png

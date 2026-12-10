@@ -5,5 +5,7 @@
 - [x] Inventário CSV e pré-visualizações de referências organizados em `references/`.
 - [x] Site oficial inspecionado em Chromium (Inter + Nunito via Google Fonts; ver relatório da sessão). Registro formal em `docs/decisions/` fica para a P0.
 - [ ] Repositório GitHub `boi-delivery-portal`: **não criado** — API de criação bloqueada na sessão (ver relatório).
-- [ ] Originais dos logotipos e das 19 imagens selecionadas: **ausentes** (ver `references/LEIA-ME.md`).
+- [x] PNG originais dos logotipos/ícone recebidos e versionados (10/12/2026).
+- [ ] 19 imagens de marketing originais: **ausentes** (ver `references/LEIA-ME.md`).
+- [x] Esqueleto de diretórios conforme PRD §8 criado (sem código, sem dependências instaladas; stack a validar na P0).
 - [ ] P0 **não iniciada**; aguarda autorização.
