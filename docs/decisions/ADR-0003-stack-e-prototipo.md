@@ -1,6 +1,6 @@
 # ADR-0003 — Versões da stack e abordagem do protótipo P0
 
-- **Status:** proposto · **Data:** 10/12/2026 · **Fase:** P0
+- **Status:** aceito (P0 aprovada em 10/12/2026) · **Data:** 10/12/2026 · **Fase:** P0
 
 ## Contexto
 O PRD propõe React + TypeScript + Vite, React Router, Tailwind + shadcn/ui, TanStack Query, React Hook Form + Zod, Supabase, Netlify, Vitest e Playwright, e pede validar versões antes de implementar.

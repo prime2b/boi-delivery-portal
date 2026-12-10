@@ -1,0 +1,27 @@
+{
+  "name": "boi-delivery-portal",
+  "version": "1.0.0",
+  "description": "Extraia o pacote na raiz do projeto e abra essa pasta no Claude Code. Leia `CLAUDE.md`, `docs/PRD.md` e `docs/DESIGN_SYSTEM.md`. Inicie exclusivamente P0, usando os arquivos fornecidos e o site oficial. Não inicie P1 ou faça deploy sem aprovação.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prime2b/boi-delivery-portal.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/prime2b/boi-delivery-portal/issues"
+  },
+  "homepage": "https://github.com/prime2b/boi-delivery-portal#readme",
+  "devDependencies": {
+    "supabase": "^3.6.0"
+  }
+}

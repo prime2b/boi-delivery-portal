@@ -17,5 +17,7 @@ Branch `claude/p0`. Resumo, verificações, riscos, rollback e checklist em `doc
 - [x] Capturas 360/768/1024/1440 (72 telas) + axe: 0 violações, 0 rolagem horizontal
 - [x] Arquitetura (`docs/architecture.md`), ERD (`docs/p0/erd.md`), ADR-0003 (stack) e ADR-0004 (spikes)
 - [x] Backlog P1–P9 (`docs/p0/backlog.md`)
-- [ ] **Aprovação visual e técnica do responsável** (gate P0)
-- [ ] P1 não iniciada; aguarda autorização
+- [x] **P0 aprovada pelo responsável** em 10/12/2026 (login revisado: imagem full em coluna, sem divisão ondulada)
+
+## P1 — Fundação (autorizada em 10/12/2026)
+Plano e critérios: `docs/p1/plano.md`. Ambiente: Supabase local (sem nuvem, sem custo).

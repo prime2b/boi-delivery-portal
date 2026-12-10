@@ -1,6 +1,6 @@
 # ADR-0004 — Provedores e bibliotecas pendentes de spike
 
-- **Status:** proposto (decisões adiadas com critério explícito) · **Data:** 10/12/2026
+- **Status:** aceito (P0 aprovada em 10/12/2026) · **Data:** 10/12/2026
 
 Nenhum recurso externo foi criado, nenhuma API paga foi chamada e nenhuma credencial foi solicitada na P0.
 

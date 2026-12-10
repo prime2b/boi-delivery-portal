@@ -1,6 +1,6 @@
 # ADR-0002 — Tokens de design provisórios
 
-- **Status:** proposto · **Data:** 10/12/2026 · **Fase:** P0
+- **Status:** aceito (P0 aprovada em 10/12/2026) · **Data:** 10/12/2026 · **Fase:** P0
 - **Implementação de referência:** `prototype/src/styles/tokens.css` · **Contraste:** `docs/p0/contraste.md` (gerado por `scripts/contrast.py`)
 
 ## Decisão proposta

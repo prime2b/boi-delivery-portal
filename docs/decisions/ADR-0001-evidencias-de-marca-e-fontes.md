@@ -1,7 +1,6 @@
 # ADR-0001 — Evidências de marca e fontes provisórias
 
-- **Status:** proposto (aguarda aprovação do responsável)
-- **Data:** 10/12/2026 · **Fase:** P0
+- **Status:** aceito (P0 aprovada em 10/12/2026) · **Data:** 10/12/2026 · **Fase:** P0
 
 ## Contexto
 O DESIGN_SYSTEM pede que, antes de fechar a P0, o site oficial seja inspecionado em navegador (estilos computados, fontes carregadas, cores) e que divergências sejam registradas. Não há manual de marca nem fontes licenciadas.

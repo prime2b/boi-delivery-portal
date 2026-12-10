@@ -5,3 +5,9 @@ node_modules/
 dist/
 *.zip
 references/marketing/originais/
+.env.local
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+test-results/
+playwright-report/
