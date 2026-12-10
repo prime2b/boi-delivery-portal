@@ -5,7 +5,85 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_logs": {
+            "assessment_attempts": {
+                  Row: {
+                    "answers": NonNullable<Json>,"assessment_id": string,"course_id": string,"id": string,"passed": boolean,"score": number,"submitted_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers": NonNullable<Json>,"assessment_id": string,"course_id": string,"id"?: string,"passed": boolean,"score": number,"submitted_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"assessment_id"?: string,"course_id"?: string,"id"?: string,"passed"?: boolean,"score"?: number,"submitted_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assessment_attempts_assessment_id_fkey"
+      columns: ["assessment_id"]
+isOneToOne: false
+      referencedRelation: "assessments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assessment_attempts_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assessment_attempts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assessment_questions": {
+                  Row: {
+                    "assessment_id": string,"correct_index": number,"id": string,"options": NonNullable<Json>,"position": number,"prompt": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessment_id": string,"correct_index": number,"id"?: string,"options": NonNullable<Json>,"position": number,"prompt": string
+                  }
+                  Update: {
+                    "assessment_id"?: string,"correct_index"?: number,"id"?: string,"options"?: NonNullable<Json>,"position"?: number,"prompt"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assessment_questions_assessment_id_fkey"
+      columns: ["assessment_id"]
+isOneToOne: false
+      referencedRelation: "assessments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assessments": {
+                  Row: {
+                    "course_id": string,"created_at": string,"created_by": string | null,"id": string,"max_attempts": number,"min_score": number,"status": string,"title": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"max_attempts"?: number,"min_score"?: number,"status"?: string,"title"?: string,"version": number
+                  }
+                  Update: {
+                    "course_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"max_attempts"?: number,"min_score"?: number,"status"?: string,"title"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assessments_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assessments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_logs": {
                   Row: {
                     "action": string,"actor_id": string | null,"correlation_id": string | null,"created_at": string,"entity": string,"entity_id": string | null,"franchise_id": string | null,"id": number,"summary": NonNullable<Json>
                   }
@@ -85,6 +163,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"certificates": {
+                  Row: {
+                    "attempt_id": string | null,"code": string,"course_id": string,"id": string,"issued_at": string,"score": number | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt_id"?: string | null,"code": string,"course_id": string,"id"?: string,"issued_at"?: string,"score"?: number | null,"user_id": string
+                  }
+                  Update: {
+                    "attempt_id"?: string | null,"code"?: string,"course_id"?: string,"id"?: string,"issued_at"?: string,"score"?: number | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "certificates_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "assessment_attempts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "certificates_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"content_audiences": {
                   Row: {
                     "content_id": string,"content_type": string,"created_at": string,"id": string,"kind": string,"target_id": string | null,"target_role": string | null
@@ -103,6 +213,72 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "roles"
       referencedColumns: ["key"]
+    }
+                  ]
+                },"course_modules": {
+                  Row: {
+                    "course_id": string,"id": string,"position": number,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"id"?: string,"position"?: number,"title": string
+                  }
+                  Update: {
+                    "course_id"?: string,"id"?: string,"position"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "course_modules_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"course_prerequisites": {
+                  Row: {
+                    "course_id": string,"requires_course_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"requires_course_id": string
+                  }
+                  Update: {
+                    "course_id"?: string,"requires_course_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "course_prerequisites_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "course_prerequisites_requires_course_id_fkey"
+      columns: ["requires_course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"courses": {
+                  Row: {
+                    "cover_path": string | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"position": number,"published_at": string | null,"required": boolean,"status": string,"title": string,"track": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"position"?: number,"published_at"?: string | null,"required"?: boolean,"status"?: string,"title": string,"track"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "cover_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"position"?: number,"published_at"?: string | null,"required"?: boolean,"status"?: string,"title"?: string,"track"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "courses_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"departments": {
@@ -417,6 +593,90 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lesson_materials": {
+                  Row: {
+                    "course_id": string,"created_at": string,"file_name": string,"id": string,"lesson_id": string,"mime": string,"size_bytes": number,"storage_path": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"created_at"?: string,"file_name": string,"id"?: string,"lesson_id": string,"mime": string,"size_bytes": number,"storage_path": string,"title": string
+                  }
+                  Update: {
+                    "course_id"?: string,"created_at"?: string,"file_name"?: string,"id"?: string,"lesson_id"?: string,"mime"?: string,"size_bytes"?: number,"storage_path"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lesson_materials_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lesson_materials_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lesson_progress": {
+                  Row: {
+                    "completed_at": string | null,"course_id": string,"lesson_id": string,"seconds_watched": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"course_id": string,"lesson_id": string,"seconds_watched"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"course_id"?: string,"lesson_id"?: string,"seconds_watched"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lesson_progress_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lesson_progress_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lesson_progress_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lessons": {
+                  Row: {
+                    "captions_path": string | null,"content": string | null,"course_id": string,"created_at": string,"duration_seconds": number | null,"id": string,"module_id": string,"position": number,"title": string,"updated_at": string,"video_path": string | null,"video_provider": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "captions_path"?: string | null,"content"?: string | null,"course_id": string,"created_at"?: string,"duration_seconds"?: number | null,"id"?: string,"module_id": string,"position"?: number,"title": string,"updated_at"?: string,"video_path"?: string | null,"video_provider"?: string
+                  }
+                  Update: {
+                    "captions_path"?: string | null,"content"?: string | null,"course_id"?: string,"created_at"?: string,"duration_seconds"?: number | null,"id"?: string,"module_id"?: string,"position"?: number,"title"?: string,"updated_at"?: string,"video_path"?: string | null,"video_provider"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lessons_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lessons_module_id_fkey"
+      columns: ["module_id"]
+isOneToOne: false
+      referencedRelation: "course_modules"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "activated_at": string | null,"created_at": string,"created_by": string | null,"franchise_id": string | null,"id": string,"revoked_at": string | null,"revoked_by": string | null,"role_id": string,"status": string,"updated_at": string,"user_id": string
@@ -476,6 +736,148 @@ isOneToOne: false
                     {
       foreignKeyName: "notifications_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"onboarding_assignments": {
+                  Row: {
+                    "assigned_by": string | null,"completed_at": string | null,"created_at": string,"franchise_id": string,"id": string,"owner_id": string | null,"start_date": string,"status": string,"template_version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_by"?: string | null,"completed_at"?: string | null,"created_at"?: string,"franchise_id": string,"id"?: string,"owner_id"?: string | null,"start_date"?: string,"status"?: string,"template_version_id": string
+                  }
+                  Update: {
+                    "assigned_by"?: string | null,"completed_at"?: string | null,"created_at"?: string,"franchise_id"?: string,"id"?: string,"owner_id"?: string | null,"start_date"?: string,"status"?: string,"template_version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "onboarding_assignments_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "onboarding_assignments_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "onboarding_assignments_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "onboarding_assignments_template_version_id_fkey"
+      columns: ["template_version_id"]
+isOneToOne: false
+      referencedRelation: "onboarding_template_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"onboarding_progress": {
+                  Row: {
+                    "assignment_id": string,"completed_at": string | null,"completed_by": string | null,"evidence_name": string | null,"evidence_path": string | null,"note": string | null,"review_note": string | null,"status": string,"step_id": string,"updated_at": string,"validated_at": string | null,"validated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignment_id": string,"completed_at"?: string | null,"completed_by"?: string | null,"evidence_name"?: string | null,"evidence_path"?: string | null,"note"?: string | null,"review_note"?: string | null,"status": string,"step_id": string,"updated_at"?: string,"validated_at"?: string | null,"validated_by"?: string | null
+                  }
+                  Update: {
+                    "assignment_id"?: string,"completed_at"?: string | null,"completed_by"?: string | null,"evidence_name"?: string | null,"evidence_path"?: string | null,"note"?: string | null,"review_note"?: string | null,"status"?: string,"step_id"?: string,"updated_at"?: string,"validated_at"?: string | null,"validated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "onboarding_progress_assignment_id_fkey"
+      columns: ["assignment_id"]
+isOneToOne: false
+      referencedRelation: "onboarding_assignments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "onboarding_progress_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "onboarding_progress_step_id_fkey"
+      columns: ["step_id"]
+isOneToOne: false
+      referencedRelation: "onboarding_steps"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "onboarding_progress_validated_by_fkey"
+      columns: ["validated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"onboarding_steps": {
+                  Row: {
+                    "description": string | null,"due_days": number | null,"id": string,"link_id": string | null,"link_type": string,"needs_evidence": boolean,"phase": string,"position": number,"required": boolean,"title": string,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description"?: string | null,"due_days"?: number | null,"id"?: string,"link_id"?: string | null,"link_type"?: string,"needs_evidence"?: boolean,"phase": string,"position": number,"required"?: boolean,"title": string,"version_id": string
+                  }
+                  Update: {
+                    "description"?: string | null,"due_days"?: number | null,"id"?: string,"link_id"?: string | null,"link_type"?: string,"needs_evidence"?: boolean,"phase"?: string,"position"?: number,"required"?: boolean,"title"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "onboarding_steps_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "onboarding_template_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"onboarding_template_versions": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"template_id": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"template_id": string,"version": number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"template_id"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "onboarding_template_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "onboarding_template_versions_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "onboarding_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"onboarding_templates": {
+                  Row: {
+                    "archived": boolean,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "onboarding_templates_created_by_fkey"
+      columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -812,6 +1214,14 @@ isOneToOne: false
 "archive_feed_post":
 { Args: { "p_post": string }; Returns: undefined
                            },
+"assessment_answer_key":
+{ Args: { "p_assessment": string }; Returns: {
+              "correct_index": number,"q_position": number
+            }[]
+                           },
+"assign_onboarding":
+{ Args: { "p_franchise": string,"p_owner"?: string,"p_start"?: string,"p_version": string }; Returns: string
+                           },
 "assign_ticket":
 { Args: { "p_assignee": string,"p_ticket": string }; Returns: undefined
                            },
@@ -821,11 +1231,19 @@ isOneToOne: false
 "change_ticket_status":
 { Args: { "p_status": string,"p_ticket": string }; Returns: undefined
                            },
+"complete_onboarding_step":
+{ Args: { "p_assignment": string,"p_note"?: string,"p_step": string }; Returns: undefined
+                           },
 "confirm_document_read":
 { Args: { "p_version": string }; Returns: undefined
                            },
 "confirm_feed_read":
 { Args: { "p_version": string }; Returns: undefined
+                           },
+"course_progress_report":
+{ Args: { "p_course": string }; Returns: {
+              "attempts": number,"best_score": number,"certificate_code": string,"certified_at": string,"franchise_name": string,"full_name": string,"lessons_done": number,"lessons_total": number,"user_id": string
+            }[]
                            },
 "create_invitation":
 { Args: { "p_email": string,"p_franchise": string,"p_role_key": string,"p_user": string }; Returns: string
@@ -864,6 +1282,16 @@ isOneToOne: false
               "franchise_id": string,"franchise_name": string,"membership_id": string,"permissions": (string)[],"region_id": string,"role_key": string,"role_name": string,"role_scope": string,"status": string
             }[]
                            },
+"onboarding_assignments_summary":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "assignment_id": string,"awaiting_validation": number,"franchise_id": string,"franchise_name": string,"overdue": number,"required_done": number,"required_total": number,"start_date": string,"status": string,"template_name": string,"version": number
+            }[]
+                           },
+"onboarding_overview":
+{ Args: { "p_assignment": string }; Returns: {
+              "completed_at": string,"description": string,"due_date": string,"evidence_name": string,"link_id": string,"link_type": string,"needs_evidence": boolean,"note": string,"phase": string,"required": boolean,"review_note": string,"status": string,"step_id": string,"step_position": number,"title": string
+            }[]
+                           },
 "publish_campaign":
 { Args: { "p_campaign": string }; Returns: undefined
                            },
@@ -872,6 +1300,9 @@ isOneToOne: false
                            },
 "publish_feed_post":
 { Args: { "p_post": string,"p_publish_at"?: string }; Returns: undefined
+                           },
+"publish_onboarding_version":
+{ Args: { "p_steps": Json,"p_template": string }; Returns: string
                            },
 "rate_ticket":
 { Args: { "p_comment"?: string,"p_rating": number,"p_ticket": string }; Returns: undefined
@@ -882,8 +1313,20 @@ isOneToOne: false
 "review_feed_post":
 { Args: { "p_decision": string,"p_note"?: string,"p_post": string }; Returns: undefined
                            },
+"review_onboarding_evidence":
+{ Args: { "p_approve": boolean,"p_assignment": string,"p_note"?: string,"p_step": string }; Returns: undefined
+                           },
+"save_assessment":
+{ Args: { "p_course": string,"p_max_attempts": number,"p_min_score": number,"p_questions": Json,"p_title": string }; Returns: string
+                           },
 "save_feed_draft":
 { Args: { "p_body": string,"p_cta_label": string,"p_cta_route": string,"p_must_read": boolean,"p_pinned"?: boolean,"p_post": string,"p_title": string,"p_type": string }; Returns: string
+                           },
+"save_lesson_progress":
+{ Args: { "p_completed"?: boolean,"p_lesson": string,"p_seconds": number }; Returns: undefined
+                           },
+"set_course_status":
+{ Args: { "p_course": string,"p_status": string }; Returns: undefined
                            },
 "set_document_status":
 { Args: { "p_document": string,"p_status": string }; Returns: undefined
@@ -894,8 +1337,24 @@ isOneToOne: false
 "set_membership_status":
 { Args: { "p_membership": string,"p_status": string }; Returns: undefined
                            },
+"set_onboarding_status":
+{ Args: { "p_assignment": string,"p_status": string }; Returns: undefined
+                           },
+"submit_assessment":
+{ Args: { "p_answers": (number)[],"p_assessment": string }; Returns: {
+              "attempts_used": number,"certificate_code": string,"max_attempts": number,"passed": boolean,"score": number
+            }[]
+                           },
 "submit_feed_post":
 { Args: { "p_post": string }; Returns: undefined
+                           },
+"submit_onboarding_evidence":
+{ Args: { "p_assignment": string,"p_file_name": string,"p_note"?: string,"p_path": string,"p_step": string }; Returns: undefined
+                           },
+"verify_certificate":
+{ Args: { "p_code": string }; Returns: {
+              "course": string,"holder": string,"issued_at": string,"score": number
+            }[]
                            }
           }
           Enums: {
