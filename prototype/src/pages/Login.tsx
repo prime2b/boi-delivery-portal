@@ -15,20 +15,6 @@ function Star({ className }: { className: string }) {
   );
 }
 
-// Borda ondulada (faixa amarela + recorte creme), inspirada nas ondas das peças.
-function Wave() {
-  const wave = (x: number) => {
-    let d = `M${x} 0`;
-    for (let y = 0; y < 1000; y += 100) d += ` Q${x - 14} ${y + 25} ${x} ${y + 50} T${x} ${y + 100}`;
-    return d;
-  };
-  return (
-    <svg className="lg-wave" viewBox="0 0 36 1000" preserveAspectRatio="none" aria-hidden="true">
-      <path d={`${wave(18)} L36 1000 L36 0 Z`} />
-      <path d={`${wave(30)} L36 1000 L36 0 Z`} />
-    </svg>
-  );
-}
 
 export default function Login() {
   const nav = useNavigate();
@@ -69,7 +55,6 @@ export default function Login() {
             <li>Boi Conecta</li><li>Marketing Studio</li><li>Boi Ensina</li><li>Boi IA</li>
           </ul>
         </div>
-        <Wave />
       </section>
 
       <main className="lg-panel">
