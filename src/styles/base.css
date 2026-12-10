@@ -328,3 +328,17 @@ tr:last-child td { border-bottom: 0; }
 .banner-hero { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--brand-primary); color: var(--brand-on-primary); min-height: 220px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .banner-hero img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 767px) { .banner-hero { grid-template-columns: minmax(0, 1fr); } .banner-hero img { max-height: 200px; } }
+
+/* ---------- Certificado (P3) ---------- */
+.certificate { background: var(--surface); border: 10px solid var(--cream); outline: 2px solid var(--brand-primary); outline-offset: -18px; border-radius: var(--radius-lg); padding: 56px 40px; text-align: center; display: flex; flex-direction: column; gap: 12px; max-width: 900px; }
+.cert-eyebrow { font-size: var(--text-xs); letter-spacing: .24em; text-transform: uppercase; color: var(--brand-primary); font-weight: 700; }
+.cert-text { color: var(--text-muted); }
+.cert-name { font-size: clamp(1.8rem, 4vw, 2.8rem); color: var(--brand-primary); }
+.cert-course { font-size: var(--text-xl); }
+.cert-code { font-size: var(--text-xs); color: var(--text-muted); margin-top: 16px; }
+@media print {
+  .sidebar, .header, .skip-link, .no-print, .demo-bar { display: none !important; }
+  .shell { display: block; background: none; }
+  .content { padding: 0; max-width: none; }
+  .certificate { border-color: #f8e9da; box-shadow: none; }
+}

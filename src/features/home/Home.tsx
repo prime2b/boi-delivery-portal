@@ -7,6 +7,7 @@ import { fmtDateTime } from '../../lib/format';
 import { LoadingRows, StateBox } from '../../components/ui';
 import { useSignedUrl } from './useSignedUrl';
 import FeedList from '../conecta/FeedList';
+import { JourneyCard, LearningCard } from './LearningCards';
 
 type Banner = { id: string; title: string; subtitle: string | null; image_path: string | null; link_route: string | null; link_label: string | null };
 
@@ -84,6 +85,8 @@ export default function Home() {
         </div>
 
         <aside className="stack">
+          <JourneyCard />
+          <LearningCard />
           <section className="card card-pad" aria-labelledby="notif-titulo">
             <div className="row-between"><h2 id="notif-titulo" style={{ fontSize: 'var(--text-md)' }}>Notificações</h2><Link to="/portal/notificacoes" className="small">Ver todas</Link></div>
             {notifications.isPending ? <LoadingRows rows={2} /> : (notifications.data ?? []).length === 0 ? <p className="small muted" style={{ marginTop: 8 }}>Tudo em dia.</p> : (

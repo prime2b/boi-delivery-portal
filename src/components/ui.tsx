@@ -97,3 +97,11 @@ export function StatusBadge({ status }: { status: string }) {
   const [label, tone] = map[status] ?? [status, ''];
   return <span className={`badge ${tone}`}>{label}</span>;
 }
+
+export function Progress({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="progress" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+      <span style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+    </div>
+  );
+}

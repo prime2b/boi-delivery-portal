@@ -13,3 +13,4 @@ test-results/
 playwright-report/
 .env.cloud-dev
 .netlify
+*.tsbuildinfo

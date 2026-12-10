@@ -32,6 +32,12 @@ import Marketing from '../features/marketing/Marketing';
 import CampanhaDetalhe from '../features/marketing/CampanhaDetalhe';
 import { ConectaDetalhe, ConectaLista } from '../features/conecta/Conecta';
 import { AtendimentoLista, ChamadoDetalhe } from '../features/atendimento/Atendimento';
+import Ensina from '../features/ensina/Ensina';
+import Curso from '../features/ensina/Curso';
+import Aula from '../features/ensina/Aula';
+import Avaliacao from '../features/ensina/Avaliacao';
+import Certificado from '../features/ensina/Certificado';
+import Jornada from '../features/jornada/Jornada';
 
 function Splash() {
   return <div className="full-center" aria-busy="true"><p className="muted">Carregando…</p></div>;
@@ -103,6 +109,12 @@ export default function App() {
               <Route path="/portal/conecta/:id" element={<ConectaDetalhe />} />
               <Route path="/portal/atendimento" element={<AtendimentoLista />} />
               <Route path="/portal/atendimento/:id" element={<ChamadoDetalhe />} />
+              <Route path="/portal/ensina" element={<Ensina />} />
+              <Route path="/portal/ensina/:id" element={<Curso />} />
+              <Route path="/portal/ensina/:id/aula/:lessonId" element={<Aula />} />
+              <Route path="/portal/ensina/:id/avaliacao" element={<Avaliacao />} />
+              <Route path="/portal/certificados/:code" element={<Certificado />} />
+              <Route path="/portal/jornada" element={<Jornada />} />
               <Route path="/portal/em-breve/:modulo" element={<SoonRoute area="portal" />} />
             </Route>
             <Route element={<RequireNetwork />}>

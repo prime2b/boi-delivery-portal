@@ -50,14 +50,14 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     { items: [
       { to: '/portal', label: 'Início', icon: Home, end: true },
       { to: '/portal/conecta', label: 'Boi Conecta', icon: Rss },
-      { to: '/portal/em-breve/jornada', label: 'Minha jornada', icon: Route, soon: 'P3' },
+      { to: '/portal/jornada', label: 'Minha jornada', icon: Route },
     ] },
     { title: 'Recursos', items: [
       { to: '/portal/em-breve/oportunidades', label: 'Oportunidades', icon: Map, soon: 'P6' },
       { to: '/portal/documentos', label: 'Documentos', icon: FileText },
       { to: '/portal/marketing', label: 'Marketing', icon: Megaphone },
       { to: '/portal/em-breve/studio', label: 'Marketing Studio', icon: Wand2, soon: 'P5' },
-      { to: '/portal/em-breve/ensina', label: 'Boi Ensina', icon: BookOpen, soon: 'P3' },
+      { to: '/portal/ensina', label: 'Boi Ensina', icon: BookOpen },
       { to: '/portal/em-breve/ia', label: 'Boi IA', icon: Bot, soon: 'P4' },
     ] },
     { title: 'Minha franquia', items: [
