@@ -16,6 +16,7 @@
 - **Migrations:** 6 aplicadas via Management API (`scripts/cloud-migrate.mjs`), com histórico em `supabase_migrations.schema_migrations`.
 - **Auth:** cadastro público desligado; senha ≥ 10 com maiúscula, minúscula e número; MFA TOTP (cadastro e verificação) ativo e incluído no plano; modelos de e-mail de convite e recuperação em pt-BR; `site_url` e redirects apontando para o app local (`http://127.0.0.1:5173`) até existir um front publicado.
 - **Edge Function:** `invite-member` v1 ativa (`verify_jwt: false`, o token é validado na própria função). Secrets: `APP_SITE_URL` e `APP_ALLOWED_ORIGINS`.
+- **E-mail (SMTP próprio):** Hostinger, `smtp.hostinger.com:465` (SSL), remetente `nao-responda@boidelivery.com.br`, nome "Portal do Franqueado Boi Delivery", até 60 e-mails/hora. A senha fica só na configuração do Auth, nunca no repositório. Domínio verificado por DNS público: SPF `include:_spf.mail.hostinger.com` ✔, DKIM `hostingermail-a/b/c` ✔, DMARC `p=none` (só monitoramento).
 - **Storage:** bucket privado `banners` (5 MB; WebP, PNG, JPG), criado pela migration.
 
 ## Verificação (10/12/2026)
@@ -27,6 +28,6 @@
 ## Pendências
 
 1. **Primeiro superadmin:** precisa do e-mail de quem administrará o painel.
-2. **E-mail:** o SMTP padrão da Supabase só entrega para membros da equipe da organização e tem limite baixo. Para convidar franqueados é preciso um SMTP próprio (ex.: Resend), com domínio verificado e autorização.
+2. **E-mail:** SMTP da Hostinger configurado em 10/12/2026. Falta um envio real de teste (primeiro convite). Recomendações: trocar a senha da caixa, que foi enviada pelo chat, e redigitá-la direto no painel da Supabase (Authentication → Emails → SMTP); evoluir o DMARC para `p=quarantine` após monitorar a entrega.
 3. **Front publicado:** os links de convite e recuperação apontam para `127.0.0.1:5173`. Um deploy de homologação (ex.: Netlify) exige autorização. Depois dele, atualizar `site_url`, redirects e `APP_SITE_URL`.
 4. **Rotação do token de acesso:** o token pessoal salvo no ambiente tem acesso a toda a organização Prime2B. Recomenda-se revogá-lo no painel ao fim da configuração, ou usar um token de escopo menor quando disponível.
