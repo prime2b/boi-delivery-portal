@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { fmtDateTime } from '../../lib/format';
 import { LoadingRows, StateBox } from '../../components/ui';
 import { useSignedUrl } from './useSignedUrl';
+import FeedList from '../conecta/FeedList';
 
 type Banner = { id: string; title: string; subtitle: string | null; image_path: string | null; link_route: string | null; link_label: string | null };
 
@@ -77,8 +78,8 @@ export default function Home() {
             </section>
           )}
           <section className="card" aria-labelledby="conecta-titulo">
-            <div className="card-head"><div><h2 id="conecta-titulo" style={{ fontSize: 'var(--text-lg)' }}>Boi Conecta</h2><p className="xs muted">Canal oficial da franqueadora · somente leitura</p></div></div>
-            <StateBox kind="empty" title="Feed oficial chega na fase P2" text="As publicações da franqueadora aparecerão aqui, sem interação social." />
+            <div className="card-head"><div><h2 id="conecta-titulo" style={{ fontSize: 'var(--text-lg)' }}>Boi Conecta</h2><p className="xs muted">Canal oficial da franqueadora · somente leitura</p></div><Link to="/portal/conecta" className="small">Ver todas</Link></div>
+            <FeedList limit={6} compact />
           </section>
         </div>
 

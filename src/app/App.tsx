@@ -17,7 +17,21 @@ const Franquias = lazy(() => import('../features/admin/Franquias'));
 const Territorios = lazy(() => import('../features/admin/Territorios'));
 const Banners = lazy(() => import('../features/admin/Banners'));
 const Auditoria = lazy(() => import('../features/admin/Auditoria'));
+const AdminDocumentos = lazy(() => import('../features/admin/content/AdminDocumentos'));
+const AdminDocumento = lazy(() => import('../features/admin/content/AdminDocumento'));
+const AdminMarketing = lazy(() => import('../features/admin/content/AdminMarketing'));
+const AdminCampanha = lazy(() => import('../features/admin/content/AdminCampanha'));
+const AdminConecta = lazy(() => import('../features/admin/content/AdminConecta'));
+const AdminPost = lazy(() => import('../features/admin/content/AdminPost'));
+const AdminAtendimentoFila = lazy(() => import('../features/admin/content/AdminAtendimento').then((m) => ({ default: m.AdminAtendimentoFila })));
+const AdminChamado = lazy(() => import('../features/admin/content/AdminAtendimento').then((m) => ({ default: m.AdminChamado })));
 import EmBreve from '../features/admin/EmBreve';
+import Documentos from '../features/documentos/Documentos';
+import DocumentoDetalhe from '../features/documentos/DocumentoDetalhe';
+import Marketing from '../features/marketing/Marketing';
+import CampanhaDetalhe from '../features/marketing/CampanhaDetalhe';
+import { ConectaDetalhe, ConectaLista } from '../features/conecta/Conecta';
+import { AtendimentoLista, ChamadoDetalhe } from '../features/atendimento/Atendimento';
 
 function Splash() {
   return <div className="full-center" aria-busy="true"><p className="muted">Carregando…</p></div>;
@@ -81,6 +95,14 @@ export default function App() {
               <Route path="/portal/notificacoes" element={<Notificacoes />} />
               <Route path="/portal/perfil" element={<Perfil />} />
               <Route path="/portal/equipe" element={<Equipe />} />
+              <Route path="/portal/documentos" element={<Documentos />} />
+              <Route path="/portal/documentos/:id" element={<DocumentoDetalhe />} />
+              <Route path="/portal/marketing" element={<Marketing />} />
+              <Route path="/portal/marketing/:id" element={<CampanhaDetalhe />} />
+              <Route path="/portal/conecta" element={<ConectaLista />} />
+              <Route path="/portal/conecta/:id" element={<ConectaDetalhe />} />
+              <Route path="/portal/atendimento" element={<AtendimentoLista />} />
+              <Route path="/portal/atendimento/:id" element={<ChamadoDetalhe />} />
               <Route path="/portal/em-breve/:modulo" element={<SoonRoute area="portal" />} />
             </Route>
             <Route element={<RequireNetwork />}>
@@ -91,6 +113,14 @@ export default function App() {
                 <Route path="/admin/usuarios" element={<Usuarios />} />
                 <Route path="/admin/home" element={<Banners />} />
                 <Route path="/admin/auditoria" element={<Auditoria />} />
+                <Route path="/admin/documentos" element={<AdminDocumentos />} />
+                <Route path="/admin/documentos/:id" element={<AdminDocumento />} />
+                <Route path="/admin/marketing" element={<AdminMarketing />} />
+                <Route path="/admin/marketing/:id" element={<AdminCampanha />} />
+                <Route path="/admin/conecta" element={<AdminConecta />} />
+                <Route path="/admin/conecta/:id" element={<AdminPost />} />
+                <Route path="/admin/atendimento" element={<AdminAtendimentoFila />} />
+                <Route path="/admin/atendimento/:id" element={<AdminChamado />} />
                 <Route path="/admin/em-breve/:modulo" element={<SoonRoute area="admin" />} />
               </Route>
             </Route>

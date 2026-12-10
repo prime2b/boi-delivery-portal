@@ -16,7 +16,7 @@ const modules: Record<string, [string, string, string]> = {
   'brand-kit': ['Brand Kit', 'P5', 'Ativos de marca versionados para o Studio.'],
   aprovacoes: ['Aprovações Studio', 'P5', 'Fila de revisão das criações livres.'],
   onboarding: ['Onboarding (admin)', 'P3', 'Templates de jornada, atribuição e validação de evidências.'],
-  relatorios: ['Relatórios', 'P2', 'Indicadores reais de uso com denominadores definidos.'],
+  relatorios: ['Relatórios', 'P9', 'Relatórios consolidados de uso. Os relatórios de leitura já estão em cada documento e publicação.'],
   configuracoes: ['Configurações', 'P1+', 'Marca, integrações e segurança.'],
 };
 

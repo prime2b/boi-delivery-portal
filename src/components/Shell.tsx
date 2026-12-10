@@ -49,19 +49,20 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
   const portalNav: Section[] = [
     { items: [
       { to: '/portal', label: 'Início', icon: Home, end: true },
+      { to: '/portal/conecta', label: 'Boi Conecta', icon: Rss },
       { to: '/portal/em-breve/jornada', label: 'Minha jornada', icon: Route, soon: 'P3' },
     ] },
     { title: 'Recursos', items: [
       { to: '/portal/em-breve/oportunidades', label: 'Oportunidades', icon: Map, soon: 'P6' },
-      { to: '/portal/em-breve/documentos', label: 'Documentos', icon: FileText, soon: 'P2' },
-      { to: '/portal/em-breve/marketing', label: 'Marketing', icon: Megaphone, soon: 'P2' },
+      { to: '/portal/documentos', label: 'Documentos', icon: FileText },
+      { to: '/portal/marketing', label: 'Marketing', icon: Megaphone },
       { to: '/portal/em-breve/studio', label: 'Marketing Studio', icon: Wand2, soon: 'P5' },
       { to: '/portal/em-breve/ensina', label: 'Boi Ensina', icon: BookOpen, soon: 'P3' },
       { to: '/portal/em-breve/ia', label: 'Boi IA', icon: Bot, soon: 'P4' },
     ] },
     { title: 'Minha franquia', items: [
       { to: '/portal/equipe', label: 'Equipe', icon: Users, show: canTeam },
-      { to: '/portal/em-breve/atendimento', label: 'Atendimento', icon: LifeBuoy, soon: 'P2' },
+      { to: '/portal/atendimento', label: 'Atendimento', icon: LifeBuoy },
       { to: '/portal/em-breve/sugestoes', label: 'Sugestões', icon: Lightbulb, soon: 'P7' },
     ] },
   ];
@@ -74,18 +75,18 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     ] },
     { title: 'Conteúdo', items: [
       { to: '/admin/home', label: 'Home e banners', icon: Home, show: auth.can('home.manage') },
-      { to: '/admin/em-breve/conecta', label: 'Boi Conecta', icon: Rss, soon: 'P2' },
-      { to: '/admin/em-breve/documentos', label: 'Documentos', icon: FileText, soon: 'P2' },
-      { to: '/admin/em-breve/marketing', label: 'Marketing', icon: Megaphone, soon: 'P2' },
+      { to: '/admin/conecta', label: 'Boi Conecta', icon: Rss, show: auth.can('content.edit') || auth.can('content.approve') || auth.can('content.publish') },
+      { to: '/admin/documentos', label: 'Documentos', icon: FileText, show: auth.can('content.edit') || auth.can('content.publish') },
+      { to: '/admin/marketing', label: 'Marketing', icon: Megaphone, show: auth.can('content.edit') || auth.can('content.publish') },
       { to: '/admin/em-breve/brand-kit', label: 'Brand Kit', icon: Palette, soon: 'P5' },
       { to: '/admin/em-breve/aprovacoes', label: 'Aprovações Studio', icon: ClipboardCheck, soon: 'P5' },
       { to: '/admin/em-breve/ensina', label: 'Boi Ensina', icon: BookOpen, soon: 'P3' },
       { to: '/admin/em-breve/onboarding', label: 'Onboarding', icon: Route, soon: 'P3' },
     ] },
     { title: 'Plataforma', items: [
-      { to: '/admin/em-breve/atendimento', label: 'Atendimento', icon: LifeBuoy, soon: 'P2' },
+      { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, show: auth.can('tickets.manage') },
       { to: '/admin/em-breve/ia', label: 'Boi IA', icon: Sparkles, soon: 'P4' },
-      { to: '/admin/em-breve/relatorios', label: 'Relatórios', icon: BarChart3, soon: 'P2' },
+      { to: '/admin/em-breve/relatorios', label: 'Relatórios', icon: BarChart3, soon: 'P9' },
       { to: '/admin/auditoria', label: 'Auditoria', icon: ScrollText, show: auth.can('audit.read') },
       { to: '/admin/em-breve/configuracoes', label: 'Configurações', icon: Settings, soon: 'P1+' },
     ] },
