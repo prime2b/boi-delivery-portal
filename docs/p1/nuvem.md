@@ -37,3 +37,8 @@
 3. **Front de homologação publicado** (autorizado em 10/12/2026): https://boi-delivery-portal-hml.netlify.app (Netlify, equipe "Prime2B Dev.", projeto `boi-delivery-portal-hml`). `site_url`, redirects e `APP_SITE_URL`/`APP_ALLOWED_ORIGINS` apontam para ele. Cabeçalhos: CSP, HSTS, X-Frame-Options DENY, nosniff, noindex (`netlify.toml`). Deploy contínuo ligado pelo responsável em 10/12/2026: cada push na branch `claude/p1` publica automaticamente (build com `netlify.toml`). Verificado: build da Netlify idêntico ao local (mesmo hash de bundle), cabeçalhos e login OK.
 4. **Token de acesso da Supabase revogado** pelo responsável em 10/12/2026. Para a próxima mudança na nuvem (migrations, funções, Auth), solicitar um token novo pelo formulário seguro do ambiente e revogá-lo ao final.
 5. **Senha do SMTP trocada** pelo responsável após a confirmação de entrega. Conferir se a nova senha também foi salva em Authentication → Emails → SMTP Settings; caso contrário, os e-mails não saem.
+
+## Atualização P2 (10/12/2026)
+- Migrations da P2 aplicadas: `content_base_documents`, `marketing`, `boi_conecta` (pg_cron a cada minuto), `atendimento` e `function_grants`.
+- Paridade local × nuvem (`scripts/cloud-parity.mjs`, impressão digital ampliada: políticas de Storage, funções, grants de colunas, buckets, cron e dados de referência): **idêntica**.
+- Agendador confirmado na nuvem (`cron.job_run_details` com execuções bem-sucedidas).

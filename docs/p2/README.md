@@ -1,6 +1,6 @@
 # P2 — Conteúdo e relacionamento: resultado para aprovação (gate)
 
-**Data:** 10/12/2026 · **Branch:** `claude/p2` · **Ambiente:** Supabase local. A homologação (Netlify/Supabase em nuvem) **não** recebeu a P2: sobe após a aprovação.
+**Data:** 10/12/2026 · **Branch:** `claude/p2` · **Ambiente:** Supabase local. Aprovada e publicada na homologação em 10/12/2026.
 
 ## Entregue
 
@@ -33,7 +33,7 @@ Capturas: `docs/p2/capturas/` (relatório bruto em `relatorio-e2e.json`).
 - [x] Chamado completo: criar, atribuir, responder, nota interna invisível (UI, REST e eventos), resolver e avaliar; SLA e atrasos visíveis; outro franqueado não vê; revogação corta o acesso
 - [x] Notificações geradas uma vez por usuário elegível (republicar não duplica)
 - [x] Lint, typecheck, build e testes passando
-- [ ] **Aprovação do responsável**, incluindo as decisões provisórias do ADR-0006
+- [x] **Aprovação do responsável** (10/12/2026), incluindo as decisões provisórias do ADR-0006
 
 ## Pendências e riscos
 

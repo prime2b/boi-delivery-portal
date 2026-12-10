@@ -38,5 +38,5 @@ Branch `claude/p2`. Resultado: `docs/p2/README.md`. Decisões provisórias: ADR-
 - [x] 4 migrations: Documentos, Marketing, Boi Conecta (com pg_cron), Atendimento; favoritos e fan-out de notificações
 - [x] Portal e painel dos quatro módulos
 - [x] Testes: pgTAP 122/122 · unit + API 34/34 · E2E P2 12/12 · regressão E2E P1 18/18 (axe sem violações)
-- [ ] **Aprovação do gate P2 pelo responsável**
-- [ ] Subir a P2 para a homologação (requer novo token temporário da Supabase)
+- [x] **P2 aprovada pelo responsável** em 10/12/2026, incluindo as decisões provisórias do ADR-0006
+- [x] P2 na homologação: 5 migrations aplicadas na nuvem (inclui `function_grants`), paridade de segurança local × nuvem idêntica, pg_cron executando; front publicado via branch `claude/p1`

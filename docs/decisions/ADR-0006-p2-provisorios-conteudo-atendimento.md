@@ -1,6 +1,6 @@
 # ADR-0006 — Decisões provisórias da P2 (conteúdo e atendimento)
 
-- **Status:** proposto (aprovar no gate P2) · **Data:** 10/12/2026 · **Fase:** P2
+- **Status:** aceito (gate P2 aprovado em 10/12/2026) · **Data:** 10/12/2026 · **Fase:** P2
 
 ## 1. Varredura de malware em arquivos
 **Contexto:** o PRD pede varredura antes de disponibilizar arquivos, mas não há provedor de antivírus contratado.
