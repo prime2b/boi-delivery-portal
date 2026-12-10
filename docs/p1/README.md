@@ -6,7 +6,7 @@
 
 | Área | Implementação |
 |---|---|
-| Banco | 5 migrations versionadas: identidade, rede, papéis/permissões, vínculos, convites, territórios, auditoria, notificações, banners com audiência e Storage privado (`supabase/migrations/`) |
+| Banco | 6 migrations versionadas (incluindo `harden_grants`, adicionada após a verificação na nuvem): identidade, rede, papéis/permissões, vínculos, convites, territórios, auditoria, notificações, banners com audiência e Storage privado (`supabase/migrations/`) |
 | Autorização | RLS em todas as tabelas expostas; funções no schema `authz` (não exposto); **papéis da franqueadora só têm permissão com MFA (aal2), checado no banco**; anti-elevação (`can_manage_role`); escrita de vínculos só por RPC com checagem de escopo; grants explícitos (`auto_expose_new_tables: false`) |
 | Auth | Sem cadastro público; convite por e-mail; aceite com criação de senha; recuperação/redefinição; senha ≥ 10 com maiúscula, minúscula e número; MFA TOTP (cadastro e verificação) |
 | Edge Function | `invite-member` sem dependências externas: valida o token no Auth, checa permissão, cria/encontra o usuário e registra o convite com o JWT do solicitante (autoria na auditoria); erros sanitizados com correlation ID |
@@ -39,7 +39,7 @@ Capturas do E2E em `docs/p1/capturas/` (relatório bruto em `relatorio-e2e.json`
 - [x] Franqueadora sem MFA não obtém permissões administrativas (aal1 → nada; aal2 → acesso)
 - [x] Banner alterado no painel aparece só para os elegíveis; arquivar remove da home na hora
 - [x] Lint, typecheck, build e testes passando
-- [ ] **Aprovação do responsável**
+- [x] **Aprovação do responsável** (10/12/2026)
 
 ## Decisões e pendências
 

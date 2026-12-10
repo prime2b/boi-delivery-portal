@@ -27,5 +27,7 @@ Plano e critérios: `docs/p1/plano.md`. Ambiente: Supabase local (sem nuvem, sem
 - [x] App React: auth (login, convite, recuperação, MFA), portal (home, notificações, perfil, equipe) e painel (visão geral, franquias, territórios, usuários, banners, auditoria)
 - [x] Testes: unit 7/7 · pgTAP 45/45 · API 16/16 · E2E 18/18 (axe 0 violações em 15 telas)
 - [x] CI (`.github/workflows/ci.yml`) e guia `docs/desenvolvimento.md`
-- [ ] **Aprovação do gate P1 pelo responsável** (`docs/p1/README.md`)
-- [ ] Projeto Supabase em nuvem (dev/homologação): aguarda autorização e conta do responsável
+- [x] **P1 aprovada pelo responsável** em 10/12/2026
+- [x] Projeto Supabase em nuvem `boi-delivery-portal-dev` (sa-east-1) criado com autorização; migrations, Auth, função e paridade de segurança verificados (`docs/p1/nuvem.md`)
+- [x] Grants determinísticos (migration `harden_grants`) após achado de privilégios padrão na nuvem
+- [ ] Primeiro superadmin, SMTP próprio e front de homologação (dependem de decisões do responsável)
