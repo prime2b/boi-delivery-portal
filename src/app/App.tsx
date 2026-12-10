@@ -25,6 +25,11 @@ const AdminConecta = lazy(() => import('../features/admin/content/AdminConecta')
 const AdminPost = lazy(() => import('../features/admin/content/AdminPost'));
 const AdminAtendimentoFila = lazy(() => import('../features/admin/content/AdminAtendimento').then((m) => ({ default: m.AdminAtendimentoFila })));
 const AdminChamado = lazy(() => import('../features/admin/content/AdminAtendimento').then((m) => ({ default: m.AdminChamado })));
+const AdminEnsina = lazy(() => import('../features/admin/learning/AdminEnsina'));
+const AdminCurso = lazy(() => import('../features/admin/learning/AdminCurso'));
+const AdminOnboarding = lazy(() => import('../features/admin/learning/AdminOnboarding'));
+const AdminModelo = lazy(() => import('../features/admin/learning/AdminOnboarding').then((m) => ({ default: m.AdminModelo })));
+const AdminJornada = lazy(() => import('../features/admin/learning/AdminOnboarding').then((m) => ({ default: m.AdminJornada })));
 import EmBreve from '../features/admin/EmBreve';
 import Documentos from '../features/documentos/Documentos';
 import DocumentoDetalhe from '../features/documentos/DocumentoDetalhe';
@@ -133,6 +138,11 @@ export default function App() {
                 <Route path="/admin/conecta/:id" element={<AdminPost />} />
                 <Route path="/admin/atendimento" element={<AdminAtendimentoFila />} />
                 <Route path="/admin/atendimento/:id" element={<AdminChamado />} />
+                <Route path="/admin/ensina" element={<AdminEnsina />} />
+                <Route path="/admin/ensina/:id" element={<AdminCurso />} />
+                <Route path="/admin/onboarding" element={<AdminOnboarding />} />
+                <Route path="/admin/onboarding/modelos/:id" element={<AdminModelo />} />
+                <Route path="/admin/onboarding/jornadas/:id" element={<AdminJornada />} />
                 <Route path="/admin/em-breve/:modulo" element={<SoonRoute area="admin" />} />
               </Route>
             </Route>

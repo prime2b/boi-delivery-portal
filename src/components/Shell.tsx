@@ -80,8 +80,8 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/admin/marketing', label: 'Marketing', icon: Megaphone, show: auth.can('content.edit') || auth.can('content.publish') },
       { to: '/admin/em-breve/brand-kit', label: 'Brand Kit', icon: Palette, soon: 'P5' },
       { to: '/admin/em-breve/aprovacoes', label: 'Aprovações Studio', icon: ClipboardCheck, soon: 'P5' },
-      { to: '/admin/em-breve/ensina', label: 'Boi Ensina', icon: BookOpen, soon: 'P3' },
-      { to: '/admin/em-breve/onboarding', label: 'Onboarding', icon: Route, soon: 'P3' },
+      { to: '/admin/ensina', label: 'Boi Ensina', icon: BookOpen, show: auth.can('courses.manage') },
+      { to: '/admin/onboarding', label: 'Onboarding', icon: Route, show: auth.can('onboarding.manage') },
     ] },
     { title: 'Plataforma', items: [
       { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, show: auth.can('tickets.manage') },
