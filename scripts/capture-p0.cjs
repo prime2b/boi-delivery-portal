@@ -23,7 +23,7 @@ const axeSrc = fs.readFileSync(path.join(root, 'prototype/node_modules/axe-core/
   const browser = await chromium.launch();
   const report = [];
   for (const w of widths) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w < 768 ? 780 : 900 }, deviceScaleFactor: dsf });
+    const ctx = await browser.newContext({ viewport: { width: w, height: w < 768 ? 780 : 900 }, deviceScaleFactor: dsf, reducedMotion: 'reduce' }); // estado final, sem animação de entrada
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
