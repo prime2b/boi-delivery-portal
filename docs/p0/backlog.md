@@ -14,11 +14,11 @@ Rastreado aos requisitos do PRD 1.4 (FR-01…FR-12, §6–§9). **Sem estimativa
 - **Gate:** login e convite reais; acesso cruzado e revogação aprovados; build limpo
 
 ## P2 — Conteúdo e relacionamento
-- [ ] FR-03 Documentos: versões imutáveis, vigência, leitura por versão, Storage privado, URL assinada, varredura de malware
-- [ ] FR-04 Marketing manual: campanhas, peças, B2C/B2B/institucional, vigência, audiência
-- [ ] FR-08 Boi Conecta: CRUD só da franqueadora, versões, aprovação, agendamento, leituras; POST de franqueado recusado no backend
-- [ ] FR-07 Atendimento: chamados, estados, SLA, notas internas, satisfação
-- [ ] Notificações dos eventos acima
+- [x] FR-03 Documentos: versões imutáveis, vigência, leitura por versão, Storage privado, URL assinada · varredura de malware preparada (`scan_status`), provedor pendente — ADR-0006
+- [x] FR-04 Marketing manual: campanhas, peças, B2C/B2B/institucional, vigência, audiência
+- [x] FR-08 Boi Conecta: CRUD só da franqueadora, versões, aprovação, agendamento, leituras; POST de franqueado recusado no backend
+- [x] FR-07 Atendimento: chamados, estados, SLA, notas internas, satisfação
+- [x] Notificações dos eventos acima
 - **Gate:** CRUD admin, segmentação, download privado, leitura, chamado completo, feed sem interação social
 
 ## P3 — Educação e jornada

@@ -15,11 +15,11 @@
 - Chamados: cada solicitante vê os próprios chamados (privacidade padrão do PRD); a visibilidade para o titular fica configurável depois.
 - Campanhas sem versionamento formal nesta fase (Documentos e Conecta têm versões imutáveis).
 
-## Critérios de aceite (gate P2, PRD §10/§11)
-- [ ] Admin cadastra documento, publica versão vigente com audiência; usuário elegível abre, confirma leitura e baixa; outro franqueado não obtém o documento nem por URL/API/Storage
-- [ ] Nova versão substitui a vigente e pode exigir novo aceite; leitura é registrada por versão
-- [ ] Campanha publicada para uma região chega só a ela; rascunho e fora da vigência ficam invisíveis
-- [ ] Post do Conecta só aparece após aprovação + publicação, apenas para a audiência; edição invalida aprovação; agendamento respeita horário; franqueado não consegue criar post
-- [ ] Chamado completo: criar, atribuir, responder, nota interna invisível ao solicitante, resolver, avaliar; prazos de SLA e atraso visíveis; outro franqueado não vê o chamado
-- [ ] Notificações geradas uma vez por usuário elegível
-- [ ] Lint, typecheck, build e testes passando
+## Critérios de aceite (gate P2, PRD §10/§11) — resultado em `docs/p2/README.md`
+- [x] Admin cadastra documento, publica versão vigente com audiência; usuário elegível abre, confirma leitura e baixa; outro franqueado não obtém o documento nem por URL/API/Storage
+- [x] Nova versão substitui a vigente e pode exigir novo aceite; leitura é registrada por versão
+- [x] Campanha publicada para uma região chega só a ela; rascunho e fora da vigência ficam invisíveis
+- [x] Post do Conecta só aparece após aprovação + publicação, apenas para a audiência; edição invalida aprovação; agendamento respeita horário; franqueado não consegue criar post
+- [x] Chamado completo: criar, atribuir, responder, nota interna invisível ao solicitante, resolver, avaliar; prazos de SLA e atraso visíveis; outro franqueado não vê o chamado
+- [x] Notificações geradas uma vez por usuário elegível
+- [x] Lint, typecheck, build e testes passando

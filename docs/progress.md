@@ -32,3 +32,11 @@ Plano e critérios: `docs/p1/plano.md`. Ambiente: Supabase local (sem nuvem, sem
 - [x] Grants determinísticos (migration `harden_grants`) após achado de privilégios padrão na nuvem
 - [x] SMTP Hostinger configurado; front de homologação na Netlify (https://boi-delivery-portal-hml.netlify.app); convite do primeiro superadmin enviado
 - [x] Primeiro superadmin cadastrado pelo responsável em 10/12/2026 (aceite + MFA; informado pelo responsável, não verificado no banco após a revogação do token)
+
+## P2 — Conteúdo e relacionamento (autorizada em 10/12/2026)
+Branch `claude/p2`. Resultado: `docs/p2/README.md`. Decisões provisórias: ADR-0006.
+- [x] 4 migrations: Documentos, Marketing, Boi Conecta (com pg_cron), Atendimento; favoritos e fan-out de notificações
+- [x] Portal e painel dos quatro módulos
+- [x] Testes: pgTAP 122/122 · unit + API 34/34 · E2E P2 12/12 · regressão E2E P1 18/18 (axe sem violações)
+- [ ] **Aprovação do gate P2 pelo responsável**
+- [ ] Subir a P2 para a homologação (requer novo token temporário da Supabase)

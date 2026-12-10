@@ -1,0 +1,127 @@
+{
+ "data": "2026-12-10T21:29:47.063Z",
+ "resultados": [
+  {
+   "name": "admin entra com MFA",
+   "ok": true
+  },
+  {
+   "name": "admin cria documento, envia versão com leitura obrigatória e publica para a franquia",
+   "ok": true
+  },
+  {
+   "name": "admin cria comunicado, envia, aprova e publica para toda a rede",
+   "ok": true
+  },
+  {
+   "name": "admin cria campanha com peça e publica",
+   "ok": true
+  },
+  {
+   "name": "franqueado vê o comunicado na home e confirma leitura",
+   "ok": true
+  },
+  {
+   "name": "franqueado vê documento obrigatório, abre, baixa e confirma leitura",
+   "ok": true
+  },
+  {
+   "name": "franqueado vê a campanha e a peça",
+   "ok": true
+  },
+  {
+   "name": "franqueado abre chamado",
+   "ok": true
+  },
+  {
+   "name": "atendimento responde com nota interna e resposta pública",
+   "ok": true
+  },
+  {
+   "name": "franqueado vê a resposta, não vê a nota interna e avalia",
+   "ok": true
+  },
+  {
+   "name": "franqueado foi notificado (comunicado, documento, campanha e resposta)",
+   "ok": true
+  },
+  {
+   "name": "mobile 360: home com feed, documentos e chamado",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "admin-documento",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-conecta-aprovado",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-campanha",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "home-feed",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "documentos",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "documento-detalhe",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "campanha-detalhe",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-chamado",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "chamado-detalhe",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "home-feed",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "documentos",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "chamado-detalhe",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}
