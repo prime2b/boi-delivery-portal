@@ -1,0 +1,52 @@
+# CI do Portal do Franqueado (P1). Roda em pull requests e sob demanda.
+# Usa Supabase LOCAL dentro do runner (Docker) — não acessa nenhum projeto em nuvem nem segredos.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck, build e testes unitários
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-public-key
+      - run: npx vitest run tests/unit
+
+  database-and-api:
+    name: RLS (pgTAP) e API contra Supabase local
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Iniciar Supabase local
+        run: npm run db:start
+      - name: Testes de banco (RLS, acesso cruzado, revogação, MFA)
+        run: npx supabase test db
+      - name: Testes de API (convite real, isolamento, Storage)
+        run: npx vitest run tests/api
+      - name: Parar Supabase
+        if: always()
+        run: npx supabase stop --no-backup

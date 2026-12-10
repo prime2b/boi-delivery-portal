@@ -21,3 +21,11 @@ Branch `claude/p0`. Resumo, verificações, riscos, rollback e checklist em `doc
 
 ## P1 — Fundação (autorizada em 10/12/2026)
 Plano e critérios: `docs/p1/plano.md`. Ambiente: Supabase local (sem nuvem, sem custo).
+
+- [x] Supabase local + 5 migrations (identidade, RLS, convites, notificações, banners, diretório)
+- [x] Edge Function `invite-member` (sem dependências) + RPCs de vínculo com anti-elevação
+- [x] App React: auth (login, convite, recuperação, MFA), portal (home, notificações, perfil, equipe) e painel (visão geral, franquias, territórios, usuários, banners, auditoria)
+- [x] Testes: unit 7/7 · pgTAP 45/45 · API 16/16 · E2E 18/18 (axe 0 violações em 15 telas)
+- [x] CI (`.github/workflows/ci.yml`) e guia `docs/desenvolvimento.md`
+- [ ] **Aprovação do gate P1 pelo responsável** (`docs/p1/README.md`)
+- [ ] Projeto Supabase em nuvem (dev/homologação): aguarda autorização e conta do responsável

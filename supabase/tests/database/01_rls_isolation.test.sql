@@ -1,6 +1,6 @@
 -- Testes de autorização (PRD §11): acesso cruzado A/B, colaborador sem permissão, revogação,
 -- MFA obrigatório para a franqueadora, banners segmentados, notificações e auditoria.
--- Executar: npx supabase test db
+-- Executar: npx supabase test db  (independente de outros dados: filtra pelas fixtures)
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -80,7 +80,7 @@ select ok(not public.can_manage_role('20000000-0000-0000-0000-00000000000b', 'eq
 select ok(not public.can_manage_role(null, 'gestor'), 'titular A não convida papel da franqueadora');
 select throws_ok($$ select set_membership_status('30000000-0000-0000-0000-0000000000c1', 'revoked') $$, '42501', null, 'titular A não revoga titular B');
 select is_empty($$ select id from audit_logs $$, 'titular A não lê auditoria');
-select results_eq($$ select title from banners order by id $$, $$ values ('Somente franquia A'::text), ('Para todos'), ('Só titulares') $$, 'titular A vê banners da sua audiência, vigentes e publicados');
+select results_eq($$ select title from banners where id::text like '40000000-%' order by id $$, $$ values ('Somente franquia A'::text), ('Para todos'), ('Só titulares') $$, 'titular A vê banners da sua audiência, vigentes e publicados');
 select throws_ok($$ insert into banners (title, created_by) values ('x', '00000000-0000-0000-0000-0000000000b1') $$, '42501', null, 'titular A não cria banner');
 select results_eq($$ select title from notifications $$, $$ values ('Notificação do titular A'::text) $$, 'titular A vê só as próprias notificações');
 select throws_ok($$ insert into notifications (user_id, event_key, title) values ('00000000-0000-0000-0000-0000000000c1', 'x', 'spam') $$, '42501', null, 'titular A não cria notificação para terceiros');
@@ -91,11 +91,11 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000000b2');
 select is((select count(*) from memberships)::int, 1, 'colaborador vê apenas o próprio vínculo');
 select ok(not public.can_manage_role('20000000-0000-0000-0000-00000000000a', 'equipe'), 'colaborador não convida ninguém');
 select throws_ok($$ select set_membership_status('30000000-0000-0000-0000-0000000000b1', 'suspended') $$, '42501', null, 'colaborador não suspende o titular');
-select results_eq($$ select title from banners order by id $$, $$ values ('Somente franquia A'::text), ('Para todos') $$, 'colaborador não vê banner segmentado para titulares');
+select results_eq($$ select title from banners where id::text like '40000000-%' order by id $$, $$ values ('Somente franquia A'::text), ('Para todos') $$, 'colaborador não vê banner segmentado para titulares');
 
 -- ---------------------------------------------------------------- titular B
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000c1');
-select results_eq($$ select title from banners order by id $$, $$ values ('Para todos'::text), ('Só titulares') $$, 'titular B não vê banner da franquia A');
+select results_eq($$ select title from banners where id::text like '40000000-%' order by id $$, $$ values ('Para todos'::text), ('Só titulares') $$, 'titular B não vê banner da franquia A');
 select is_empty($$ select id from profiles where id = '00000000-0000-0000-0000-0000000000b1' $$, 'titular B não vê perfil do titular A');
 
 -- ---------------------------------------------------------------- superadmin sem MFA (aal1)
@@ -106,7 +106,7 @@ select throws_ok($$ insert into franchises (name) values ('Sem MFA') $$, '42501'
 
 -- ---------------------------------------------------------------- superadmin com MFA (aal2)
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'aal2');
-select is((select count(*) from franchises)::int, 2, 'superadmin com MFA vê todas as franquias');
+select is((select count(*) from franchises where id::text like '20000000-%')::int, 2, 'superadmin com MFA vê todas as franquias');
 select lives_ok($$ insert into franchises (name) values ('Franquia C') $$, 'superadmin com MFA cria franquia');
 select ok((select count(*) from audit_logs where entity = 'franchises' and action = 'insert') >= 1, 'criação de franquia gera auditoria');
 
@@ -114,7 +114,7 @@ select ok((select count(*) from audit_logs where entity = 'franchises' and actio
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a2', 'aal2');
 select ok(not public.can_manage_role(null, 'superadmin'), 'gestor não concede papel de superadmin (anti-elevação)');
 select ok(public.can_manage_role(null, 'marketing'), 'gestor pode convidar marketing');
-select is((select count(*) from banners)::int, 5, 'gestor (home.manage) vê todos os banners, inclusive rascunho e expirado');
+select is((select count(*) from banners where id::text like '40000000-%')::int, 5, 'gestor (home.manage) vê todos os banners, inclusive rascunho e expirado');
 
 -- ---------------------------------------------------------------- marketing
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a3', 'aal2');

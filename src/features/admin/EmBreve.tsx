@@ -1,0 +1,37 @@
+import { Link } from 'react-router-dom';
+import { Clock } from 'lucide-react';
+import { PageHead } from '../../components/ui';
+
+const modules: Record<string, [string, string, string]> = {
+  jornada: ['Minha jornada (Onboarding)', 'P3', 'Etapas, checklist e evidências da jornada de ativação.'],
+  oportunidades: ['Mapa de oportunidades', 'P6', 'Busca territorial de estabelecimentos, favoritos e listas de visita.'],
+  documentos: ['Documentos', 'P2', 'Biblioteca oficial com versão vigente, confirmação de leitura e download privado.'],
+  marketing: ['Central de Marketing', 'P2', 'Campanhas e peças oficiais segmentadas por região.'],
+  studio: ['Marketing Studio', 'P5', 'Editor com templates oficiais e criação livre com aprovação.'],
+  ensina: ['Boi Ensina', 'P3', 'Cursos, trilhas, avaliações e certificados.'],
+  ia: ['Boi IA', 'P4', 'Assistente com respostas baseadas em documentos oficiais autorizados.'],
+  atendimento: ['Atendimento', 'P2', 'Chamados com a franqueadora, SLA e histórico.'],
+  sugestoes: ['Sugestões', 'P7', 'Canal privado de sugestões com retorno da franqueadora.'],
+  conecta: ['Boi Conecta', 'P2', 'Feed oficial e unilateral da franqueadora, com aprovação e agendamento.'],
+  'brand-kit': ['Brand Kit', 'P5', 'Ativos de marca versionados para o Studio.'],
+  aprovacoes: ['Aprovações Studio', 'P5', 'Fila de revisão das criações livres.'],
+  onboarding: ['Onboarding (admin)', 'P3', 'Templates de jornada, atribuição e validação de evidências.'],
+  relatorios: ['Relatórios', 'P2', 'Indicadores reais de uso com denominadores definidos.'],
+  configuracoes: ['Configurações', 'P1+', 'Marca, integrações e segurança.'],
+};
+
+// Rota honesta para módulos ainda não implementados: sem botões falsos nem dados de exemplo.
+export default function EmBreve({ area, modulo }: { area: 'portal' | 'admin'; modulo: string }) {
+  const [title, phase, desc] = modules[modulo] ?? ['Módulo', '—', 'Módulo previsto no PRD.'];
+  return (
+    <>
+      <PageHead title={title} />
+      <div className="card card-pad state">
+        <div className="state-icon"><Clock size={26} aria-hidden="true" /></div>
+        <h2 style={{ fontSize: 'var(--text-lg)' }}>Disponível na fase {phase}</h2>
+        <p className="small muted" style={{ maxWidth: 460 }}>{desc} Este módulo ainda não foi implementado; nenhuma informação aqui é real.</p>
+        <Link className="btn btn-secondary" to={area === 'admin' ? '/admin' : '/portal'}>Voltar ao início</Link>
+      </div>
+    </>
+  );
+}

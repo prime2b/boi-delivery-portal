@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import * as Menu from '@radix-ui/react-dropdown-menu';
+import { useQuery } from '@tanstack/react-query';
+import {
+  BarChart3, Bell, BookOpen, Bot, Building2, ChevronsLeft, ChevronsRight, ClipboardCheck, FileText, Home, LayoutDashboard,
+  LifeBuoy, Lightbulb, LogOut, Map, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText, Settings, Shield,
+  Sparkles, UserCircle, Users, Wand2, X,
+} from 'lucide-react';
+import logoBranco from '../assets/logo-branco.webp';
+import icone from '../assets/icone.webp';
+import { useAuth } from '../lib/auth';
+import { supabase } from '../lib/supabase';
+import { initials } from '../lib/format';
+
+type Item = { to: string; label: string; icon: typeof Home; end?: boolean; soon?: string; show?: boolean };
+type Section = { title?: string; items: Item[] };
+
+export default function Shell({ area }: { area: 'portal' | 'admin' }) {
+  const auth = useAuth();
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const loc = useLocation();
+  const nav = useNavigate();
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const uid = auth.session?.user.id;
+
+  const [lastPath, setLastPath] = useState(loc.pathname);
+  if (lastPath !== loc.pathname) { setLastPath(loc.pathname); setDrawer(false); }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer((d) => { if (d) menuBtn.current?.focus(); return false; }); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const unread = useQuery({
+    queryKey: ['notifications-unread', uid],
+    enabled: !!uid,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { count, error } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+
+  const canTeam = auth.active.some((m) => m.role_scope === 'franchise' && m.permissions.includes('team.manage'));
+  const portalNav: Section[] = [
+    { items: [
+      { to: '/portal', label: 'Início', icon: Home, end: true },
+      { to: '/portal/em-breve/jornada', label: 'Minha jornada', icon: Route, soon: 'P3' },
+    ] },
+    { title: 'Recursos', items: [
+      { to: '/portal/em-breve/oportunidades', label: 'Oportunidades', icon: Map, soon: 'P6' },
+      { to: '/portal/em-breve/documentos', label: 'Documentos', icon: FileText, soon: 'P2' },
+      { to: '/portal/em-breve/marketing', label: 'Marketing', icon: Megaphone, soon: 'P2' },
+      { to: '/portal/em-breve/studio', label: 'Marketing Studio', icon: Wand2, soon: 'P5' },
+      { to: '/portal/em-breve/ensina', label: 'Boi Ensina', icon: BookOpen, soon: 'P3' },
+      { to: '/portal/em-breve/ia', label: 'Boi IA', icon: Bot, soon: 'P4' },
+    ] },
+    { title: 'Minha franquia', items: [
+      { to: '/portal/equipe', label: 'Equipe', icon: Users, show: canTeam },
+      { to: '/portal/em-breve/atendimento', label: 'Atendimento', icon: LifeBuoy, soon: 'P2' },
+      { to: '/portal/em-breve/sugestoes', label: 'Sugestões', icon: Lightbulb, soon: 'P7' },
+    ] },
+  ];
+  const adminNav: Section[] = [
+    { items: [{ to: '/admin', label: 'Visão geral', icon: LayoutDashboard, end: true }] },
+    { title: 'Rede', items: [
+      { to: '/admin/franquias', label: 'Franquias', icon: Building2, show: auth.can('network.manage') },
+      { to: '/admin/territorios', label: 'Territórios', icon: Map, show: auth.can('territories.manage') },
+      { to: '/admin/usuarios', label: 'Usuários e convites', icon: Users, show: auth.can('users.manage') },
+    ] },
+    { title: 'Conteúdo', items: [
+      { to: '/admin/home', label: 'Home e banners', icon: Home, show: auth.can('home.manage') },
+      { to: '/admin/em-breve/conecta', label: 'Boi Conecta', icon: Rss, soon: 'P2' },
+      { to: '/admin/em-breve/documentos', label: 'Documentos', icon: FileText, soon: 'P2' },
+      { to: '/admin/em-breve/marketing', label: 'Marketing', icon: Megaphone, soon: 'P2' },
+      { to: '/admin/em-breve/brand-kit', label: 'Brand Kit', icon: Palette, soon: 'P5' },
+      { to: '/admin/em-breve/aprovacoes', label: 'Aprovações Studio', icon: ClipboardCheck, soon: 'P5' },
+      { to: '/admin/em-breve/ensina', label: 'Boi Ensina', icon: BookOpen, soon: 'P3' },
+      { to: '/admin/em-breve/onboarding', label: 'Onboarding', icon: Route, soon: 'P3' },
+    ] },
+    { title: 'Plataforma', items: [
+      { to: '/admin/em-breve/atendimento', label: 'Atendimento', icon: LifeBuoy, soon: 'P2' },
+      { to: '/admin/em-breve/ia', label: 'Boi IA', icon: Sparkles, soon: 'P4' },
+      { to: '/admin/em-breve/relatorios', label: 'Relatórios', icon: BarChart3, soon: 'P2' },
+      { to: '/admin/auditoria', label: 'Auditoria', icon: ScrollText, show: auth.can('audit.read') },
+      { to: '/admin/em-breve/configuracoes', label: 'Configurações', icon: Settings, soon: 'P1+' },
+    ] },
+  ];
+  const sections = (area === 'admin' ? adminNav : portalNav)
+    .map((s) => ({ ...s, items: s.items.filter((i) => i.show !== false) }))
+    .filter((s) => s.items.length > 0);
+
+  const primary = auth.active.find((m) => m.role_scope === (area === 'admin' ? 'network' : 'franchise')) ?? auth.active[0];
+  const displayName = auth.profileName || auth.session?.user.email || 'Usuário';
+  const count = unread.data ?? 0;
+
+  return (
+    <>
+      <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
+      <div className={`shell${collapsed ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}`}>
+        <aside className="sidebar" id="menu-principal" aria-label="Menu principal">
+          <div className="sidebar-brand">
+            <Link to={area === 'admin' ? '/admin' : '/portal'} aria-label="Boi Delivery — início">
+              <img src={collapsed ? icone : logoBranco} alt="Boi Delivery" />
+            </Link>
+            <button className="icon-btn collapse-btn" onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!collapsed} aria-controls="menu-principal">
+              {collapsed ? <ChevronsRight size={18} aria-hidden="true" /> : <ChevronsLeft size={18} aria-hidden="true" />}
+            </button>
+            {drawer && <button className="icon-btn" onClick={() => { setDrawer(false); menuBtn.current?.focus(); }} aria-label="Fechar menu"><X size={20} aria-hidden="true" /></button>}
+          </div>
+          <nav aria-label={area === 'admin' ? 'Administração' : 'Portal'}>
+            {sections.map((s, i) => (
+              <div key={i}>
+                {s.title && <div className="sidebar-section">{s.title}</div>}
+                {s.items.map((it) => (
+                  <NavLink key={it.to} to={it.to} end={it.end} className="nav-link" title={collapsed ? it.label : undefined}>
+                    <it.icon size={18} aria-hidden="true" />
+                    <span className="nav-label">{it.label}</span>
+                    {it.soon && <span className="nav-badge" style={{ background: 'rgb(255 255 255 / .16)', color: 'var(--brand-on-primary)' }} aria-label={`disponível na fase ${it.soon}`}>{it.soon}</span>}
+                  </NavLink>
+                ))}
+              </div>
+            ))}
+          </nav>
+          <div className="sidebar-foot">
+            {auth.isNetwork && auth.hasFranchise && (
+              <NavLink to={area === 'admin' ? '/portal' : '/admin'} className="nav-link">
+                {area === 'admin' ? <Home size={18} aria-hidden="true" /> : <Shield size={18} aria-hidden="true" />}
+                <span className="nav-label">{area === 'admin' ? 'Ir ao portal' : 'Ir ao painel'}</span>
+              </NavLink>
+            )}
+          </div>
+        </aside>
+        <button className="scrim" aria-label="Fechar menu" tabIndex={-1} onClick={() => setDrawer(false)} />
+
+        <div className="main">
+          <header className="header">
+            <button ref={menuBtn} className="icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Abrir menu" aria-expanded={drawer} aria-controls="menu-principal"><MenuIcon size={22} aria-hidden="true" /></button>
+            <div className="grow small muted" style={{ fontWeight: 600 }}>
+              {area === 'admin' ? 'Painel da franqueadora' : primary?.franchise_name ?? 'Portal do Franqueado'}
+            </div>
+            <div className="header-right">
+              <Link to="/portal/notificacoes" className="icon-btn" aria-label={`Notificações, ${count} não lidas`}>
+                <Bell size={20} aria-hidden="true" />
+                {count > 0 && <span className="dot" aria-hidden="true">{count > 99 ? '99+' : count}</span>}
+              </Link>
+              <Menu.Root>
+                <Menu.Trigger className="profile">
+                  <span className="avatar" aria-hidden="true">{initials(displayName)}</span>
+                  <span className="profile-text"><span className="small" style={{ fontWeight: 600, display: 'block' }}>{displayName}</span><span className="xs muted">{primary?.role_name ?? 'Sem vínculo ativo'}</span></span>
+                </Menu.Trigger>
+                <Menu.Portal>
+                  <Menu.Content className="menu-content" align="end" sideOffset={8}>
+                    <Menu.Label className="menu-label">{auth.session?.user.email}</Menu.Label>
+                    <Menu.Item className="menu-item" onSelect={() => nav('/portal/perfil')}><UserCircle size={16} aria-hidden="true" />Meu perfil e segurança</Menu.Item>
+                    {auth.isNetwork && area === 'portal' && <Menu.Item className="menu-item" onSelect={() => nav('/admin')}><Shield size={16} aria-hidden="true" />Painel da franqueadora</Menu.Item>}
+                    {auth.hasFranchise && area === 'admin' && <Menu.Item className="menu-item" onSelect={() => nav('/portal')}><Home size={16} aria-hidden="true" />Portal do franqueado</Menu.Item>}
+                    <Menu.Separator style={{ height: 1, background: 'var(--border)', margin: '6px 0' }} />
+                    <Menu.Item className="menu-item" onSelect={() => { void auth.signOut().then(() => nav('/login')); }}><LogOut size={16} aria-hidden="true" />Sair</Menu.Item>
+                  </Menu.Content>
+                </Menu.Portal>
+              </Menu.Root>
+            </div>
+          </header>
+          <main id="conteudo" className="content" tabIndex={-1}>
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </>
+  );
+}

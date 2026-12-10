@@ -3,14 +3,14 @@
 Rastreado aos requisitos do PRD 1.4 (FR-01…FR-12, §6–§9). **Sem estimativas de prazo:** serão feitas após a aprovação da P0 e o dimensionamento da equipe e dos provedores. Cada fase termina num gate com testes, evidências e aprovação.
 
 ## P1 — Fundação
-- [ ] Repositório app (`src/`), CI (lint, typecheck, build, testes), lockfile; TS 6.0.x (ADR-0003)
-- [ ] Projeto Supabase **dev** (requer autorização de criação/custo); migrations versionadas
-- [ ] Identidade: `profiles`, `franchises`, `regions`, `memberships`, `roles`, `permissions`, `invitations`, `territories`, `audit_logs` + RLS
-- [ ] Auth: convite, login, recuperar/redefinir senha, MFA para admins, revogação efetiva
-- [ ] Layout portal/admin com design system aprovado (tokens P0 → Tailwind + shadcn)
-- [ ] Home estrutural (FR-01) com banners e segmentação
-- [ ] Notificações base (FR-12): inbox, lido/não lido, deduplicação
-- [ ] Testes de acesso cruzado A/B e de revogação (SQL + API)
+- [x] Repositório app (`src/`), CI (lint, typecheck, build, testes), lockfile; TS 6.0.x (ADR-0003)
+- [x] Migrations versionadas e Supabase **local** · [ ] projeto em nuvem (requer autorização de criação/custo)
+- [x] Identidade: `profiles`, `franchises`, `regions`, `memberships`, `roles`, `permissions`, `invitations`, `territories`, `audit_logs` + RLS
+- [x] Auth: convite, login, recuperar/redefinir senha, MFA para admins, revogação efetiva
+- [x] Layout portal/admin com design system aprovado (tokens P0 + Radix, ADR-0005)
+- [x] Home estrutural (FR-01) com banners e segmentação
+- [x] Notificações base (FR-12): inbox, lido/não lido, deduplicação
+- [x] Testes de acesso cruzado A/B e de revogação (SQL + API)
 - **Gate:** login e convite reais; acesso cruzado e revogação aprovados; build limpo
 
 ## P2 — Conteúdo e relacionamento

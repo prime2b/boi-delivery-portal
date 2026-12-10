@@ -1,0 +1,169 @@
+{
+ "data": "2026-12-10T19:12:25.350Z",
+ "resultados": [
+  {
+   "name": "login: tela pública renderiza e sem cadastro público",
+   "ok": true
+  },
+  {
+   "name": "login: credencial errada mostra erro claro",
+   "ok": true
+  },
+  {
+   "name": "titular entra e vê a home com o banner da sua franquia",
+   "ok": true
+  },
+  {
+   "name": "titular não acessa o painel da franqueadora (/admin → /portal)",
+   "ok": true
+  },
+  {
+   "name": "módulo futuro mostra estado honesto “Disponível na fase”",
+   "ok": true
+  },
+  {
+   "name": "titular convida colaborador pela interface",
+   "ok": true
+  },
+  {
+   "name": "colaborador abre o link do e-mail e cria a senha",
+   "ok": true
+  },
+  {
+   "name": "colaborador recebe notificação de boas-vindas e não vê “Equipe”",
+   "ok": true
+  },
+  {
+   "name": "titular revoga o colaborador e o acesso cai na sessão aberta",
+   "ok": true
+  },
+  {
+   "name": "superadmin é obrigado a cadastrar MFA antes do painel",
+   "ok": true
+  },
+  {
+   "name": "painel: Franquias",
+   "ok": true
+  },
+  {
+   "name": "painel: Usuários e convites",
+   "ok": true
+  },
+  {
+   "name": "painel: Territórios",
+   "ok": true
+  },
+  {
+   "name": "painel: Home e banners",
+   "ok": true
+  },
+  {
+   "name": "painel: Auditoria",
+   "ok": true
+  },
+  {
+   "name": "painel: cria franquia pelo formulário e aparece na lista",
+   "ok": true
+  },
+  {
+   "name": "auditoria registra a revogação feita pelo titular",
+   "ok": true
+  },
+  {
+   "name": "mobile 360: login, home e menu em gaveta",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "login",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "home",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "equipe",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "convite",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "notificacoes",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "mfa",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-visao-geral",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-franquias",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-usuarios",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-territorios",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-banners",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-auditoria",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "login",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "home",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "equipe",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}
