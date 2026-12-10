@@ -1,4 +1,5 @@
 -- P2 · Testes de autorização e regras: Documentos, Marketing, Boi Conecta e Atendimento (PRD §11).
+-- Independentes de outros dados do banco: contagens limitadas às fixtures.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -60,8 +61,8 @@ select is((select count(*)::int from storage.objects where bucket_id = 'document
 select pg_temp.act_as('00000000-0000-0000-0002-0000000000c1');
 select is((select count(*)::int from documents where id = '30000000-0000-0000-0002-000000000001'), 0, 'titular B não vê documento da franquia A');
 select is((select count(*)::int from document_versions where document_id = '30000000-0000-0000-0002-000000000001'), 0, 'titular B não vê versões');
-select is((select count(*)::int from storage.objects where bucket_id = 'documents'), 0, 'titular B não acessa arquivos (Storage)');
-select throws_ok($$ select confirm_document_read((select id from document_versions limit 1)) $$, '42501', null, 'titular B não confirma leitura alheia');
+select is((select count(*)::int from storage.objects where bucket_id = 'documents' and name like '30000000-0000-0000-0002-000000000001/%'), 0, 'titular B não acessa arquivos (Storage)');
+select throws_ok($$ select confirm_document_read((select v.id from document_versions v where v.document_id = '30000000-0000-0000-0002-000000000001' limit 1)) $$, '42501', null, 'titular B não confirma leitura alheia');
 
 -- nova versão com leitura obrigatória
 select pg_temp.act_as('00000000-0000-0000-0002-0000000000a2', 'aal2');
@@ -70,7 +71,7 @@ select pg_temp.act_as('00000000-0000-0000-0002-0000000000a1', 'aal2');
 select lives_ok($$ select publish_document('30000000-0000-0000-0002-000000000001', (select id from document_versions where version = 2 and document_id = '30000000-0000-0000-0002-000000000001')) $$, 'superadmin publica v2');
 select pg_temp.act_as('00000000-0000-0000-0002-0000000000b1');
 select results_eq($$ select version from document_versions where document_id = '30000000-0000-0000-0002-000000000001' $$, $$ values (2) $$, 'franqueado vê somente a versão vigente (v2)');
-select is((select count(*)::int from storage.objects where bucket_id = 'documents' and name like '%/v1/%'), 0, 'arquivo da versão antiga deixa de ser acessível');
+select is((select count(*)::int from storage.objects where bucket_id = 'documents' and name like '30000000-0000-0000-0002-000000000001/v1/%'), 0, 'arquivo da versão antiga deixa de ser acessível');
 select is((select count(*)::int from document_reads r join document_versions v on v.id = r.document_version_id where v.version = 2 and r.user_id = '00000000-0000-0000-0002-0000000000b1'), 0, 'leitura é por versão: v2 ainda não confirmada');
 select ok(exists (select 1 from notifications where title like 'Leitura obrigatória: Manual de operação'), 'titular A recebe notificação de leitura obrigatória');
 select pg_temp.act_as('00000000-0000-0000-0002-0000000000c1');
@@ -87,10 +88,10 @@ insert into content_audiences (content_type, content_id, kind, target_id) values
 select lives_ok($$ select publish_campaign('40000000-0000-0000-0002-000000000001') $$, 'superadmin publica para a região 1');
 select pg_temp.act_as('00000000-0000-0000-0002-0000000000b1');
 select is((select count(*)::int from campaigns where id = '40000000-0000-0000-0002-000000000001'), 1, 'franquia da região 1 vê a campanha');
-select is((select count(*)::int from storage.objects where bucket_id = 'campaigns'), 1, 'e acessa a peça');
+select is((select count(*)::int from storage.objects where bucket_id = 'campaigns' and name like '40000000-0000-0000-0002-000000000001/%'), 1, 'e acessa a peça');
 select pg_temp.act_as('00000000-0000-0000-0002-0000000000c1');
 select is((select count(*)::int from campaigns where id = '40000000-0000-0000-0002-000000000001'), 0, 'franquia da região 2 não vê');
-select is((select count(*)::int from storage.objects where bucket_id = 'campaigns'), 0, 'nem a peça');
+select is((select count(*)::int from storage.objects where bucket_id = 'campaigns' and name like '40000000-0000-0000-0002-000000000001/%'), 0, 'nem a peça');
 select pg_temp.act_as('00000000-0000-0000-0002-0000000000a2', 'aal2');
 select lives_ok($$ update campaigns set starts_at = now() - interval '10 days', ends_at = now() - interval '1 day' where id = '40000000-0000-0000-0002-000000000001' $$, 'vigência encerrada');
 select pg_temp.act_as('00000000-0000-0000-0002-0000000000b1');
