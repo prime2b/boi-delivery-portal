@@ -8,4 +8,14 @@
 - [x] PNG originais dos logotipos/ícone recebidos e versionados (10/12/2026).
 - [x] ZIP original recebido e extraído; 77/77 hashes conferem; 19 selecionadas versionadas em `references/marketing/selecionadas/`.
 - [x] Esqueleto de diretórios conforme PRD §8 criado (sem código, sem dependências instaladas; stack a validar na P0).
-- [ ] P0 **não iniciada**; aguarda autorização.
+
+## P0 — Produto e design (autorizada em 10/12/2026)
+Branch `claude/p0`. Resumo, verificações, riscos, rollback e checklist em `docs/p0/README.md`.
+- [x] Inventário de marca com o site renderizado e os ativos originais (`docs/p0/inventario-de-marca.md`, ADR-0001)
+- [x] Tokens provisórios + contraste WCAG calculado (ADR-0002, `docs/p0/contraste.md`)
+- [x] Protótipo navegável em `prototype/` + HTML único em `docs/p0/prototipo/index.html`
+- [x] Capturas 360/768/1024/1440 (72 telas) + axe: 0 violações, 0 rolagem horizontal
+- [x] Arquitetura (`docs/architecture.md`), ERD (`docs/p0/erd.md`), ADR-0003 (stack) e ADR-0004 (spikes)
+- [x] Backlog P1–P9 (`docs/p0/backlog.md`)
+- [ ] **Aprovação visual e técnica do responsável** (gate P0)
+- [ ] P1 não iniciada; aguarda autorização

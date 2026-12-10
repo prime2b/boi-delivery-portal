@@ -1,0 +1,506 @@
+[
+ {
+  "route": "login",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "home",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "documentos",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "marketing",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "studio",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "ensina",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "ia",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "mapa",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "jornada",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "atendimento",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "notificacoes",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "sugestoes",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "design-system",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-visao-geral",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-conecta",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-aprovacoes",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-brand-kit",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-franquias",
+  "width": 360,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "login",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "home",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "documentos",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "marketing",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "studio",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "ensina",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "ia",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "mapa",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "jornada",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "atendimento",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "notificacoes",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "sugestoes",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "design-system",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-visao-geral",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-conecta",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-aprovacoes",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-brand-kit",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-franquias",
+  "width": 768,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "login",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "home",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "documentos",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "marketing",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "studio",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "ensina",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "ia",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "mapa",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "jornada",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "atendimento",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "notificacoes",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "sugestoes",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "design-system",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-visao-geral",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-conecta",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-aprovacoes",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-brand-kit",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-franquias",
+  "width": 1024,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "login",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "home",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "documentos",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "marketing",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "studio",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "ensina",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "ia",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "mapa",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "jornada",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "atendimento",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "notificacoes",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "sugestoes",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "design-system",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-visao-geral",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-conecta",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-aprovacoes",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-brand-kit",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ },
+ {
+  "route": "admin-franquias",
+  "width": 1440,
+  "horizontalOverflowPx": 0,
+  "axeViolations": [],
+  "errors": []
+ }
+]
