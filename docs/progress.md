@@ -64,3 +64,13 @@ Branch `claude/p4`. Resultado: `docs/p4/README.md`. Decisões provisórias: ADR-
 - [x] Validação com o modelo real na homologação (11/12/2026): 10/10 passos com dados fictícios `[TESTE P4]` (removidos ao final). Inclui PDF indexado pelo navegador, citação com versão e página, injeção na fonte e na pergunta, pergunta sem fonte e isolamento entre franquias. Custo total US$ 0,0032. Correção: o prompt não cita fontes quando não encontra a resposta (`ai-chat` republicada). Ver `docs/p4/validacao-hml.md`
 - [ ] Depois de publicar o conteúdo oficial: indexar, rodar casos sem resposta e ajustar o limiar de similaridade se preciso
 
+
+## P5 — Marketing Studio (autorizada em 11/12/2026)
+Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
+- [x] 2 migrations: `studio` (Brand Kit e templates versionados, projetos, versões com hash, aprovações, exportações, ativos, configurações, reserva atômica de orçamento e limite diário) e `studio_can_create`
+- [x] Edge Functions `studio-generate` (Nano Banana 3 pela Interactions API, adaptador sem SDK) e `studio-export` (render no servidor com resvg-wasm, PNG/JPG, URL assinada)
+- [x] Portal `/portal/studio` (projetos, editor, template, criação livre, IA) e painel `/admin/studio` (Brand Kit, templates, IA visual, aprovações); "Abrir no Studio" na campanha
+- [x] Testes com provedor falso **somente em teste**: pgTAP 290/290 · unit 23/23 · API 63/63 · E2E P5 12/12 · regressão E2E P1 18/18, P2 12/12, P3 15/15, P4 13/13 (axe sem violações)
+- [ ] Fora desta rodada, para decisão no gate: QR Code, dimensões personalizadas, briefing estruturado
+- [ ] Chave Gemini e autorização de custo; validação com a conta real
+- [ ] **Aprovação do responsável**

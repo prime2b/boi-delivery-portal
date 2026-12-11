@@ -1,6 +1,6 @@
 # ADR-0009 — Marketing Studio: editor, renderização no servidor e IA visual
 
-- **Status:** proposto (P5) · **Data:** 11/12/2026
+- **Status:** implementado na P5, aguardando aprovação no gate · **Data:** 11/12/2026
 
 ## 1. Editor: SVG próprio, em vez de Konva ou Fabric
 **Contexto:** a ADR-0004 previa um spike entre Fabric 7.4 e Konva 10.14 (ambos MIT). O requisito decisivo é exportar no servidor (PRD FR-05 e `architecture.md`): a criação livre não pode sair do sistema antes da aprovação, e o template precisa ser validado pelo servidor. As Edge Functions rodam em Deno, sem `node-canvas`. Konva ou Fabric no servidor exigiriam outro motor (headless ou worker Node), com risco de a prévia e o arquivo final ficarem diferentes.
@@ -68,3 +68,9 @@ Proporções 4:5 e 9:16 não foram confirmadas no trecho lido. O adaptador pede 
 - **Konva/Fabric no cliente com exportação pelo navegador:** não impede a exportação antes da aprovação, nem garante validação no servidor.
 - **Navegador headless no servidor:** serviço extra, mais custo e latência.
 - **satori:** layout próprio de flexbox e sem edição livre de camadas.
+
+## Ajustes feitos na implementação (11/12/2026)
+- **Link de download relativo:** `studio-export` devolve `download_path` (`/storage/v1/object/sign/...&download=nome`) e o navegador o junta à `VITE_SUPABASE_URL`. A URL absoluta gerada dentro do runtime local apontava para o host interno `kong`.
+- **Permissão de criar:** a RPC `studio_can_create()` (migration `20261214110000`) concentra a regra "usuário ativo com `studio.create` em escopo global ou em alguma franquia própria". As funções a chamam com o JWT do usuário.
+- **Exportação sem aprovação:** responde **403** (`42501`), o mesmo código das demais recusas de permissão, em vez do 409 previsto.
+- **Resvg no Deno:** funciona no edge runtime local; a exportação 1080×1350 de template com foto roda dentro do limite. O tempo exato no runtime da nuvem será medido na homologação.

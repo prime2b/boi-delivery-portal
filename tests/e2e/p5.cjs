@@ -228,6 +228,30 @@ const magic = (file) => { const b = fs.readFileSync(file); return b[0] === 0x89 
       if (!n.length) throw new Error('Titular não recebeu notificação da aprovação');
     });
 
+    await step('titular A desfaz, refaz, reabre e duplica o projeto do template', async () => {
+      await tp.goto(`${BASE}/portal/studio/${projectA}`);
+      const campo = tp.getByLabel('Título');
+      await campo.waitFor();
+      if ((await campo.inputValue()) !== 'Dezembro chegou em Campinas') throw new Error('Projeto não reabriu com o texto salvo');
+      await campo.fill('Dezembro chegou em Sorocaba');
+      await tp.getByRole('button', { name: 'Desfazer (Ctrl+Z)' }).click();
+      if ((await campo.inputValue()) !== 'Dezembro chegou em Campinas') throw new Error('Desfazer não restaurou o texto');
+      await tp.getByRole('button', { name: 'Refazer (Ctrl+Shift+Z)' }).click();
+      if ((await campo.inputValue()) !== 'Dezembro chegou em Sorocaba') throw new Error('Refazer não reaplicou o texto');
+      await tp.getByText('Salvo automaticamente').waitFor({ timeout: 10000 });
+      await tp.waitForTimeout(1200);
+      await tp.reload();
+      await tp.getByLabel('Título').waitFor();
+      if ((await tp.getByLabel('Título').inputValue()) !== 'Dezembro chegou em Sorocaba') throw new Error('Edição não persistiu após recarregar');
+      await tp.getByRole('button', { name: 'Duplicar projeto' }).click();
+      await tp.waitForURL((u) => /\/portal\/studio\/[0-9a-f-]{36}$/.test(u.pathname) && !u.pathname.endsWith(projectA), { timeout: 15000 });
+      const copia = tp.url().split('/').pop();
+      await tp.getByLabel('Título').waitFor();
+      if ((await tp.getByLabel('Título').inputValue()) !== 'Dezembro chegou em Sorocaba') throw new Error('Cópia não preservou a composição');
+      const k = (await must(admin.from('studio_projects').select('kind').eq('id', copia).single())).kind;
+      if (k !== 'template') throw new Error(`Cópia deveria ser template, está ${k}`);
+    });
+
     const bctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const bp = await bctx.newPage();
     bp.on('pageerror', (e) => errors.push(e.message));

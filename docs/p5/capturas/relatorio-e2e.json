@@ -1,5 +1,5 @@
 {
- "data": "2026-12-11T17:50:43.060Z",
+ "data": "2026-12-11T17:54:58.098Z",
  "provedor": "falso (tests/fixtures/fake-gemini.mjs)",
  "resultados": [
   {
@@ -32,6 +32,10 @@
   },
   {
    "name": "titular A recebe a aprovação e exporta JPG",
+   "ok": true
+  },
+  {
+   "name": "titular A desfaz, refaz, reabre e duplica o projeto do template",
    "ok": true
   },
   {

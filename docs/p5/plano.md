@@ -44,13 +44,16 @@
 - **Provedor falso apenas em teste.** A geração real depende de chave Gemini e de autorização de custo, pois não há camada gratuita para modelos de imagem.
 
 ## Critérios de aceite (gate P5)
-- [ ] Usuário autorizado personaliza template oficial nos campos permitidos e exporta PNG/JPG gerado no servidor
-- [ ] Alteração fora dos campos permitidos converte em criação livre; o servidor recusa exportar sem aprovação (também por chamada direta)
-- [ ] Criação livre: envio, ajustes, aprovação e rejeição mudam o estado corretamente; exporta só a versão aprovada; edição depois da aprovação exige nova revisão; revogação bloqueia novas exportações
-- [ ] Projeto reabre preservando a composição; duplicar e desfazer/refazer funcionam
-- [ ] Falha do provedor de imagem é registrada e exibida, sem arquivo ou camada falsa; limites e orçamento respeitados
-- [ ] Acesso cruzado: projeto, ativo e exportação de outra franquia ou usuário inacessíveis por UI, API, SQL e Storage
-- [ ] Colaborador sem `studio.create` não cria projeto; franqueado não aprova nem edita template ou Brand Kit
+- [x] Usuário autorizado personaliza template oficial nos campos permitidos e exporta PNG/JPG gerado no servidor
+- [x] Alteração fora dos campos permitidos converte em criação livre; o servidor recusa exportar sem aprovação (também por chamada direta)
+- [x] Criação livre: envio, ajustes, aprovação e rejeição mudam o estado corretamente; exporta só a versão aprovada; edição depois da aprovação exige nova revisão; revogação bloqueia novas exportações
+- [x] Projeto reabre preservando a composição; duplicar e desfazer/refazer funcionam
+- [x] Falha do provedor de imagem é registrada e exibida, sem arquivo ou camada falsa; limites e orçamento respeitados
+- [x] Acesso cruzado: projeto, ativo e exportação de outra franquia ou usuário inacessíveis por UI, API, SQL e Storage
+- [x] Colaborador sem `studio.create` não cria projeto; franqueado não aprova nem edita template ou Brand Kit
 - [ ] Geração e edição reais homologadas com Nano Banana 3 (depende da chave e da autorização de custo)
-- [ ] Responsivo (360 a 1440 px), axe sem violações, lint, typecheck, build e testes passando
+- [x] Responsivo (360 a 1440 px), axe sem violações, lint, typecheck, build e testes passando
 - [ ] **Aprovação do responsável**
+
+
+> Situação em 11/12/2026: ver `docs/p5/README.md`. Fora da entrega desta rodada (decisão no gate): camada de QR Code, dimensões personalizadas e briefing estruturado em campos (hoje é uma descrição livre).
