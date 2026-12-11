@@ -74,5 +74,7 @@ Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
 - [ ] Fora desta rodada, para decisão no gate: QR Code, dimensões personalizadas, briefing estruturado
 - [x] Chave Gemini criada e cadastrada pelo responsável em Secrets da homologação (conferido pelo nome, sem ler o valor), com uso pago autorizado
 - [x] Separação de imagem em camadas com IA, a pedido do responsável (a rede não tem PSDs)
+- [x] Homologação (11/12/2026): 3 migrations do Studio aplicadas via `scripts/cloud-migrate.mjs`; paridade de segurança local × nuvem idêntica (14/14). IA visual desligada por padrão
+- [ ] Homologação: publicar as Edge Functions `studio-export`, `studio-generate` e `studio-layers` e avançar a branch `claude/p1` (aguardando confirmação do responsável)
 - [ ] Validação com a conta real
 - [ ] **Aprovação do responsável**
