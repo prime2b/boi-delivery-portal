@@ -71,7 +71,7 @@ Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
 - [x] Edge Functions `studio-generate` (Nano Banana 3 pela Interactions API, adaptador sem SDK), `studio-layers` (separação em camadas, em segundo plano) e `studio-export` (render no servidor com resvg-wasm, PNG/JPG, URL assinada)
 - [x] Portal `/portal/studio` (projetos, editor, template, criação livre, IA) e painel `/admin/studio` (Brand Kit, templates, IA visual, aprovações); "Abrir no Studio" na campanha
 - [x] Testes com provedor falso **somente em teste**: pgTAP 301/301 · unit 33/33 · API 71/71 · E2E P5 13/13 (11 telas) · regressão E2E P1 18/18, P2 12/12, P3 15/15, P4 13/13 (axe sem violações)
-- [ ] Fora desta rodada, para decisão no gate: QR Code, dimensões personalizadas, briefing estruturado
+- [x] Fora desta rodada (decisão do responsável no gate, 11/12/2026): QR Code, dimensões personalizadas e briefing estruturado ficam como melhoria posterior
 - [x] Chave Gemini criada e cadastrada pelo responsável em Secrets da homologação (conferido pelo nome, sem ler o valor), com uso pago autorizado
 - [x] Separação de imagem em camadas com IA, a pedido do responsável (a rede não tem PSDs)
 - [x] Homologação (11/12/2026): 3 migrations do Studio aplicadas via `scripts/cloud-migrate.mjs`; paridade de segurança local × nuvem idêntica (14/14). IA visual desligada por padrão
@@ -80,4 +80,4 @@ Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
 - [x] Validação com IA bloqueada pelo Google: chave sem faturamento (Free Tier, cota zero para o Nano Banana 3). Falhas registradas sem custo; mensagem ao usuário corrigida para português acionável
 - [x] Faturamento ativado pelo responsável; validação com o Nano Banana 3 real em 3 rodadas. Defeitos achados e corrigidos: memória na separação (`56436b7`), CPU do render (`4436bb4`, limite de carga decidido pelo responsável, ADR-0009) e reserva órfã (`b924a74`). Rodada 3: **8/8**. Custo total registrado US$ 0,87
 - [ ] Conferir a fatura do Google (esperado ≤ ~US$ 1,01)
-- [ ] **Aprovação do responsável**
+- [x] **Aprovado pelo responsável em 11/12/2026.** Limite de carga do render no Supabase aceito (ADR-0009)

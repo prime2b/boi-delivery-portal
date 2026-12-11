@@ -59,7 +59,7 @@ Itens do plano que **não** foram implementados nesta rodada:
 
 **Separação em camadas (acrescentada a pedido em 11/12/2026):** usa a decomposição em camadas do Nano Banana 3, documentada em https://aistudio.google.com/docs/image-generation (3 a 6 camadas PNG de tela cheia; camada 0 = fundo reconstruído; cada camada cobrada como uma imagem, cerca de US$ 0,034 em 1K). Roda em segundo plano porque o provedor avisa que pode levar minutos. A qualidade real só será conhecida na validação com a conta.
 
-Posso implementar 1 a 3 antes da aprovação ou deixá-los como melhoria posterior.
+**Decisão do responsável (11/12/2026):** 1 a 3 ficam como melhoria posterior. Gate P5 **aprovado**, com o limite de carga do render aceito.
 
 ## Decisões para você
 1. ~~Custo do Gemini~~: feito (chave com faturamento cadastrada em Secrets).
