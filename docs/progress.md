@@ -59,5 +59,7 @@ Branch `claude/p4`. Resultado: `docs/p4/README.md`. Decisões provisórias: ADR-
 - [x] **P4 aprovada pelo responsável** em 11/12/2026
 - [ ] Autorização de custo da OpenAI (chave em Secrets, modelo e preços) e validação com o modelo real
 - [x] P4 na homologação (11/12/2026, autorizada): 2 migrations aplicadas na nuvem (`boi_ia`, `boi_ia_eval`; pgvector 0.8.2, pg_cron `boi-ia-retencao`), paridade de segurança local × nuvem idêntica (14/14), Edge Functions `ai-chat` e `ai-index` v1 ativas, front publicado via branch `claude/p1`. Boi IA **desligado**; smoke: funções e RPCs recusam anônimo, worker do pdf.js servido como JavaScript
-- [ ] Secret `OPENAI_API_KEY` não encontrado no projeto `ceaztzknfzncwtgmtisi` em 11/12/2026: ligar a IA e validar com o modelo real depende de cadastrá-lo nesse projeto e informar os preços
+- [x] Secret `OPENAI_API_KEY` cadastrado pelo responsável no projeto da homologação (conferido pelo nome, sem ler o valor)
+- [x] Boi IA ligado na homologação em 11/12/2026, com uso pago autorizado: modelo `gpt-5.4-mini` escolhido pelo responsável; preços da página oficial (https://developers.openai.com/api/docs/pricing): US$ 0,75 de entrada e US$ 4,50 de saída por 1M tokens, embeddings US$ 0,02; orçamento US$ 30/mês e 40 perguntas por usuário por dia. Alteração feita via Management API, por isso a auditoria registra `updated_by` vazio
+- [ ] Validação com o modelo real: a base da homologação não tem documentos, artigos nem aulas publicados; depende de publicar conteúdo oficial, indexar e rodar os testes no painel
 
