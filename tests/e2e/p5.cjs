@@ -221,6 +221,19 @@ const magic = (file) => { const b = fs.readFileSync(file); return b[0] === 0x89 
       await tp.getByText('Salvo automaticamente').waitFor({ timeout: 10000 });
       if (await tp.getByRole('button', { name: 'Exportar PNG' }).count()) throw new Error('Criação livre não aprovada não pode exportar');
       await snap(tp, 'portal-studio-livre', 1440);
+      // Limite do render no servidor: 3 cópias da foto de tela cheia passam do limite → aviso e envio bloqueado.
+      await tp.locator('button.layer-row', { hasText: /^Imagem$/ }).click();
+      await tp.getByRole('button', { name: 'Duplicar' }).click();
+      await tp.getByRole('button', { name: 'Duplicar' }).click();
+      await tp.getByText(/Peça pesada demais \(\d+% do limite\)/).waitFor({ timeout: 10000 });
+      await tp.getByText(/A camada mais pesada é "Imagem/).waitFor();
+      if (!(await tp.getByRole('button', { name: 'Enviar para aprovação' }).isDisabled())) throw new Error('Envio deveria estar bloqueado acima do limite');
+      await snap(tp, 'portal-studio-limite', 1440);
+      await tp.getByRole('button', { name: 'Desfazer (Ctrl+Z)' }).click();
+      await tp.getByRole('button', { name: 'Desfazer (Ctrl+Z)' }).click();
+      await tp.getByText(/Peça pesada demais/).waitFor({ state: 'detached', timeout: 10000 });
+      await tp.getByRole('button', { name: 'Fechar camada (Esc)' }).click().catch(() => {});
+      await tp.getByText('Salvo automaticamente').waitFor({ timeout: 10000 });
       await tp.getByRole('button', { name: 'Enviar para aprovação' }).click();
       await tp.getByText('Enviado para aprovação. Você será notificado da decisão.').waitFor({ timeout: 30000 });
     });

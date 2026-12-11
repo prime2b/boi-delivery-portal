@@ -230,5 +230,16 @@ select throws_ok($$ select studio_finalize_layers(gen_random_uuid(), 'failed', 0
 select is(studio_can_edit_brand(), false, 'franqueado não grava camadas oficiais');
 reset role;
 
+-- ======================================================== reservas órfãs expiram na reserva seguinte
+update studio_settings set monthly_budget_usd = 1000, user_daily_generations = 100;
+insert into studio_generations(id, user_id, mode, prompt, status, model, estimated_cost_usd, created_at)
+values ('00000000-0000-0000-0005-0000000000e1', '00000000-0000-0000-0005-0000000000c1', 'decompose', 'órfã', 'reserved', 'm', 0.2, now() - interval '20 minutes'),
+       ('00000000-0000-0000-0005-0000000000e2', '00000000-0000-0000-0005-0000000000c1', 'generate', 'em curso', 'reserved', 'm', 0.05, now() - interval '1 minute');
+select studio_reserve('00000000-0000-0000-0005-0000000000c1', 'generate', 'x', null, null, 'c3');
+select is((select status || '/' || error from studio_generations where id = '00000000-0000-0000-0005-0000000000e1'), 'failed/Reserva expirada',
+  'reserva órfã com mais de 15 min expira na reserva seguinte (sai do orçamento)');
+select is((select status from studio_generations where id = '00000000-0000-0000-0005-0000000000e2'), 'reserved',
+  'reserva recente (trabalho em curso) não é expirada');
+
 select * from finish();
 rollback;

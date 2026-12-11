@@ -88,3 +88,21 @@ A rede não tem os arquivos em camadas das peças. A documentação oficial do N
 - O pedido manda textos, preços, selos e logotipos para camadas próprias, para serem apagados e refeitos como texto editável ou logotipo oficial (a regra "logotipo nunca pela IA" continua valendo para o que é publicado).
 - Template (franqueadora com `content.edit`): camadas em `studio-brand/camadas/<geração>/`. Criação livre: ativos privados do usuário (`source = 'layer'`). No template oficial do franqueado a ação não aparece, porque mudaria a estrutura travada.
 - O editor troca a imagem pelas camadas na mesma caixa e enquadramento. Se a proporção da foto não for uma das suportadas, o modelo usa a mais próxima e o enquadramento pode deslocar alguns pixels.
+
+## Limite de CPU do render no servidor (11/12/2026, decisão do responsável)
+**Contexto.** As Edge Functions do Supabase têm **2 s de CPU por requisição**. A validação na homologação mostrou que o resvg-wasm passa desse limite com 2 ou mais imagens grandes: a peça com camadas da IA (foto gerada + 4 camadas) era encerrada com "CPU Time exceeded" (HTTP 546) na prévia e na exportação. Medições:
+- o custo é a **reamostragem**: o bicúbico (padrão) refaz a imagem inteira no tamanho desenhado, mesmo a parte recortada ou fora da tela (~330 ms/MP locais); decodificar custa ~45 ms/MP;
+- o modo rápido (vizinho mais próximo) custa ~3× menos; comparado lado a lado em ampliação de 1,2× e redução de 0,96×, a diferença é imperceptível no tamanho real;
+- a nuvem é 2 a 4× mais lenta que a medição local, com grande variação entre chamadas.
+
+**Alternativas apresentadas:** (1) mover o render para uma função da Netlify (Node, sem o limite de 2 s de CPU); (2) manter no Supabase com limites. **Escolhida: (2).**
+
+**Decisões:**
+- `renderLoad()` (módulo compartilhado) estima a carga: decodificação da origem + desenho (modo rápido: área visível + resíduo pelo tamanho desenhado; bicúbico: tamanho desenhado inteiro). **Limite: 420**, calibrado na nuvem: prévias e exportações JPG com carga ≤ ~400 passaram 3/3 (1 foto de tela cheia + 1 camada; ou 1 foto com zoom 2); 534 falhou em 2 de 6; ≥ 691 falhou sempre.
+- O render do servidor usa o modo rápido quando a escala é ≥ 0,6; reduções fortes mantêm o bicúbico (e desenham poucos pixels). O editor no navegador continua com a reamostragem do navegador.
+- `studio-export` recusa com **422 `render_limit`** antes de renderizar. A prévia confere a carga da exportação em tamanho cheio (peça que não poderia ser exportada não vai para aprovação) e é gravada em 720 px.
+- Só as fontes usadas pela peça (e a da marca RASCUNHO) são passadas ao resvg.
+- `studio-layers` recorta a área transparente dos elementos separados (`_shared/png.ts`, inflate/deflate nativos) e devolve a posição do recorte; `explodeImageLayer` encaixa o recorte no mesmo lugar (escala, enquadramento e rotação). Selo e logotipo caem de 1120×895 para ~520×300 e ~190×190.
+- Editor do franqueado e editor de template: aviso a partir de 80% do limite; acima de 100%, envio para aprovação, exportação e publicação de template ficam bloqueados, com a camada mais pesada apontada.
+
+**Consequências:** peças com muitas fotos grandes, ou com zoom forte, precisam ser simplificadas. Camadas escondidas também contam (o render desenha todas). Se o limite se mostrar restritivo no uso real, a alternativa (1) continua disponível sem mudar o editor (o módulo de composição é o mesmo).

@@ -88,10 +88,11 @@ function Num({ id, label, value, onChange, min, max, step = 1, disabled }: { id:
 
 // ------------------------------------------------------------------ carga do render (limite da exportação no servidor)
 /** Aviso de peça pesada: a partir de 80% do limite; acima de 100% o envio e a exportação ficam bloqueados. */
-export function RenderLoadNote({ load }: { load: RenderLoad }) {
+export function RenderLoadNote({ load, comp }: { load: RenderLoad; comp: Composition }) {
   if (load.ratio < 0.8) return null;
   const pct = Math.round(load.ratio * 100);
-  const heavy = load.heaviest ? ` A camada mais pesada é "${load.heaviest.name ?? load.heaviest.id}".` : '';
+  const layer = load.heaviest ? comp.layers.find((l) => l.id === load.heaviest!.id) : undefined;
+  const heavy = layer ? ` A camada mais pesada é "${layerLabel(layer)}".` : '';
   return load.ok
     ? <Alert tone="warning" title={`Peça perto do limite de imagens (${pct}%).`}>Mais imagens grandes podem impedir a geração do arquivo.</Alert>
     : <Alert tone="danger" title={`Peça pesada demais (${pct}% do limite).`}>{RENDER_LIMIT_MESSAGE}{heavy}</Alert>;

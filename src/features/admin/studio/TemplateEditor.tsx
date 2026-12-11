@@ -229,7 +229,7 @@ function Editor({ tpl: initial, audience0 }: { tpl: Tpl; audience0: AudienceValu
           )}
           <div className="stack-sm" style={{ borderTop: '1px solid var(--border)', paddingTop: 'var(--sp-4)' }}>
             <p className="small muted">{editableCount} campo(s) editável(is) · audiência: {describeAudience(audience)}</p>
-            {!resolving && <RenderLoadNote load={load} />}
+            {!resolving && <RenderLoadNote load={load} comp={comp} />}
             {!archived && <button type="button" className="btn btn-primary" disabled={publish.isPending || editableCount === 0 || tooHeavy} onClick={() => setConfirm('publish')}><Rocket size={16} aria-hidden="true" />Publicar nova versão</button>}
             {editableCount === 0 && !archived && <span className="hint">Marque ao menos uma camada como editável para publicar.</span>}
             {tpl.status === 'published' && <button type="button" className="btn btn-ghost" onClick={() => setConfirm('archive')}><Archive size={16} aria-hidden="true" />Arquivar template</button>}

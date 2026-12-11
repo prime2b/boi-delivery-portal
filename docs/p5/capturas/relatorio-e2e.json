@@ -1,5 +1,5 @@
 {
- "data": "2026-12-11T18:23:07.937Z",
+ "data": "2026-12-11T19:51:45.476Z",
  "provedor": "falso (tests/fixtures/fake-gemini.mjs)",
  "resultados": [
   {
@@ -94,6 +94,12 @@
   },
   {
    "tela": "portal-studio-livre",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-studio-limite",
    "largura": 1440,
    "violacoes": [],
    "rolagemHorizontalPx": 0

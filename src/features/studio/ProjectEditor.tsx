@@ -292,7 +292,7 @@ function Editor({ data }: { data: Loaded }) {
           {brand?.mandatory_text && <Alert tone="info" title="Texto obrigatório da marca">{brand.mandatory_text}</Alert>}
 
           <div className="stack-sm" style={{ borderTop: '1px solid var(--border)', paddingTop: 'var(--sp-4)' }}>
-            {!resolving && <RenderLoadNote load={load} />}
+            {!resolving && <RenderLoadNote load={load} comp={comp} />}
             {isTemplate && (why
               ? <Alert tone="warning" title="Exportação bloqueada">{why}.</Alert>
               : <Alert tone="success" title="Exportação liberada.">Template oficial com alterações apenas nos campos permitidos.</Alert>)}
