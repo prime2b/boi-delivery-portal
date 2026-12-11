@@ -521,6 +521,19 @@
       "verify_jwt": false,
       "import_map": "./functions/ai-index/deno.json",
       "entrypoint": "./functions/ai-index/index.ts"
+    },
+    "studio-export": {
+      "enabled": true,
+      // Token validado na função; leitura do projeto com o JWT do usuário (RLS) e render no servidor.
+      "verify_jwt": false,
+      "import_map": "./functions/studio-export/deno.json",
+      "entrypoint": "./functions/studio-export/index.ts"
+    },
+    "studio-generate": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/studio-generate/deno.json",
+      "entrypoint": "./functions/studio-generate/index.ts"
     }
   }
 }
