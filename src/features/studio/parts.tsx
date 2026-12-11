@@ -9,7 +9,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
 import { Alert, Modal } from '../../components/ui';
 import {
-  type BrandLogo, type Composition, FONT_WEIGHTS, type FontFamily, generateImage, type Layer, layerLabel, type LayerOut,
+  type BrandLogo, type Composition, FONT_WEIGHTS, type FontFamily, generateImage, type Layer, layerLabel, type LayerOut, type RenderLoad, RENDER_LIMIT_MESSAGE,
   startLayerSplit, studioErrorText, waitLayerSplit, uploadBrandImage, uploadUserImage, useStudioStatus,
 } from './api';
 
@@ -84,6 +84,17 @@ function Num({ id, label, value, onChange, min, max, step = 1, disabled }: { id:
         onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) onChange(Math.min(max, Math.max(min, v))); }} />
     </div>
   );
+}
+
+// ------------------------------------------------------------------ carga do render (limite da exportação no servidor)
+/** Aviso de peça pesada: a partir de 80% do limite; acima de 100% o envio e a exportação ficam bloqueados. */
+export function RenderLoadNote({ load }: { load: RenderLoad }) {
+  if (load.ratio < 0.8) return null;
+  const pct = Math.round(load.ratio * 100);
+  const heavy = load.heaviest ? ` A camada mais pesada é "${load.heaviest.name ?? load.heaviest.id}".` : '';
+  return load.ok
+    ? <Alert tone="warning" title={`Peça perto do limite de imagens (${pct}%).`}>Mais imagens grandes podem impedir a geração do arquivo.</Alert>
+    : <Alert tone="danger" title={`Peça pesada demais (${pct}% do limite).`}>{RENDER_LIMIT_MESSAGE}{heavy}</Alert>;
 }
 
 export function Properties({ comp, layer, set, brandColors, logos, onPickImage, onSeparate, onReorder, onDuplicate, onDelete }: {

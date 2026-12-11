@@ -13,9 +13,9 @@ import { Alert, LoadingRows, Modal, PageHead, StateBox } from '../../components/
 import Canvas from './Canvas';
 import {
   type BrandKit, type Composition, conformance, explodeImageLayer, exportProject, FORMATS, type Layer, newId, parseComposition, type Project,
-  renderPreview, STATUS_LABEL, studioErrorText, type TemplateVersion, usePublishedBrandKit, useResolver, wrapText,
+  renderLoad, renderPreview, STATUS_LABEL, studioErrorText, type TemplateVersion, usePublishedBrandKit, useResolver, wrapText,
 } from './api';
-import { AiGenerate, ColorField, CropFields, ImagePicker, LayerList, Properties, SplitLayers, updateLayer, useHistory } from './parts';
+import { AiGenerate, ColorField, CropFields, ImagePicker, LayerList, Properties, RenderLoadNote, SplitLayers, updateLayer, useHistory } from './parts';
 import './studio.css';
 
 type Review = { decision: string; note: string | null; created_at: string };
@@ -58,7 +58,9 @@ function Editor({ data }: { data: Loaded }) {
   const logos = brand?.logos ?? [];
   const h = useHistory(project.composition);
   const comp = h.comp;
-  const { resolve } = useResolver(comp, logos);
+  const { resolve, loading: resolving } = useResolver(comp, logos);
+  const load = renderLoad(comp, resolve);
+  const tooHeavy = !resolving && !load.ok;
   const [selected, setSelected] = useState<string | null>(null);
   const [picker, setPicker] = useState<null | { target: 'new' | string }>(null);
   const [split, setSplit] = useState<string | null>(null);
@@ -290,6 +292,7 @@ function Editor({ data }: { data: Loaded }) {
           {brand?.mandatory_text && <Alert tone="info" title="Texto obrigatório da marca">{brand.mandatory_text}</Alert>}
 
           <div className="stack-sm" style={{ borderTop: '1px solid var(--border)', paddingTop: 'var(--sp-4)' }}>
+            {!resolving && <RenderLoadNote load={load} />}
             {isTemplate && (why
               ? <Alert tone="warning" title="Exportação bloqueada">{why}.</Alert>
               : <Alert tone="success" title="Exportação liberada.">Template oficial com alterações apenas nos campos permitidos.</Alert>)}
@@ -297,7 +300,7 @@ function Editor({ data }: { data: Loaded }) {
             {!isTemplate && (project.status === 'draft' || project.status === 'changes_requested') && (
               <>
                 <p className="small muted">Criações livres são revisadas pela franqueadora antes da exportação.</p>
-                <button type="button" className="btn btn-primary" disabled={submit.isPending || comp.layers.length === 0} onClick={() => submit.mutate()}>
+                <button type="button" className="btn btn-primary" disabled={submit.isPending || comp.layers.length === 0 || tooHeavy} onClick={() => submit.mutate()}>
                   <Send size={16} aria-hidden="true" />{submit.isPending ? 'Enviando…' : 'Enviar para aprovação'}
                 </button>
               </>
@@ -305,8 +308,8 @@ function Editor({ data }: { data: Loaded }) {
             {project.status === 'in_review' && <button type="button" className="btn btn-secondary" disabled={cancel.isPending} onClick={() => cancel.mutate()}><XCircle size={16} aria-hidden="true" />Cancelar envio</button>}
             {(exportReady && !readOnly) && (
               <>
-                <button type="button" className="btn btn-primary" disabled={exp.isPending} onClick={() => exp.mutate('png')}><Download size={16} aria-hidden="true" />{exp.isPending ? 'Gerando arquivo…' : 'Exportar PNG'}</button>
-                <button type="button" className="btn btn-secondary" disabled={exp.isPending} onClick={() => exp.mutate('jpg')}><Download size={16} aria-hidden="true" />Exportar JPG</button>
+                <button type="button" className="btn btn-primary" disabled={exp.isPending || tooHeavy} onClick={() => exp.mutate('png')}><Download size={16} aria-hidden="true" />{exp.isPending ? 'Gerando arquivo…' : 'Exportar PNG'}</button>
+                <button type="button" className="btn btn-secondary" disabled={exp.isPending || tooHeavy} onClick={() => exp.mutate('jpg')}><Download size={16} aria-hidden="true" />Exportar JPG</button>
               </>
             )}
             {(project.status === 'rejected' || project.status === 'revoked' || isTemplate) && (

@@ -8,6 +8,8 @@
 import { corsHeaders, json } from '../_shared/http.ts';
 import { decomposeImage, ImageProviderError, imageProviderConfigured, nearestAspect } from '../_shared/image.ts';
 import { imageSize, toBase64 } from '../_shared/image_bytes.ts';
+import { trimTransparent } from '../_shared/png.ts';
+import type { LayerOut } from '../_shared/studio/compose.ts';
 import { context, download, upload } from '../_shared/studio_server.ts';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
@@ -107,14 +109,21 @@ Deno.serve(async (req) => {
         timeoutMs: 330_000 });
       const sizes = out.layers.map((l) => (l[0] === 0x89 ? imageSize(l) : null));
       if (sizes.some((s) => !s)) throw new ImageProviderError(502, 'O provedor devolveu uma camada inválida (esperado PNG)');
-      const result: { ref: string; width: number; height: number; index: number }[] = [];
-      for (const [i, png] of out.layers.entries()) {
-        const s = sizes[i]!;
+      const result: LayerOut[] = [];
+      for (const [i, full] of out.layers.entries()) {
+        // Elementos (camadas 1+): a área transparente é recortada para pesar menos no render da exportação; a posição
+        // do recorte na camada cheia vai junto (x, y, full_width, full_height) para o editor encaixar no mesmo lugar.
+        const fs = sizes[i]!;
+        const trim = i > 0 ? await trimTransparent(full).catch(() => null) : null;
+        out.layers[i] = new Uint8Array(0); // libera a camada cheia
+        const png = trim?.bytes ?? full;
+        const s = trim ? { width: trim.width, height: trim.height } : fs;
+        const place = trim ? { x: trim.x, y: trim.y, full_width: fs.width, full_height: fs.height } : {};
         if (body.target === 'brand') {
           const path = `camadas/${generationId}/${i}.png`;
           if (!(await upload(ctx, 'studio-brand', path, png, 'image/png'))) throw new Error('Falha ao gravar camada oficial');
           written.push({ bucket: 'studio-brand', path });
-          result.push({ ref: `brand:${path}`, width: s.width, height: s.height, index: i });
+          result.push({ ref: `brand:${path}`, width: s.width, height: s.height, index: i, ...place });
         } else {
           const assetId = crypto.randomUUID();
           const path = `${ctx.userId}/${assetId}.png`;
@@ -124,10 +133,10 @@ Deno.serve(async (req) => {
             id: assetId, owner_id: ctx.userId, source: 'layer', storage_path: path, mime: 'image/png',
             width: s.width, height: s.height, size_bytes: png.length, generation_id: generationId }) });
           if (!ins.ok) throw new Error('Falha ao registrar camada');
-          result.push({ ref: `asset:${assetId}`, width: s.width, height: s.height, index: i });
+          result.push({ ref: `asset:${assetId}`, width: s.width, height: s.height, index: i, ...place });
         }
       }
-      await finalize('succeeded', Number(settings.price_per_image_usd) * out.layers.length, null, out.providerId, result);
+      await finalize('succeeded', Number(settings.price_per_image_usd) * result.length, null, out.providerId, result);
     } catch (e) {
       // Desfaz o que já foi gravado: falha não deixa arquivo nem ativo pela metade.
       for (const w of written) {

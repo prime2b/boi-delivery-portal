@@ -12,9 +12,9 @@ import { Alert, LoadingRows, Modal, PageHead, StateBox, StatusBadge } from '../.
 import AudienceEditor, { type AudienceValue, describeAudience, loadAudience, saveAudience } from '../../../components/AudienceEditor';
 import Canvas from '../../studio/Canvas';
 import {
-  type Composition, type Editable, type EditableSpec, explodeImageLayer, FORMATS, type Layer, newId, parseComposition, usePublishedBrandKit, useResolver,
+  type Composition, type Editable, type EditableSpec, explodeImageLayer, FORMATS, type Layer, newId, parseComposition, renderLoad, usePublishedBrandKit, useResolver,
 } from '../../studio/api';
-import { ColorField, ImagePicker, LayerList, Properties, SplitLayers, updateLayer, useHistory } from '../../studio/parts';
+import { ColorField, ImagePicker, LayerList, Properties, RenderLoadNote, SplitLayers, updateLayer, useHistory } from '../../studio/parts';
 import '../../studio/studio.css';
 
 type Tpl = {
@@ -50,7 +50,9 @@ function Editor({ tpl: initial, audience0 }: { tpl: Tpl; audience0: AudienceValu
   const logos = kit.data?.logos ?? [];
   const h = useHistory(initial.draft_composition);
   const comp = h.comp;
-  const { resolve } = useResolver(comp, logos);
+  const { resolve, loading: resolving } = useResolver(comp, logos);
+  const load = renderLoad(comp, resolve);
+  const tooHeavy = !resolving && !load.ok;
   const [selected, setSelected] = useState<string | null>(null);
   const [picker, setPicker] = useState<null | 'new' | string>(null);
   const [split, setSplit] = useState<string | null>(null);
@@ -227,7 +229,8 @@ function Editor({ tpl: initial, audience0 }: { tpl: Tpl; audience0: AudienceValu
           )}
           <div className="stack-sm" style={{ borderTop: '1px solid var(--border)', paddingTop: 'var(--sp-4)' }}>
             <p className="small muted">{editableCount} campo(s) editável(is) · audiência: {describeAudience(audience)}</p>
-            {!archived && <button type="button" className="btn btn-primary" disabled={publish.isPending || editableCount === 0} onClick={() => setConfirm('publish')}><Rocket size={16} aria-hidden="true" />Publicar nova versão</button>}
+            {!resolving && <RenderLoadNote load={load} />}
+            {!archived && <button type="button" className="btn btn-primary" disabled={publish.isPending || editableCount === 0 || tooHeavy} onClick={() => setConfirm('publish')}><Rocket size={16} aria-hidden="true" />Publicar nova versão</button>}
             {editableCount === 0 && !archived && <span className="hint">Marque ao menos uma camada como editável para publicar.</span>}
             {tpl.status === 'published' && <button type="button" className="btn btn-ghost" onClick={() => setConfirm('archive')}><Archive size={16} aria-hidden="true" />Arquivar template</button>}
             {versions.length > 0 && (

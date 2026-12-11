@@ -3,11 +3,13 @@
 //          studio_export_check (RLS + estado: template conforme ou versão APROVADA com o mesmo hash) →
 //          imagens resolvidas só do dono/Brand Kit → render PNG/JPG → Storage privado → registro → URL assinada curta.
 // preview: prévia com marca RASCUNHO da versão enviada para revisão (dono ou revisor), gravada para a fila de aprovação.
+// Antes de renderizar, a carga estimada (renderLoad) é conferida: acima do limite de CPU da função, 422 `render_limit`.
 import { corsHeaders, json } from '../_shared/http.ts';
-import { conformance, type Composition, type Editable, validateComposition } from '../_shared/studio/compose.ts';
+import { conformance, type Composition, type Editable, RENDER_LIMIT_MESSAGE, renderLoad, validateComposition } from '../_shared/studio/compose.ts';
 import { render } from '../_shared/studio_render.ts';
 import { context, httpStatus, resolveAll, signedUrl, upload } from '../_shared/studio_server.ts';
 
+const PREVIEW_WIDTH = 720;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
@@ -28,7 +30,11 @@ Deno.serve(async (req) => {
       if (!v) return json(req, 404, { error: 'Versão inexistente' }, correlationId);
       const res = await resolveAll(ctx, v.composition, v.studio_projects.owner_id, null);
       if ('error' in res) return json(req, 422, { error: res.error }, correlationId);
-      const out = await render(v.composition, res.resolve, 'png', { watermark: true, maxWidth: 1080 });
+      // Prévia para revisão em 720 px (o revisor confere a peça; o arquivo final sai em tamanho cheio). A carga é a da
+      // EXPORTAÇÃO em tamanho cheio: peça que não poderia ser exportada não vai para aprovação.
+      const load = renderLoad(v.composition, res.resolve);
+      if (!load.ok) return json(req, 422, { error: RENDER_LIMIT_MESSAGE, code: 'render_limit', load: load.cost }, correlationId);
+      const out = await render(v.composition, res.resolve, 'png', { watermark: true, maxWidth: PREVIEW_WIDTH });
       const path = `previews/${body.project_id}/${v.id}.png`;
       if (!(await upload(ctx, 'studio-out', path, out.bytes, out.mime, true))) return json(req, 500, { error: 'Falha ao gravar a prévia' }, correlationId);
       await ctx.rpc(ctx.asService, 'studio_set_preview', { p_version: v.id, p_path: path });
@@ -61,6 +67,8 @@ Deno.serve(async (req) => {
 
     const res = await resolveAll(ctx, row.composition, ctx.userId, brandKit);
     if ('error' in res) return json(req, 422, { error: res.error }, correlationId);
+    const load = renderLoad(row.composition, res.resolve);
+    if (!load.ok) return json(req, 422, { error: RENDER_LIMIT_MESSAGE, code: 'render_limit', load: load.cost }, correlationId);
     const out = await render(row.composition, res.resolve, format);
     const exportId = crypto.randomUUID();
     const path = `exports/${ctx.userId}/${exportId}.${format}`;

@@ -13,23 +13,31 @@ async function gunzipB64(b64: string): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-let ready: Promise<Uint8Array[]> | null = null;
-function init(): Promise<Uint8Array[]> {
+let ready: Promise<Map<string, Uint8Array>> | null = null;
+function init(): Promise<Map<string, Uint8Array>> {
   ready ??= (async () => {
     await initWasm(await gunzipB64(RESVG_WASM_GZ_B64));
-    return await Promise.all(Object.values(FONTS_GZ_B64).map(gunzipB64));
+    return new Map(await Promise.all(Object.entries(FONTS_GZ_B64).map(async ([k, v]) => [k, await gunzipB64(v)] as const)));
   })();
   return ready;
+}
+
+// O resvg analisa cada fonte recebida a cada render (CPU): só as usadas pela peça (e a da marca RASCUNHO) entram.
+function fontsFor(c: Composition, all: Map<string, Uint8Array>, watermark: boolean): Uint8Array[] {
+  const keys = new Set<string>(['Inter:400']);
+  for (const l of c.layers) if (l.type === 'text') keys.add(`${l.font}:${l.weight}`);
+  if (watermark) keys.add('Nunito:900');
+  return [...keys].map((k) => all.get(k)).filter((f): f is Uint8Array => !!f);
 }
 
 export type Rendered = { bytes: Uint8Array; mime: 'image/png' | 'image/jpeg'; width: number; height: number; ms: number };
 
 export async function render(c: Composition, resolve: Resolver, format: 'png' | 'jpg', opts: { watermark?: boolean; maxWidth?: number } = {}): Promise<Rendered> {
-  const fonts = await init();
+  const all = await init();
   const t0 = Date.now();
-  const svg = toSvg(c, resolve, { watermark: opts.watermark });
+  const svg = toSvg(c, resolve, { watermark: opts.watermark, fast: true });
   const r = new Resvg(svg, {
-    font: { fontBuffers: fonts, loadSystemFonts: false, defaultFontFamily: 'Studio Inter' },
+    font: { fontBuffers: fontsFor(c, all, !!opts.watermark), loadSystemFonts: false, defaultFontFamily: 'Studio Inter' },
     fitTo: opts.maxWidth && opts.maxWidth < c.width ? { mode: 'width', value: opts.maxWidth } : { mode: 'original' },
     imageRendering: 0, shapeRendering: 2, textRendering: 1,
   });

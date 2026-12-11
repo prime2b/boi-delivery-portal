@@ -6,7 +6,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
 import type { SupabaseClient } from '@supabase/supabase-js';
-// @ts-expect-error módulo .mjs de fixture sem tipos
 import { png } from '../fixtures/png.mjs';
 import { addMembership, admin, createUser, elevateToAal2, env, invoke, must, run, signIn } from './helpers';
 
@@ -128,6 +127,24 @@ describe('criação livre e aprovação', () => {
   });
 });
 
+describe('limite de carga do render no servidor', () => {
+  it('peça com imagens demais: prévia e exportação recusadas com 422 render_limit, antes de renderizar', async () => {
+    const heavy = { v: 1, width: 1080, height: 1350, background: '#FFFFFF', layers: [0, 1, 2, 3].map((i) => (
+      { id: `f${i}`, name: `Foto ${i}`, type: 'image', x: 0, y: 0, w: 1080, h: 1350, src: `brand:fotos/${run}.png` })) };
+    const id = await must(titularA.rpc('studio_create_project', { p_title: `Pesada ${run}`, p_franchise: fa, p_composition: heavy }));
+    const v = await must(titularA.rpc('studio_submit', { p_project: id }));
+    const pv = await invoke(titularA, 'studio-export', { action: 'preview', project_id: id, version_id: v });
+    expect(pv.status, JSON.stringify(pv.body)).toBe(422);
+    expect(pv.body.code).toBe('render_limit');
+    expect(String(pv.body.error)).toContain('imagens demais');
+    await must(superC.rpc('studio_review', { p_project: id, p_version: v, p_decision: 'approved' }));
+    const ex = await invoke(titularA, 'studio-export', { action: 'export', project_id: id, format: 'jpg' });
+    expect(ex.status).toBe(422);
+    expect(ex.body.code).toBe('render_limit');
+    expect((await must(admin.from('studio_exports').select('id').eq('project_id', id))).length).toBe(0);
+  });
+});
+
 describe('IA visual (provedor falso)', () => {
   const gen = (c: SupabaseClient | null, body: Record<string, unknown>) => invoke(c, 'studio-generate', { mode: 'generate', width: 1080, height: 1350, prompt: 'Picanha na tábua com fundo escuro', ...body });
   it('desligada por padrão: recusa sem chamar o provedor', async () => {
@@ -203,6 +220,14 @@ describe('separação em camadas com IA (provedor falso)', () => {
     expect(Number(g.cost_usd)).toBeCloseTo(0.1344);
     const layers = g.output_layers as { ref: string; width: number; height: number; index: number }[];
     expect(layers.map((l) => l.index)).toEqual([0, 1, 2, 3]); // a imagem do passo de raciocínio foi ignorada
+    // Elementos recortados na área opaca (retângulo do provedor falso), com a posição na camada cheia; o fundo não.
+    const all = g.output_layers as { width: number; height: number; x?: number; y?: number; full_width?: number; full_height?: number }[];
+    expect(all[0]!.x).toBeUndefined();
+    for (const l of all.slice(1)) {
+      expect(l.full_width).toBe(256);
+      expect(l.width).toBeLessThan(l.full_width!);
+      expect(l.x).toBeGreaterThanOrEqual(0);
+    }
     expect(layers.every((l) => l.ref.startsWith('asset:'))).toBe(true);
     const ids = layers.map((l) => l.ref.slice(6));
     const assets = await must(titularA.from('studio_assets').select('id,source,mime').in('id', ids));

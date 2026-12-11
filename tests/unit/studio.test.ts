@@ -1,8 +1,11 @@
 // P5 · módulo puro de composição do Studio (compartilhado entre editor e exportação no servidor).
 import { describe, expect, it } from 'vitest';
 import {
-  type Composition, conformance, type Editable, explodeImageLayer, FORMATS, layerRef, toSvg, validateComposition, wrapText, textWidth,
+  type Composition, conformance, type Editable, explodeImageLayer, FORMATS, type ImageLayer, imageDraw, layerRef, RENDER_LIMIT, renderLoad, toSvg,
+  validateComposition, wrapText, textWidth,
 } from '../../supabase/functions/_shared/studio/compose.ts';
+import { decodePng, trimTransparent } from '../../supabase/functions/_shared/png.ts';
+import { png, pngRGBA } from '../fixtures/png.mjs';
 
 const tpl = (): Composition => ({
   v: 1, width: 1080, height: 1350, background: '#781215', layers: [
@@ -111,5 +114,94 @@ describe('separação em camadas', () => {
     const base = tpl();
     expect(explodeImageLayer(base, 't1', out)).toBe(base);
     expect(explodeImageLayer(base, 'nada', out)).toBe(base);
+  });
+});
+
+describe('separação em camadas: camadas recortadas', () => {
+  // Camada cheia 1024×853 desenhada na caixa 1080×900 da imagem original (cobrir).
+  const full = { full_width: 1024, full_height: 853 };
+  const piece = (o: { x: number; y: number; width: number; height: number }) => ({ ref: 'brand:camadas/g/1.png', index: 1, ...full, ...o });
+  const bg = { ref: 'brand:camadas/g/0.png', width: 1024, height: 853, index: 0 };
+  const base = tpl().layers[0] as ImageLayer;
+  const fullDraw = imageDraw(base, { width: 1024, height: 853 });
+
+  it('recorte dentro da caixa: mesma escala e posição do desenho da camada cheia, sem enquadramento extra', () => {
+    const o = piece({ x: 100, y: 200, width: 300, height: 100 });
+    const c = explodeImageLayer(tpl(), 'img', [bg, o]);
+    const l = c.layers[1] as ImageLayer;
+    const d = imageDraw(l, { width: 300, height: 100 });
+    expect(d.scale).toBeCloseTo(fullDraw.scale, 3);
+    expect(d.dx).toBeCloseTo(fullDraw.dx + 100 * fullDraw.scale, 1);
+    expect(d.dy).toBeCloseTo(fullDraw.dy + 200 * fullDraw.scale, 1);
+    expect(l.crop).toBeUndefined();
+    expect(c.layers[0]).toMatchObject({ x: 0, y: 0, w: 1080, h: 900 }); // fundo (sem recorte) fica na caixa original
+    expect(validateComposition(c).ok).toBe(true);
+  });
+  it('recorte que passa da caixa original: nova caixa = parte visível, com zoom/enquadramento que mantêm o desenho', () => {
+    const o = piece({ x: 950, y: 700, width: 74, height: 153 }); // encosta na borda direita e embaixo, e passa da caixa
+    const l = explodeImageLayer(tpl(), 'img', [bg, o]).layers[1] as ImageLayer;
+    expect(l.x + l.w).toBeLessThanOrEqual(1080.01);
+    expect(l.y + l.h).toBeLessThanOrEqual(900.01);
+    const d = imageDraw(l, { width: 74, height: 153 });
+    expect(d.scale).toBeCloseTo(fullDraw.scale, 2);
+    expect(d.dx).toBeCloseTo(fullDraw.dx + 950 * fullDraw.scale, 0);
+    expect(d.dy).toBeCloseTo(fullDraw.dy + 700 * fullDraw.scale, 0);
+  });
+  it('imagem girada: o centro do recorte gira em torno do centro da original e o ângulo se mantém', () => {
+    const rot = tpl();
+    (rot.layers[0] as ImageLayer).rotation = 90;
+    const o = piece({ x: 0, y: 0, width: 512, height: 426 }); // quarto superior esquerdo
+    const l = explodeImageLayer(rot, 'img', [bg, o]).layers[1] as ImageLayer;
+    expect(l.rotation).toBe(90);
+    // Centro do quarto superior esquerdo (≈270, 225) girado 90° em torno de (540, 450) → (≈765, 180).
+    expect(l.x + l.w / 2).toBeCloseTo(765, -1);
+    expect(l.y + l.h / 2).toBeCloseTo(180, -1);
+  });
+});
+
+describe('carga do render no servidor', () => {
+  const big = (w: number, h: number) => (ref: string) => (ref.startsWith('logo:') ? { href: 'data:x', width: 400, height: 400 } : { href: 'data:x', width: w, height: h });
+  it('uma foto cobrindo a peça cabe; várias fotos de tela cheia passam do limite e apontam a mais pesada', () => {
+    const one = renderLoad(tpl(), big(1024, 853));
+    expect(one.ok).toBe(true);
+    expect(one.images).toBe(2);
+    const c = tpl();
+    for (let i = 0; i < 4; i++) c.layers.push({ id: `f${i}`, name: `Foto ${i}`, type: 'image', x: 0, y: 0, w: 1080, h: 1350, src: 'brand:fotos/a.jpg' });
+    const heavy = renderLoad(c, big(1024, 853));
+    expect(heavy.ok).toBe(false);
+    expect(heavy.cost).toBeGreaterThan(RENDER_LIMIT);
+    expect(heavy.heaviest?.name).toMatch(/^Foto/);
+  });
+  it('zoom aumenta a carga; imagens não carregadas não contam', () => {
+    const z = tpl();
+    (z.layers[0] as ImageLayer).crop = { x: 0.5, y: 0.5, zoom: 3 };
+    expect(renderLoad(z, big(1024, 853)).cost).toBeGreaterThan(renderLoad(tpl(), big(1024, 853)).cost);
+    expect(renderLoad(tpl(), () => null)).toMatchObject({ cost: 0, images: 0, ok: true });
+  });
+  it('modo rápido só no render do servidor e só sem redução forte', () => {
+    const r = big(1024, 853);
+    expect(toSvg(tpl(), r)).not.toContain('optimizeSpeed');
+    expect(toSvg(tpl(), r, { fast: true })).toContain('image-rendering="optimizeSpeed"');
+    const small = tpl();
+    Object.assign(small.layers[0]!, { w: 100, h: 90 }); // escala ≈ 0,1 → mantém o bicúbico
+    small.layers.pop();
+    expect(toSvg(small, r, { fast: true })).not.toContain('optimizeSpeed');
+  });
+});
+
+describe('PNG no servidor: recorte da área transparente', () => {
+  it('recorta o elemento com 2 px de folga e preserva os pixels', async () => {
+    const src = pngRGBA(200, 100, 1); // retângulo opaco em x 20–79, y 10–29
+    const t = await trimTransparent(new Uint8Array(src));
+    expect(t).toMatchObject({ x: 18, y: 8, width: 64, height: 24 });
+    const a = (await decodePng(new Uint8Array(src)))!, b = (await decodePng(t!.bytes))!;
+    for (const [x, y] of [[0, 0], [2, 2], [63, 23], [30, 10]] as const) {
+      const ia = ((t!.y + y) * a.width + t!.x + x) * 4, ib = (y * b.width + x) * 4;
+      expect([...b.data.subarray(ib, ib + 4)]).toEqual([...a.data.subarray(ia, ia + 4)]);
+    }
+  });
+  it('não recorta imagem sem transparência (RGB) nem formato desconhecido', async () => {
+    expect(await trimTransparent(new Uint8Array(png(120, 80)))).toBeNull();
+    expect(await trimTransparent(new Uint8Array([1, 2, 3]))).toBeNull();
   });
 });

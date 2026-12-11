@@ -126,22 +126,33 @@ function wrapGroup(l: Layer, inner: string): string {
   return `<g data-layer="${esc(l.id)}"${attrs.length ? ' ' + attrs.join(' ') : ''}>${inner}</g>`;
 }
 
-function imageSvg(l: ImageLayer, r: Resolved, uid: string): string {
-  const clip = `${uid}-c-${l.id}`;
-  const box = `<rect x="${n(l.x)}" y="${n(l.y)}" width="${n(l.w)}" height="${n(l.h)}"${l.radius ? ` rx="${n(l.radius)}"` : ''}/>`;
-  if (!r) return `<g>${box.replace('/>', ' fill="#D9D2CC"/>')}</g>`;
+// Reamostragem no render do servidor: o bicúbico (padrão do resvg) custa ~3× mais que o vizinho mais próximo e, numa Edge
+// Function com 2 s de CPU, não cabe com várias imagens grandes. Ampliações e reduções leves (escala ≥ 0,6) usam o modo
+// rápido, visualmente equivalente nesse intervalo; reduções fortes mantêm o bicúbico (e desenham poucos pixels).
+export const FAST_SCALE_MIN = 0.6;
+const fastAttr = (fast: boolean | undefined, scale: number) => (fast && scale >= FAST_SCALE_MIN ? ' image-rendering="optimizeSpeed"' : '');
+
+/** Geometria do desenho de uma imagem em camada (cobrir a caixa, com zoom e enquadramento). */
+export function imageDraw(l: Pick<ImageLayer, 'x' | 'y' | 'w' | 'h' | 'crop'>, r: { width: number; height: number }) {
   const zoom = l.crop?.zoom ?? 1;
   const scale = Math.max(l.w / r.width, l.h / r.height) * zoom;
   const dw = r.width * scale, dh = r.height * scale;
-  const dx = l.x + (l.w - dw) * (l.crop?.x ?? 0.5), dy = l.y + (l.h - dh) * (l.crop?.y ?? 0.5);
-  return `<clipPath id="${clip}">${box}</clipPath><g clip-path="url(#${clip})"><image href="${esc(r.href)}" x="${n(dx)}" y="${n(dy)}" width="${n(dw)}" height="${n(dh)}" preserveAspectRatio="none"/></g>`;
+  return { scale, dw, dh, dx: l.x + (l.w - dw) * (l.crop?.x ?? 0.5), dy: l.y + (l.h - dh) * (l.crop?.y ?? 0.5) };
 }
 
-function logoSvg(l: LogoLayer, r: Resolved): string {
+function imageSvg(l: ImageLayer, r: Resolved, uid: string, fast?: boolean): string {
+  const clip = `${uid}-c-${l.id}`;
+  const box = `<rect x="${n(l.x)}" y="${n(l.y)}" width="${n(l.w)}" height="${n(l.h)}"${l.radius ? ` rx="${n(l.radius)}"` : ''}/>`;
+  if (!r) return `<g>${box.replace('/>', ' fill="#D9D2CC"/>')}</g>`;
+  const { scale, dw, dh, dx, dy } = imageDraw(l, r);
+  return `<clipPath id="${clip}">${box}</clipPath><g clip-path="url(#${clip})"><image href="${esc(r.href)}" x="${n(dx)}" y="${n(dy)}" width="${n(dw)}" height="${n(dh)}" preserveAspectRatio="none"${fastAttr(fast, scale)}/></g>`;
+}
+
+function logoSvg(l: LogoLayer, r: Resolved, fast?: boolean): string {
   if (!r) return `<rect x="${n(l.x)}" y="${n(l.y)}" width="${n(l.w)}" height="${n(l.h)}" fill="none" stroke="#D9D2CC" stroke-width="4"/>`;
   const s = Math.min(l.w / r.width, l.h / r.height);
   const dw = r.width * s, dh = r.height * s;
-  return `<image href="${esc(r.href)}" x="${n(l.x + (l.w - dw) / 2)}" y="${n(l.y + (l.h - dh) / 2)}" width="${n(dw)}" height="${n(dh)}" preserveAspectRatio="none"/>`;
+  return `<image href="${esc(r.href)}" x="${n(l.x + (l.w - dw) / 2)}" y="${n(l.y + (l.h - dh) / 2)}" width="${n(dw)}" height="${n(dh)}" preserveAspectRatio="none"${fastAttr(fast, s)}/>`;
 }
 
 export function textSvg(l: TextLayer): string {
@@ -158,11 +169,11 @@ export function layerRef(l: Layer): string | null {
 }
 
 /** SVG completo da composição. `watermark` aplica a marca RASCUNHO (prévia de criação não aprovada). */
-export function toSvg(c: Composition, resolve: Resolver, opts: { watermark?: boolean; uid?: string } = {}): string {
+export function toSvg(c: Composition, resolve: Resolver, opts: { watermark?: boolean; uid?: string; fast?: boolean } = {}): string {
   const uid = opts.uid ?? 's';
   const body = c.layers.map((l) => {
-    const inner = l.type === 'image' ? imageSvg(l, resolve(l.src), uid)
-      : l.type === 'logo' ? logoSvg(l, resolve(`logo:${l.logo}`))
+    const inner = l.type === 'image' ? imageSvg(l, resolve(l.src), uid, opts.fast)
+      : l.type === 'logo' ? logoSvg(l, resolve(`logo:${l.logo}`), opts.fast)
       : l.type === 'text' ? textSvg(l)
       : l.shape === 'ellipse'
         ? `<ellipse cx="${n(l.x + l.w / 2)}" cy="${n(l.y + l.h / 2)}" rx="${n(l.w / 2)}" ry="${n(l.h / 2)}" fill="${l.fill}"/>`
@@ -183,6 +194,47 @@ export function toSvg(c: Composition, resolve: Resolver, opts: { watermark?: boo
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="0 0 ${c.width} ${c.height}" font-kerning="none">`
     + `<rect width="${c.width}" height="${c.height}" fill="${c.background}"/>${body}${wm}</svg>`;
 }
+
+// ------------------------------------------------------------------ carga do render no servidor
+// Estimativa do trabalho de CPU do render (resvg-wasm na Edge Function, limite de 2 s por requisição), em "ms locais"
+// calibrados (ADR-0009, validação de 11/12/2026): decodificar a imagem de origem + desenhá-la no tamanho final
+// (o resvg reamostra a imagem inteira no tamanho desenhado, mesmo a parte recortada ou fora da tela).
+// O limite deixa margem para a inicialização (wasm e fontes) e a codificação do arquivo; a nuvem é ~2,2× mais lenta.
+export const RENDER_LIMIT = 420;
+// Modo rápido: custo pela área visível (recortada pela caixa e pela tela) + um resíduo pelo tamanho desenhado.
+// Bicúbico: a imagem inteira é reamostrada no tamanho desenhado, visível ou não.
+const COST = { decodePerMp: 45, fastVisiblePerMp: 90, fastDrawnPerMp: 30, qualityPerMp: 330 };
+const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
+
+export type RenderLoad = { cost: number; ratio: number; ok: boolean; images: number; heaviest: { id: string; name?: string; cost: number } | null };
+
+/** Carga do render da composição na escala de saída (`outWidth`, padrão: largura da peça). Imagens sem resolução contam 0. */
+export function renderLoad(c: Composition, resolve: Resolver, outWidth = c.width): RenderLoad {
+  const k = Math.min(1, outWidth / c.width);
+  let cost = 0, images = 0;
+  let heaviest: RenderLoad['heaviest'] = null;
+  for (const l of c.layers) {
+    if (l.type !== 'image' && l.type !== 'logo') continue;
+    const r = resolve(l.type === 'image' ? l.src : `logo:${l.logo}`);
+    if (!r) continue;
+    images++;
+    let scale: number, dw: number, dh: number, dx: number, dy: number;
+    if (l.type === 'image') ({ scale, dw, dh, dx, dy } = imageDraw(l, r));
+    else { scale = Math.min(l.w / r.width, l.h / r.height); dw = r.width * scale; dh = r.height * scale; dx = l.x + (l.w - dw) / 2; dy = l.y + (l.h - dh) / 2; }
+    const drawnMp = (dw * k) * (dh * k) / 1e6;
+    const visW = overlap(dx, dx + dw, Math.max(l.x, 0), Math.min(l.x + l.w, c.width));
+    const visH = overlap(dy, dy + dh, Math.max(l.y, 0), Math.min(l.y + l.h, c.height));
+    const visibleMp = (visW * k) * (visH * k) / 1e6;
+    const draw = scale >= FAST_SCALE_MIN ? COST.fastVisiblePerMp * visibleMp + COST.fastDrawnPerMp * drawnMp : COST.qualityPerMp * drawnMp;
+    const one = COST.decodePerMp * (r.width * r.height) / 1e6 + draw;
+    cost += one;
+    if (!heaviest || one > heaviest.cost) heaviest = { id: l.id, name: l.name, cost: Math.round(one) };
+  }
+  cost = Math.round(cost);
+  return { cost, ratio: cost / RENDER_LIMIT, ok: cost <= RENDER_LIMIT, images, heaviest };
+}
+
+export const RENDER_LIMIT_MESSAGE = 'A peça tem imagens demais (ou grandes demais) para gerar o arquivo. Remova camadas de imagem escondidas ou desnecessárias, ou reduza o zoom das fotos.';
 
 // ------------------------------------------------------------------ conformidade com template (espelha authz.studio_conforms)
 function sameJson(a: unknown, b: unknown): boolean {
@@ -225,13 +277,49 @@ export function blankComposition(width: number, height: number, background = '#F
 }
 
 // ------------------------------------------------------------------ separação em camadas (IA)
-export type LayerOut = { ref: string; width: number; height: number; index: number };
+/**
+ * Camada devolvida pela separação. `width`/`height`: tamanho do arquivo gravado. Quando a área transparente foi
+ * recortada no servidor, `x`/`y` dão a posição do recorte dentro da camada de tela cheia `full_width`×`full_height`.
+ */
+export type LayerOut = { ref: string; width: number; height: number; index: number; x?: number; y?: number; full_width?: number; full_height?: number };
 
 /**
  * Troca a camada de imagem `layerId` pelas camadas separadas, na mesma posição, tamanho, recorte e rotação
  * (as camadas da IA são de tela cheia e registradas: empilhadas, reproduzem a imagem original).
  * Camada 0 = fundo; as demais seguem de trás para a frente. `names` nomeia os elementos na ordem informada.
  */
+// Posição de um recorte (`o.x`, `o.y`, `o.width`×`o.height` dentro da camada cheia) na caixa da camada original:
+// mesma escala e mesmo deslocamento do desenho da camada cheia; a nova caixa é a parte visível (interseção com a caixa
+// original), com zoom/enquadramento que reproduzem o recorte. Rotação: o centro da nova caixa gira em torno do centro
+// da original, e a camada mantém o mesmo ângulo. Sem recorte (ou recorte invisível), mantém a caixa original.
+function placeLayer(base: ImageLayer, o: LayerOut): ImageLayer {
+  if (o.x === undefined || o.y === undefined || !o.full_width || !o.full_height) return base;
+  const d = imageDraw(base, { width: o.full_width, height: o.full_height });
+  const px = d.dx + o.x * d.scale, py = d.dy + o.y * d.scale, pw = o.width * d.scale, ph = o.height * d.scale;
+  const vx = Math.max(px, base.x), vy = Math.max(py, base.y);
+  const vw = Math.min(px + pw, base.x + base.w) - vx, vh = Math.min(py + ph, base.y + base.h) - vy;
+  if (vw < 1 || vh < 1) return base;
+  const zoom = d.scale / Math.max(vw / o.width, vh / o.height);
+  let box: Pick<ImageLayer, 'x' | 'y' | 'w' | 'h' | 'crop'>;
+  if (zoom > 5) {
+    box = { x: px, y: py, w: pw, h: ph, crop: undefined }; // recorte muito maior que a parte visível: caixa = recorte inteiro
+  } else {
+    const ddw = o.width * d.scale, ddh = o.height * d.scale;
+    const cx = ddw - vw > 0.01 ? (vx - px) / (ddw - vw) : 0.5, cy = ddh - vh > 0.01 ? (vy - py) / (ddh - vh) : 0.5;
+    const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+    box = { x: vx, y: vy, w: vw, h: vh, crop: zoom > 1.0001 || cx !== 0.5 || cy !== 0.5 ? { x: r4(Math.min(1, Math.max(0, cx))), y: r4(Math.min(1, Math.max(0, cy))), zoom: r4(Math.max(1, zoom)) } : undefined };
+  }
+  if (base.rotation) {
+    const a = (base.rotation * Math.PI) / 180, c0x = base.x + base.w / 2, c0y = base.y + base.h / 2;
+    const c1x = box.x + box.w / 2 - c0x, c1y = box.y + box.h / 2 - c0y;
+    box.x = c0x + c1x * Math.cos(a) - c1y * Math.sin(a) - box.w / 2;
+    box.y = c0y + c1x * Math.sin(a) + c1y * Math.cos(a) - box.h / 2;
+  }
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const same = Math.abs(box.w - base.w) < 0.5 && Math.abs(box.h - base.h) < 0.5;
+  return { ...base, x: r2(box.x), y: r2(box.y), w: r2(box.w), h: r2(box.h), crop: box.crop, radius: same ? base.radius : undefined };
+}
+
 export function explodeImageLayer(comp: Composition, layerId: string, layers: LayerOut[], names: string[] = []): Composition {
   const idx = comp.layers.findIndex((l) => l.id === layerId);
   const base = comp.layers[idx];
@@ -243,7 +331,7 @@ export function explodeImageLayer(comp: Composition, layerId: string, layers: La
     while ([...rest, ...made].some((l) => l.id === `cam${n}`)) n++;
     const id = `cam${n}`;
     const name = i === 0 ? 'Fundo (IA)' : `${names[i - 1]?.trim() || `Elemento ${i}`} (IA)`;
-    made.push({ ...base, id, name: name.slice(0, 60), src: o.ref, locked: undefined });
+    made.push({ ...placeLayer(base, o), id, name: name.slice(0, 60), src: o.ref, locked: undefined });
   });
   return { ...comp, layers: [...rest.slice(0, idx), ...made, ...rest.slice(idx)] };
 }
