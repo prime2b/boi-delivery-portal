@@ -95,6 +95,7 @@ const magic = (file) => { const b = fs.readFileSync(file); return b[0] === 0x89 
   const tplTitle = `Dezembro chegou ${run}`;
   const freeTitle = `Promoção de sábado ${run}`;
   let projectA = '';
+  let tplUrl = '';
   try {
     await waitFor(BASE);
     await waitFor('http://127.0.0.1:54398/');
@@ -126,6 +127,7 @@ const magic = (file) => { const b = fs.readFileSync(file); return b[0] === 0x89 
       await ap.getByRole('dialog').getByLabel('Título').fill(tplTitle);
       await ap.getByRole('button', { name: 'Criar e editar' }).click();
       await ap.waitForURL(/\/admin\/studio\/templates\/[0-9a-f-]{36}$/);
+      tplUrl = ap.url();
       await ap.getByRole('button', { name: 'Foto oficial' }).click();
       await ap.getByRole('dialog').locator('input[type=file]').setInputFiles(PHOTO);
       await ap.getByRole('dialog').waitFor({ state: 'detached', timeout: 20000 });
@@ -157,6 +159,24 @@ const magic = (file) => { const b = fs.readFileSync(file); return b[0] === 0x89 
       await ap.getByRole('button', { name: 'Salvar configuração' }).click();
       await ap.getByText('Configuração salva.').waitFor();
       await snap(ap, 'admin-studio-ia', 1440);
+    });
+
+    await step('admin separa a foto do template em camadas com IA e desfaz', async () => {
+      await ap.goto(tplUrl);
+      await ap.getByRole('button', { name: /^Imagem/ }).click();
+      await ap.getByRole('button', { name: 'Separar em camadas com IA' }).click();
+      const dlg = ap.getByRole('dialog');
+      await dlg.getByLabel('Quantidade de camadas').selectOption('4');
+      await dlg.getByLabel('Elementos a separar (opcional)').fill('boi, moto, logotipo');
+      await snap(ap, 'admin-studio-separar', 1440);
+      await dlg.getByRole('button', { name: 'Separar imagem' }).click();
+      await dlg.waitFor({ state: 'detached', timeout: 60000 });
+      for (const n of ['Fundo (IA)', 'boi (IA)', 'moto (IA)', 'logotipo (IA)']) await ap.getByRole('button', { name: new RegExp(`^${n.replace(/[()]/g, '\\$&')}`) }).waitFor();
+      if (await ap.getByRole('button', { name: /^Imagem/ }).count()) throw new Error('A imagem original deveria ter sido trocada pelas camadas');
+      await snap(ap, 'admin-studio-camadas', 1440);
+      await ap.getByRole('button', { name: 'Desfazer (Ctrl+Z)' }).click();
+      await ap.getByRole('button', { name: /^Imagem/ }).waitFor();
+      await ap.getByText('Rascunho salvo').waitFor({ timeout: 10000 });
     });
 
     const tctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', acceptDownloads: true });

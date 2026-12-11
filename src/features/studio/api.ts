@@ -3,7 +3,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { functionsUrl, supabase } from '../../lib/supabase';
 import {
-  type Composition, type Editable, type Layer, type Resolved, layerRef, validateComposition,
+  type Composition, type Editable, type Layer, type LayerOut, type Resolved, layerRef, validateComposition,
 } from '../../../supabase/functions/_shared/studio/compose.ts';
 
 export * from '../../../supabase/functions/_shared/studio/compose.ts';
@@ -27,7 +27,7 @@ export class StudioError extends Error {
   constructor(message: string, public status: number, public code?: string) { super(message); }
 }
 
-async function call<T>(fn: 'studio-export' | 'studio-generate', body: unknown): Promise<T> {
+async function call<T>(fn: 'studio-export' | 'studio-generate' | 'studio-layers', body: unknown): Promise<T> {
   const { data: s } = await supabase.auth.getSession();
   const res = await fetch(`${functionsUrl}/${fn}`, {
     method: 'POST',
@@ -60,6 +60,24 @@ export const renderPreview = (projectId: string, versionId: string) =>
 
 export const generateImage = (body: { mode: 'generate' | 'edit'; prompt: string; width: number; height: number; project_id?: string; input_asset_id?: string }) =>
   call<{ asset_id: string; width: number; height: number }>('studio-generate', body);
+
+// ------------------------------------------------------------------ separação em camadas (Nano Banana 3)
+export const startLayerSplit = (body: { source: string; layers: number; hint: string; target: 'user' | 'brand'; project_id?: string }) =>
+  call<{ generation_id: string; layers: number; estimated_cost_usd: number }>('studio-layers', body);
+
+/** Acompanha a separação (roda em segundo plano no servidor) até concluir ou falhar. */
+export async function waitLayerSplit(id: string, signal: AbortSignal, timeoutMs = 7 * 60_000): Promise<LayerOut[]> {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    if (signal.aborted) throw new StudioError('Acompanhamento cancelado', 0);
+    const { data, error } = await supabase.from('studio_generations').select('status,error,output_layers').eq('id', id).single();
+    if (error) throw new StudioError('Não foi possível acompanhar a separação. Tente de novo.', 0);
+    if (data.status === 'succeeded') return ((data.output_layers ?? []) as LayerOut[]).slice().sort((a, b) => a.index - b.index);
+    if (data.status === 'failed') throw new StudioError(data.error ?? 'A separação falhou.', 502, 'provider_error');
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  throw new StudioError('A separação está demorando mais que o esperado. Ela continua no servidor; tente reabrir mais tarde.', 504);
+}
 
 export function studioErrorText(e: unknown): string {
   if (e instanceof StudioError) {

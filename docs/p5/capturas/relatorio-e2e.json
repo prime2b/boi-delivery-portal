@@ -1,5 +1,5 @@
 {
- "data": "2026-12-11T17:54:58.098Z",
+ "data": "2026-12-11T18:23:07.937Z",
  "provedor": "falso (tests/fixtures/fake-gemini.mjs)",
  "resultados": [
   {
@@ -16,6 +16,10 @@
   },
   {
    "name": "admin não liga a IA visual sem preço; informa preço e liga",
+   "ok": true
+  },
+  {
+   "name": "admin separa a foto do template em camadas com IA e desfaz",
    "ok": true
   },
   {
@@ -66,6 +70,18 @@
   },
   {
    "tela": "admin-studio-ia",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-studio-separar",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-studio-camadas",
    "largura": 1440,
    "violacoes": [],
    "rolagemHorizontalPx": 0

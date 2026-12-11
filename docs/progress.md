@@ -67,10 +67,12 @@ Branch `claude/p4`. Resultado: `docs/p4/README.md`. Decisões provisórias: ADR-
 
 ## P5 — Marketing Studio (autorizada em 11/12/2026)
 Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
-- [x] 2 migrations: `studio` (Brand Kit e templates versionados, projetos, versões com hash, aprovações, exportações, ativos, configurações, reserva atômica de orçamento e limite diário) e `studio_can_create`
-- [x] Edge Functions `studio-generate` (Nano Banana 3 pela Interactions API, adaptador sem SDK) e `studio-export` (render no servidor com resvg-wasm, PNG/JPG, URL assinada)
+- [x] 3 migrations: `studio` (Brand Kit e templates versionados, projetos, versões com hash, aprovações, exportações, ativos, configurações, reserva atômica de orçamento e limite diário), `studio_can_create` e `studio_layers`
+- [x] Edge Functions `studio-generate` (Nano Banana 3 pela Interactions API, adaptador sem SDK), `studio-layers` (separação em camadas, em segundo plano) e `studio-export` (render no servidor com resvg-wasm, PNG/JPG, URL assinada)
 - [x] Portal `/portal/studio` (projetos, editor, template, criação livre, IA) e painel `/admin/studio` (Brand Kit, templates, IA visual, aprovações); "Abrir no Studio" na campanha
-- [x] Testes com provedor falso **somente em teste**: pgTAP 290/290 · unit 23/23 · API 63/63 · E2E P5 12/12 · regressão E2E P1 18/18, P2 12/12, P3 15/15, P4 13/13 (axe sem violações)
+- [x] Testes com provedor falso **somente em teste**: pgTAP 299/299 · unit 25/25 · API 68/68 · E2E P5 13/13 · regressão E2E P1 18/18, P2 12/12, P3 15/15, P4 13/13 (axe sem violações)
 - [ ] Fora desta rodada, para decisão no gate: QR Code, dimensões personalizadas, briefing estruturado
-- [ ] Chave Gemini e autorização de custo; validação com a conta real
+- [x] Chave Gemini criada e cadastrada pelo responsável em Secrets da homologação (conferido pelo nome, sem ler o valor), com uso pago autorizado
+- [x] Separação de imagem em camadas com IA, a pedido do responsável (a rede não tem PSDs)
+- [ ] Validação com a conta real
 - [ ] **Aprovação do responsável**

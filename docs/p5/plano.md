@@ -56,4 +56,5 @@
 - [ ] **Aprovação do responsável**
 
 
+> Acrescentado em 11/12/2026 a pedido do responsável: **separação de imagem em camadas com IA** (ADR-0009, seção "Separação em camadas").
 > Situação em 11/12/2026: ver `docs/p5/README.md`. Fora da entrega desta rodada (decisão no gate): camada de QR Code, dimensões personalizadas e briefing estruturado em campos (hoje é uma descrição livre).

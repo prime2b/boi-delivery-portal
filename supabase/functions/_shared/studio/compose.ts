@@ -223,3 +223,28 @@ export function conformance(tpl: Composition, editable: Editable, c: Composition
 export function blankComposition(width: number, height: number, background = '#FFFFFF'): Composition {
   return { v: 1, width, height, background, layers: [] };
 }
+
+// ------------------------------------------------------------------ separação em camadas (IA)
+export type LayerOut = { ref: string; width: number; height: number; index: number };
+
+/**
+ * Troca a camada de imagem `layerId` pelas camadas separadas, na mesma posição, tamanho, recorte e rotação
+ * (as camadas da IA são de tela cheia e registradas: empilhadas, reproduzem a imagem original).
+ * Camada 0 = fundo; as demais seguem de trás para a frente. `names` nomeia os elementos na ordem informada.
+ */
+export function explodeImageLayer(comp: Composition, layerId: string, layers: LayerOut[], names: string[] = []): Composition {
+  const idx = comp.layers.findIndex((l) => l.id === layerId);
+  const base = comp.layers[idx];
+  if (!base || base.type !== 'image' || layers.length === 0) return comp;
+  const rest = comp.layers.filter((l) => l.id !== layerId);
+  const made: Layer[] = [];
+  layers.forEach((o, i) => {
+    let n = 1;
+    while ([...rest, ...made].some((l) => l.id === `cam${n}`)) n++;
+    const id = `cam${n}`;
+    const name = i === 0 ? 'Fundo (IA)' : `${names[i - 1]?.trim() || `Elemento ${i}`} (IA)`;
+    made.push({ ...base, id, name: name.slice(0, 60), src: o.ref, locked: undefined });
+  });
+  return { ...comp, layers: [...rest.slice(0, idx), ...made, ...rest.slice(idx)] };
+}
+

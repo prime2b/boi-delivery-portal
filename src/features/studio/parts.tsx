@@ -1,16 +1,16 @@
 // Peças do editor do Studio: histórico (desfazer/refazer), lista de camadas, propriedades, cores do Brand Kit,
 // seletor de imagens (upload, minhas imagens, fotos oficiais) e painel de IA visual.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ArrowDown, ArrowUp, Copy, Image as ImageIcon, Lock, Shapes, Sparkles, Trash2, Type, Unlock, Upload,
+  ArrowDown, ArrowUp, Copy, Image as ImageIcon, Layers, Lock, Shapes, Sparkles, Trash2, Type, Unlock, Upload,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
 import { Alert, Modal } from '../../components/ui';
 import {
-  type BrandLogo, type Composition, FONT_WEIGHTS, type FontFamily, generateImage, type Layer, layerLabel,
-  studioErrorText, uploadBrandImage, uploadUserImage, useStudioStatus,
+  type BrandLogo, type Composition, FONT_WEIGHTS, type FontFamily, generateImage, type Layer, layerLabel, type LayerOut,
+  startLayerSplit, studioErrorText, waitLayerSplit, uploadBrandImage, uploadUserImage, useStudioStatus,
 } from './api';
 
 // ------------------------------------------------------------------ histórico
@@ -86,9 +86,9 @@ function Num({ id, label, value, onChange, min, max, step = 1, disabled }: { id:
   );
 }
 
-export function Properties({ comp, layer, set, brandColors, logos, onPickImage, onReorder, onDuplicate, onDelete }: {
+export function Properties({ comp, layer, set, brandColors, logos, onPickImage, onSeparate, onReorder, onDuplicate, onDelete }: {
   comp: Composition; layer: Layer; set: (patch: Partial<Layer>, key?: string) => void; brandColors: string[]; logos: BrandLogo[];
-  onPickImage: () => void; onReorder: (dir: 1 | -1) => void; onDuplicate: () => void; onDelete: () => void;
+  onPickImage: () => void; onSeparate?: () => void; onReorder: (dir: 1 | -1) => void; onDuplicate: () => void; onDelete: () => void;
 }) {
   const p = `prop-${layer.id}`;
   const locked = !!layer.locked;
@@ -153,6 +153,11 @@ export function Properties({ comp, layer, set, brandColors, logos, onPickImage, 
       {layer.type === 'image' && (
         <>
           <button type="button" className="btn btn-secondary" disabled={locked} onClick={onPickImage}><ImageIcon size={16} aria-hidden="true" />Trocar imagem</button>
+          {onSeparate && (
+            <button type="button" className="btn btn-secondary" disabled={locked} onClick={onSeparate}>
+              <Layers size={16} aria-hidden="true" />Separar em camadas com IA
+            </button>
+          )}
           <CropFields id={p} layer={layer} disabled={locked} set={set} />
           <Num id={`${p}-radius`} label="Arredondamento (px)" value={layer.radius ?? 0} min={0} max={2000} disabled={locked} onChange={(v) => set({ radius: v || undefined }, `radius-${layer.id}`)} />
         </>
@@ -329,5 +334,79 @@ export function AiGenerate({ size, projectId, onDone, edit }: {
       </button>
       <span className="xs muted">Imagens geradas por IA podem conter marca d'água invisível (SynthID) do provedor.</span>
     </form>
+  );
+}
+
+// ------------------------------------------------------------------ separação em camadas
+/**
+ * Separa a imagem selecionada em camadas com o Nano Banana 3: fundo reconstruído + elementos com transparência.
+ * Roda no servidor em segundo plano (pode levar alguns minutos); aqui só acompanhamos o registro da geração.
+ * `target`: 'brand' grava ativos oficiais (templates da franqueadora); 'user', imagens privadas do usuário.
+ */
+export function SplitLayers({ open, onOpenChange, source, target, projectId, onDone }: {
+  open: boolean; onOpenChange: (o: boolean) => void; source: string | null; target: 'user' | 'brand'; projectId?: string;
+  onDone: (layers: LayerOut[], names: string[]) => void;
+}) {
+  const st = useStudioStatus();
+  const qc = useQueryClient();
+  const [count, setCount] = useState(4);
+  const [hint, setHint] = useState('');
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
+  const run = useMutation({
+    mutationFn: async () => {
+      const ac = new AbortController();
+      abort.current = ac;
+      const r = await startLayerSplit({ source: source!, layers: count, hint: hint.trim(), target, project_id: projectId });
+      void qc.invalidateQueries({ queryKey: ['studio-status'] });
+      return waitLayerSplit(r.generation_id, ac.signal);
+    },
+    onSuccess: (layers) => {
+      onDone(layers, hint.split(',').map((x) => x.trim()).filter(Boolean));
+      setHint('');
+      onOpenChange(false);
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['studio-status'] });
+      void qc.invalidateQueries({ queryKey: ['studio-assets'] });
+    },
+  });
+  const close = (o: boolean) => { if (!o) abort.current?.abort(); onOpenChange(o); };
+  const s = st.data;
+  const left = s ? Math.max(0, s.daily_limit - s.used_today) : 0;
+  return (
+    <Modal open={open} onOpenChange={close} title="Separar em camadas com IA"
+      description="A IA divide a imagem em fundo e elementos com transparência, na mesma posição, para você mover, trocar ou apagar cada parte.">
+      {st.isPending ? <p className="small muted">Verificando disponibilidade…</p>
+        : !s?.ai_enabled ? <Alert tone="info" title="IA visual indisponível">A franqueadora ainda não liberou a IA visual.</Alert>
+        : (
+          <form className="stack" onSubmit={(e) => { e.preventDefault(); if (source && left > 0) run.mutate(); }}>
+            {run.error && <Alert tone="danger">{studioErrorText(run.error)}</Alert>}
+            <div className="field">
+              <label htmlFor="split-count">Quantidade de camadas</label>
+              <select id="split-count" className="input" value={count} disabled={run.isPending} onChange={(e) => setCount(Number(e.target.value))} aria-describedby="split-count-h">
+                {[3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} camadas (fundo + {n - 1} elementos)</option>)}
+              </select>
+              <span id="split-count-h" className="hint">Cada camada conta como uma imagem no orçamento de IA da rede. Usa 1 das suas {left} gerações restantes hoje.</span>
+            </div>
+            <div className="field">
+              <label htmlFor="split-hint">Elementos a separar (opcional)</label>
+              <input id="split-hint" className="input" maxLength={300} value={hint} disabled={run.isPending} onChange={(e) => setHint(e.target.value)}
+                placeholder="Ex.: boi, moto, faixa de texto" aria-describedby="split-hint-h" />
+              <span id="split-hint-h" className="hint">Separe por vírgulas, do fundo para a frente. Os nomes viram os nomes das camadas. Textos, preços e logotipos saem em camadas próprias para você apagar e refazer como texto editável ou logotipo oficial.</span>
+            </div>
+            {run.isPending && (
+              <Alert tone="info" title="Separando a imagem…">Isso pode levar alguns minutos. Mantenha esta janela aberta.</Alert>
+            )}
+            <div className="row" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-ghost" onClick={() => close(false)}>{run.isPending ? 'Parar de acompanhar' : 'Cancelar'}</button>
+              <button className="btn btn-primary" disabled={!source || run.isPending || left === 0}>
+                <Layers size={16} aria-hidden="true" />{run.isPending ? 'Separando…' : 'Separar imagem'}
+              </button>
+            </div>
+            <span className="xs muted">A imagem original continua salva e pode ser recuperada com Desfazer. Imagens geradas por IA podem conter marca d'água invisível (SynthID).</span>
+          </form>
+        )}
+    </Modal>
   );
 }

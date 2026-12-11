@@ -207,5 +207,28 @@ select is((select status || '/' || coalesce(output_asset_id::text, 'sem arquivo'
 update studio_settings set user_daily_generations = 10, monthly_budget_usd = 0.04;
 select throws_like($$ select studio_reserve('00000000-0000-0000-0005-0000000000c1', 'generate', 'x', null, null, null) $$, '%Orçamento mensal%', 'orçamento mensal respeitado');
 
+-- ======================================================== separação em camadas (custo de N imagens)
+update studio_settings set price_per_image_usd = 0.05, monthly_budget_usd = 0.30, user_daily_generations = 10;
+select throws_like($$ select studio_reserve('00000000-0000-0000-0005-0000000000c1', 'decompose', 'x', null, null, null, 9) $$, '%inválida%',
+  'quantidade de camadas fora da faixa é recusada');
+create temp table dec as select studio_reserve('00000000-0000-0000-0005-0000000000c1', 'decompose', '[camadas: 4]', null, null, 'c2', 4) as id;
+select is((select estimated_cost_usd::numeric from studio_generations where id = (select id from dec)), 0.20::numeric,
+  'separação reserva o custo de todas as camadas (4 × preço)');
+select throws_like($$ select studio_reserve('00000000-0000-0000-0005-0000000000c1', 'decompose', 'x', null, null, null, 3) $$, '%Orçamento mensal%',
+  'camadas que passariam do orçamento são recusadas antes de chamar o provedor');
+select lives_ok($$ select studio_finalize_layers((select id from dec), 'succeeded', 0.20, 100, null, 'p1',
+  '[{"ref":"brand:camadas/x/0.png","width":10,"height":10,"index":0}]'::jsonb) $$, 'conclusão grava as camadas');
+select is((select status || '/' || jsonb_array_length(output_layers) from studio_generations where id = (select id from dec)), 'succeeded/1',
+  'camadas registradas na geração');
+select lives_ok($$ select studio_finalize_layers((select id from gen), 'succeeded', 9, 1, null, null, '[]'::jsonb) $$, 'finalizar camadas de outra geração não falha…');
+select is((select cost_usd::numeric from studio_generations where id = (select id from gen)), 0::numeric, '…e não altera geração que não é separação');
+reset role;
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0005-0000000000b1');
+select throws_ok($$ select studio_finalize_layers(gen_random_uuid(), 'failed', 0, 1, null, null, null) $$, '42501', null,
+  'conclusão da separação só pelo servidor');
+select is(studio_can_edit_brand(), false, 'franqueado não grava camadas oficiais');
+reset role;
+
 select * from finish();
 rollback;

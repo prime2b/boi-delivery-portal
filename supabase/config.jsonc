@@ -534,6 +534,12 @@
       "verify_jwt": false,
       "import_map": "./functions/studio-generate/deno.json",
       "entrypoint": "./functions/studio-generate/index.ts"
+    },
+    "studio-layers": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/studio-layers/deno.json",
+      "entrypoint": "./functions/studio-layers/index.ts"
     }
   }
 }

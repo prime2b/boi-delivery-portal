@@ -1,11 +1,13 @@
 // PROVEDOR FALSO — USO EXCLUSIVO EM TESTES LOCAIS (PRD §9: mocks só em testes).
 // Imita o endpoint POST /v1beta/interactions da Gemini API (Nano Banana 3) para testar o Studio sem custo e sem chave real.
 // - Devolve um PNG determinístico (gradiente) na proporção pedida em response_format.aspect_ratio.
+// - "Decompose this image into N separate" => N imagens (camada 0 opaca, demais RGBA), como a separação em camadas;
+//   "CAMADA-UNICA" na descrição => só 1 imagem (separação não feita).
 // - "FALHA-PROVEDOR" no prompt => HTTP 500; "IMAGEM-INVALIDA" => base64 que não é imagem.
 // - GET /__ultima-requisicao devolve a última requisição (sem os bytes de imagem) para inspeção do prompt.
 // Uso: node tests/fixtures/fake-gemini.mjs [porta]   (padrão 54398)
 import http from 'node:http';
-import { png } from './png.mjs';
+import { png, pngRGBA } from './png.mjs';
 
 const port = Number(process.argv[2] ?? process.env.FAKE_GEMINI_PORT ?? 54398);
 
@@ -23,6 +25,16 @@ const server = http.createServer(async (req, res) => {
   if (text.includes('FALHA-PROVEDOR')) { res.writeHead(500, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: { message: 'Falha simulada do provedor' } })); return; }
   const [a, b] = String(body.response_format?.aspect_ratio ?? '1:1').split(':').map(Number);
   const w = 256, h = Math.round((256 * b) / a);
+  const dec = /Decompose this image into (\d+) separate/.exec(text);
+  if (dec) {
+    const n = text.includes('CAMADA-UNICA') ? 1 : Number(dec[1]);
+    const content = Array.from({ length: n }, (_, i) => ({ type: 'image', mime_type: 'image/png', data: (i === 0 ? png(w, h) : pngRGBA(w, h, i)).toString('base64') }));
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
+      id: `fake-${Date.now()}`, status: 'completed',
+      steps: [{ type: 'thought', content: [{ type: 'image', mime_type: 'image/png', data: png(w, h).toString('base64') }] }, { type: 'model_output', content }],
+    }));
+    return;
+  }
   const data = text.includes('IMAGEM-INVALIDA') ? Buffer.from('isto não é uma imagem válida, apenas texto de teste '.repeat(4)).toString('base64') : png(w, h).toString('base64');
   res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
     id: `fake-${Date.now()}`, status: 'completed',

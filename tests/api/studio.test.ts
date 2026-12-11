@@ -171,3 +171,77 @@ describe('IA visual (provedor falso)', () => {
     expect((await gen(equipeA, {})).status).toBe(403);
   });
 });
+
+describe('separação em camadas com IA (provedor falso)', () => {
+  const layersFn = (c: SupabaseClient, b: Record<string, unknown>) =>
+    invoke(c, 'studio-layers', { source: `brand:fotos/${run}.png`, layers: 4, hint: '', target: 'user', ...b });
+  async function waitGen(c: SupabaseClient, id: string) {
+    for (let i = 0; i < 60; i++) {
+      const g = await must(c.from('studio_generations').select('status,cost_usd,estimated_cost_usd,output_layers,error,images,mode').eq('id', id).single());
+      if (g.status !== 'reserved') return g;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    throw new Error('Separação não terminou');
+  }
+  beforeAll(() => settings({ enabled: true, price_per_image_usd: 0.0336, user_daily_generations: 20, monthly_budget_usd: 30 }));
+
+  it('foto oficial vira 4 camadas privadas do usuário (fundo + elementos), custo de 4 imagens', async () => {
+    const r = await layersFn(titularA, { hint: 'boi, moto, faixa de texto' });
+    expect(r.status, JSON.stringify(r.body)).toBe(202);
+    expect(Number(r.body.estimated_cost_usd)).toBeCloseTo(0.1344);
+    const g = await waitGen(titularA, String(r.body.generation_id));
+    expect(g, JSON.stringify(g)).toMatchObject({ status: 'succeeded', mode: 'decompose', images: 4 });
+    expect(Number(g.cost_usd)).toBeCloseTo(0.1344);
+    const layers = g.output_layers as { ref: string; width: number; height: number; index: number }[];
+    expect(layers.map((l) => l.index)).toEqual([0, 1, 2, 3]); // a imagem do passo de raciocínio foi ignorada
+    expect(layers.every((l) => l.ref.startsWith('asset:'))).toBe(true);
+    const ids = layers.map((l) => l.ref.slice(6));
+    const assets = await must(titularA.from('studio_assets').select('id,source,mime').in('id', ids));
+    expect(assets).toHaveLength(4);
+    expect(assets.every((a: { source: string; mime: string }) => a.source === 'layer' && a.mime === 'image/png')).toBe(true);
+    expect((await titularB.from('studio_assets').select('id').in('id', ids)).data).toHaveLength(0);
+    const last = await (await fetch('http://127.0.0.1:54398/__ultima-requisicao')).json();
+    expect(last.text).toContain('Decompose this image into 4 separate full-canvas registered layers');
+    expect(last.text).toContain('text, typography, price, badge or logo in its own separate layer');
+    expect(last.text).toContain('boi, moto, faixa de texto');
+    expect(last.images).toHaveLength(1);
+    expect(last.response_format.aspect_ratio).toBe('5:4'); // foto 120×100
+    assetA = ids[1]!;
+  });
+  it('outro usuário não separa ativo privado de A; franqueado não grava camadas oficiais', async () => {
+    expect((await layersFn(titularB, { source: `asset:${assetA}` })).status).toBe(404);
+    expect((await layersFn(titularA, { target: 'brand' })).status).toBe(403);
+    expect((await layersFn(equipeA, {})).status).toBe(403);
+    expect((await layersFn(titularA, { layers: 7 })).status).toBe(400);
+    expect((await layersFn(titularA, { source: 'brand:../studio/x.png' })).status).toBe(400);
+  });
+  it('franqueadora separa a foto oficial em camadas oficiais (bucket studio-brand), legíveis pelo franqueado', async () => {
+    const r = await layersFn(superC, { target: 'brand', layers: 3 });
+    expect(r.status, JSON.stringify(r.body)).toBe(202);
+    const g = await waitGen(superC, String(r.body.generation_id));
+    expect(g.status).toBe('succeeded');
+    const layers = g.output_layers as { ref: string }[];
+    expect(layers).toHaveLength(3);
+    expect(layers[0]!.ref).toBe(`brand:camadas/${String(r.body.generation_id)}/0.png`);
+    const dl = await titularA.storage.from('studio-brand').download(layers[2]!.ref.slice(6));
+    expect(dl.error).toBeNull();
+    expect(isPng(new Uint8Array(await dl.data!.arrayBuffer()))).toBe(true);
+  });
+  it('provedor que não separa: falha registrada, sem ativos e sem custo', async () => {
+    const before = (await must(titularA.from('studio_assets').select('id'))).length;
+    const r = await layersFn(titularA, { hint: 'CAMADA-UNICA' });
+    expect(r.status).toBe(202);
+    const g = await waitGen(titularA, String(r.body.generation_id));
+    expect(g.status).toBe('failed');
+    expect(Number(g.cost_usd)).toBe(0);
+    expect(g.error).toContain('sem separar');
+    expect((await must(titularA.from('studio_assets').select('id'))).length).toBe(before);
+  });
+  it('orçamento reserva o custo de todas as camadas', async () => {
+    await settings({ price_per_image_usd: 10 });
+    const r = await layersFn(titularA, { layers: 4 });
+    expect(r.status).toBe(429);
+    expect(r.body.code).toBe('budget');
+    await settings({ price_per_image_usd: 0.0336 });
+  });
+});

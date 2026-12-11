@@ -30,11 +30,42 @@ function findImage(node: unknown, acc: Found[] = []): Found[] {
   return acc;
 }
 
-export type ImageResult = { bytes: Uint8Array; mime: string; providerId: string | null };
+// Imagens finais da resposta: só os passos `model_output` (os passos de raciocínio podem trazer rascunhos).
+// Sem `steps` (formato inesperado), cai na busca genérica. A ordem é preservada (camada 0 = fundo).
+function outputImages(body: unknown): Found[] {
+  const steps = (body as { steps?: unknown } | null)?.steps;
+  if (Array.isArray(steps)) {
+    const outs = steps.filter((s) => (s as { type?: string })?.type === 'model_output');
+    if (outs.length) return findImage(outs);
+  }
+  return findImage(body);
+}
 
-export async function generateImage(p: {
-  model: string; prompt: string; images: { mime: string; data: string }[]; aspectRatio: string; imageSize: string;
-}): Promise<ImageResult> {
+export type ImageResult = { bytes: Uint8Array; mime: string; providerId: string | null };
+type Request = { model: string; prompt: string; images: { mime: string; data: string }[]; aspectRatio: string; imageSize: string; timeoutMs?: number };
+
+export async function generateImage(p: Request): Promise<ImageResult> {
+  const r = await call(p);
+  const img = outputImages(r.body).pop();
+  if (!img) throw new ImageProviderError(502, 'O provedor não devolveu imagem (possível bloqueio de conteúdo). Ajuste o briefing e tente de novo.');
+  return { bytes: b64(img.data), mime: img.mime, providerId: r.id };
+}
+
+/** Separação em camadas (layer decomposition): N PNGs de tela cheia; camada 0 = fundo reconstruído, demais com alfa. */
+export async function decomposeImage(p: Request): Promise<{ layers: Uint8Array[]; providerId: string | null }> {
+  const r = await call(p);
+  const imgs = outputImages(r.body);
+  if (imgs.length < 2) {
+    throw new ImageProviderError(502, imgs.length === 0
+      ? 'O provedor não devolveu camadas (possível bloqueio de conteúdo). Tente outra imagem.'
+      : 'O provedor devolveu só uma imagem, sem separar as camadas. Tente de novo ou descreva os elementos.');
+  }
+  return { layers: imgs.map((i) => b64(i.data)), providerId: r.id };
+}
+
+const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+async function call(p: Request): Promise<{ body: unknown; id: string | null }> {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) throw new ImageProviderError(503, 'Provedor de imagem não configurado');
   const base = (Deno.env.get('GEMINI_BASE_URL') ?? 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
@@ -42,7 +73,7 @@ export async function generateImage(p: {
   try {
     res = await fetch(`${base}/v1beta/interactions`, {
       method: 'POST',
-      signal: AbortSignal.timeout(120_000),
+      signal: AbortSignal.timeout(p.timeoutMs ?? 120_000),
       headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json', 'Api-Revision': '2026-05-20' },
       body: JSON.stringify({
         model: p.model,
@@ -60,8 +91,5 @@ export async function generateImage(p: {
     const msg = (body as { error?: { message?: string } } | null)?.error?.message ?? `HTTP ${res.status}`;
     throw new ImageProviderError(res.status, `Provedor de imagem respondeu ${res.status}: ${String(msg).slice(0, 300)}`);
   }
-  const img = findImage(body).pop();
-  if (!img) throw new ImageProviderError(502, 'O provedor não devolveu imagem (possível bloqueio de conteúdo). Ajuste o briefing e tente de novo.');
-  const bytes = Uint8Array.from(atob(img.data), (c) => c.charCodeAt(0));
-  return { bytes, mime: img.mime, providerId: (body as { id?: string } | null)?.id ?? null };
+  return { body, id: (body as { id?: string } | null)?.id ?? null };
 }

@@ -12,10 +12,10 @@ import { fmtDateTime } from '../../lib/format';
 import { Alert, LoadingRows, Modal, PageHead, StateBox } from '../../components/ui';
 import Canvas from './Canvas';
 import {
-  type BrandKit, type Composition, conformance, exportProject, FORMATS, type Layer, newId, parseComposition, type Project,
+  type BrandKit, type Composition, conformance, explodeImageLayer, exportProject, FORMATS, type Layer, newId, parseComposition, type Project,
   renderPreview, STATUS_LABEL, studioErrorText, type TemplateVersion, usePublishedBrandKit, useResolver, wrapText,
 } from './api';
-import { AiGenerate, ColorField, CropFields, ImagePicker, LayerList, Properties, updateLayer, useHistory } from './parts';
+import { AiGenerate, ColorField, CropFields, ImagePicker, LayerList, Properties, SplitLayers, updateLayer, useHistory } from './parts';
 import './studio.css';
 
 type Review = { decision: string; note: string | null; created_at: string };
@@ -61,6 +61,7 @@ function Editor({ data }: { data: Loaded }) {
   const { resolve } = useResolver(comp, logos);
   const [selected, setSelected] = useState<string | null>(null);
   const [picker, setPicker] = useState<null | { target: 'new' | string }>(null);
+  const [split, setSplit] = useState<string | null>(null);
   const [confirmFree, setConfirmFree] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger' | 'warning'; text: string } | null>(null);
 
@@ -281,7 +282,7 @@ function Editor({ data }: { data: Loaded }) {
             <>
             <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setSelected(null)}>Fechar camada (Esc)</button>
             <Properties comp={comp} layer={sel} brandColors={brandColors} logos={logos} set={(p, key) => setLayer(sel.id, p, key)}
-              onPickImage={() => setPicker({ target: sel.id })} onReorder={(d) => reorder(sel.id, d)} onDuplicate={() => duplicate(sel)} onDelete={() => remove(sel.id)} />
+              onPickImage={() => setPicker({ target: sel.id })} onSeparate={isTemplate ? undefined : () => setSplit(sel.id)} onReorder={(d) => reorder(sel.id, d)} onDuplicate={() => duplicate(sel)} onDelete={() => remove(sel.id)} />
             </>
           ) : !readOnly ? (
             <ColorField id="st-bg" label="Cor de fundo" value={comp.background} brand={brandColors} onChange={(v) => h.apply({ ...comp, background: v }, true, 'bg')} />
@@ -339,6 +340,9 @@ function Editor({ data }: { data: Loaded }) {
 
       <ImagePicker open={!!picker} onOpenChange={(o) => !o && setPicker(null)} onPick={placeImage} scope="user" projectId={project.id}
         aiSize={picker?.target && picker.target !== 'new' ? (() => { const l = comp.layers.find((x) => x.id === picker.target); return l ? { width: l.w, height: l.h } : { width: comp.width, height: comp.height }; })() : { width: comp.width, height: comp.height }} />
+      <SplitLayers open={!!split} onOpenChange={(o) => !o && setSplit(null)} target="user" projectId={project.id}
+        source={(() => { const l = comp.layers.find((x) => x.id === split); return l?.type === 'image' ? l.src : null; })()}
+        onDone={(layers, names) => { if (split) { h.apply(explodeImageLayer(comp, split, layers, names)); setSelected(null); } }} />
       <Modal open={confirmFree} onOpenChange={setConfirmFree} title="Liberar edição completa?"
         description="A peça deixa de ser um template oficial: você poderá mudar qualquer camada, mas a exportação só será liberada depois da aprovação da franqueadora. Não é possível voltar.">
         <div className="row" style={{ justifyContent: 'flex-end' }}>

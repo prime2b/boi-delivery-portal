@@ -12,9 +12,9 @@ import { Alert, LoadingRows, Modal, PageHead, StateBox, StatusBadge } from '../.
 import AudienceEditor, { type AudienceValue, describeAudience, loadAudience, saveAudience } from '../../../components/AudienceEditor';
 import Canvas from '../../studio/Canvas';
 import {
-  type Composition, type Editable, type EditableSpec, FORMATS, type Layer, newId, parseComposition, usePublishedBrandKit, useResolver,
+  type Composition, type Editable, type EditableSpec, explodeImageLayer, FORMATS, type Layer, newId, parseComposition, usePublishedBrandKit, useResolver,
 } from '../../studio/api';
-import { ColorField, ImagePicker, LayerList, Properties, updateLayer, useHistory } from '../../studio/parts';
+import { ColorField, ImagePicker, LayerList, Properties, SplitLayers, updateLayer, useHistory } from '../../studio/parts';
 import '../../studio/studio.css';
 
 type Tpl = {
@@ -53,6 +53,7 @@ function Editor({ tpl: initial, audience0 }: { tpl: Tpl; audience0: AudienceValu
   const { resolve } = useResolver(comp, logos);
   const [selected, setSelected] = useState<string | null>(null);
   const [picker, setPicker] = useState<null | 'new' | string>(null);
+  const [split, setSplit] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger' | 'warning'; text: string } | null>(null);
   const [confirm, setConfirm] = useState<null | 'publish' | 'archive'>(null);
   const sel = comp.layers.find((l) => l.id === selected) ?? null;
@@ -176,8 +177,8 @@ function Editor({ tpl: initial, audience0 }: { tpl: Tpl; audience0: AudienceValu
 
         <section aria-label="Área de edição">
           <div className="studio-toolbar">
-            <button type="button" className="icon-btn" onClick={h.undo} disabled={!h.canUndo || archived} aria-label="Desfazer"><Undo2 size={18} aria-hidden="true" /></button>
-            <button type="button" className="icon-btn" onClick={h.redo} disabled={!h.canRedo || archived} aria-label="Refazer"><Redo2 size={18} aria-hidden="true" /></button>
+            <button type="button" className="icon-btn" onClick={h.undo} disabled={!h.canUndo || archived} aria-label="Desfazer (Ctrl+Z)"><Undo2 size={18} aria-hidden="true" /></button>
+            <button type="button" className="icon-btn" onClick={h.redo} disabled={!h.canRedo || archived} aria-label="Refazer (Ctrl+Shift+Z)"><Redo2 size={18} aria-hidden="true" /></button>
             <span className="studio-save" role="status" aria-live="polite">{{ saved: 'Rascunho salvo', saving: 'Salvando…', pending: 'Alterações não salvas…', error: 'Erro ao salvar' }[save === 'idle' ? (JSON.stringify([h.committed, cleanEditable(h.committed, editable)]) === savedJson ? 'saved' : 'pending') : save]}</span>
             <div className="grow" />
             <label className="row small" style={{ gap: 'var(--sp-2)' }}>
@@ -201,7 +202,7 @@ function Editor({ tpl: initial, audience0 }: { tpl: Tpl; audience0: AudienceValu
               <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setSelected(null)}>Fechar camada (Esc)</button>
               <EditableConfig layer={sel} spec={editable[sel.id]} onChange={(s) => setSpec(sel.id, s)} />
               <Properties comp={comp} layer={sel} brandColors={brandColors} logos={logos} set={(p, key) => setLayer(sel.id, p, key)}
-                onPickImage={() => setPicker(sel.id)} onReorder={(d) => reorder(sel.id, d)}
+                onPickImage={() => setPicker(sel.id)} onSeparate={() => setSplit(sel.id)} onReorder={(d) => reorder(sel.id, d)}
                 onDuplicate={() => add({ ...sel, id: newId(comp.layers, sel.type), x: sel.x + 24, y: sel.y + 24 })}
                 onDelete={() => { h.apply({ ...comp, layers: comp.layers.filter((l) => l.id !== sel.id) }); setSelected(null); }} />
             </>
@@ -236,6 +237,9 @@ function Editor({ tpl: initial, audience0 }: { tpl: Tpl; audience0: AudienceValu
         </section>
       </div>
       <ImagePicker open={!!picker} onOpenChange={(o) => !o && setPicker(null)} onPick={placeImage} scope="brand" />
+      <SplitLayers open={!!split} onOpenChange={(o) => !o && setSplit(null)} target="brand"
+        source={(() => { const l = comp.layers.find((x) => x.id === split); return l?.type === 'image' ? l.src : null; })()}
+        onDone={(layers, names) => { if (split) { h.apply(explodeImageLayer(comp, split, layers, names)); setSelected(null); } }} />
       <Modal open={confirm === 'publish'} onOpenChange={(o) => !o && setConfirm(null)} title="Publicar nova versão?"
         description="A versão fica imutável e disponível para a audiência, que é notificada. Projetos criados antes continuam na versão em que foram criados.">
         <div className="row" style={{ justifyContent: 'flex-end' }}>

@@ -1301,14 +1301,14 @@ isOneToOne: false
                   ]
                 },"studio_generations": {
                   Row: {
-                    "correlation_id": string | null,"cost_usd": number,"created_at": string,"error": string | null,"estimated_cost_usd": number,"finished_at": string | null,"id": string,"input_asset_id": string | null,"latency_ms": number | null,"mode": string,"model": string | null,"output_asset_id": string | null,"project_id": string | null,"prompt": string | null,"provider_id": string | null,"status": string,"user_id": string | null
+                    "correlation_id": string | null,"cost_usd": number,"created_at": string,"error": string | null,"estimated_cost_usd": number,"finished_at": string | null,"id": string,"images": number,"input_asset_id": string | null,"latency_ms": number | null,"mode": string,"model": string | null,"output_asset_id": string | null,"output_layers": Json | null,"project_id": string | null,"prompt": string | null,"provider_id": string | null,"status": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"input_asset_id"?: string | null,"latency_ms"?: number | null,"mode": string,"model"?: string | null,"output_asset_id"?: string | null,"project_id"?: string | null,"prompt"?: string | null,"provider_id"?: string | null,"status": string,"user_id"?: string | null
+                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"images"?: number,"input_asset_id"?: string | null,"latency_ms"?: number | null,"mode": string,"model"?: string | null,"output_asset_id"?: string | null,"output_layers"?: Json | null,"project_id"?: string | null,"prompt"?: string | null,"provider_id"?: string | null,"status": string,"user_id"?: string | null
                   }
                   Update: {
-                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"input_asset_id"?: string | null,"latency_ms"?: number | null,"mode"?: string,"model"?: string | null,"output_asset_id"?: string | null,"project_id"?: string | null,"prompt"?: string | null,"provider_id"?: string | null,"status"?: string,"user_id"?: string | null
+                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"images"?: number,"input_asset_id"?: string | null,"latency_ms"?: number | null,"mode"?: string,"model"?: string | null,"output_asset_id"?: string | null,"output_layers"?: Json | null,"project_id"?: string | null,"prompt"?: string | null,"provider_id"?: string | null,"status"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1880,6 +1880,9 @@ isOneToOne: false
 "studio_can_create":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"studio_can_edit_brand":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "studio_cancel_submission":
 { Args: { "p_project": string }; Returns: undefined
                            },
@@ -1903,6 +1906,9 @@ isOneToOne: false
 "studio_finalize":
 { Args: { "p_cost": number,"p_error": string,"p_generation": string,"p_latency": number,"p_output": string,"p_provider_id": string,"p_status": string }; Returns: undefined
                            },
+"studio_finalize_layers":
+{ Args: { "p_cost": number,"p_error": string,"p_generation": string,"p_latency": number,"p_layers": Json,"p_provider_id": string,"p_status": string }; Returns: undefined
+                           },
 "studio_month_spend":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -1910,7 +1916,7 @@ isOneToOne: false
 { Args: { "p_height": number,"p_mime": string,"p_path": string,"p_size": number,"p_width": number }; Returns: string
                            },
 "studio_reserve":
-{ Args: { "p_correlation": string,"p_input": string,"p_mode": string,"p_project": string,"p_prompt": string,"p_user": string }; Returns: string
+{ Args: { "p_correlation": string,"p_images"?: number,"p_input": string,"p_mode": string,"p_project": string,"p_prompt": string,"p_user": string }; Returns: string
                            },
 "studio_review":
 { Args: { "p_decision": string,"p_note"?: string,"p_project": string,"p_version": string }; Returns: undefined

@@ -22,3 +22,19 @@ export function png(w, h) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
+
+// PNG RGBA de teste: retângulo opaco (cor por índice) sobre fundo transparente, simulando um elemento separado.
+export function pngRGBA(w, h, i = 1) {
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  const x0 = Math.round(w * 0.1 * i), y0 = Math.round(h * 0.1 * i), x1 = x0 + Math.round(w * 0.3), y1 = y0 + Math.round(h * 0.2);
+  for (let y = 0; y < h; y++) {
+    raw[y * (w * 4 + 1)] = 0;
+    for (let x = 0; x < w; x++) {
+      const o = y * (w * 4 + 1) + 1 + x * 4;
+      const inside = x >= x0 && x < x1 && y >= y0 && y < y1;
+      raw[o] = (60 * i) % 256; raw[o + 1] = 200; raw[o + 2] = (90 * i) % 256; raw[o + 3] = inside ? 255 : 0;
+    }
+  }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}

@@ -1,7 +1,7 @@
 // P5 · módulo puro de composição do Studio (compartilhado entre editor e exportação no servidor).
 import { describe, expect, it } from 'vitest';
 import {
-  type Composition, conformance, type Editable, FORMATS, layerRef, toSvg, validateComposition, wrapText, textWidth,
+  type Composition, conformance, type Editable, explodeImageLayer, FORMATS, layerRef, toSvg, validateComposition, wrapText, textWidth,
 } from '../../supabase/functions/_shared/studio/compose.ts';
 
 const tpl = (): Composition => ({
@@ -91,5 +91,25 @@ describe('SVG', () => {
     expect(toSvg(tpl(), resolve, { watermark: true })).toContain('RASCUNHO');
     expect(toSvg(tpl(), resolve)).not.toContain('RASCUNHO');
     expect(tpl().layers.map(layerRef)).toEqual(['brand:fotos/a.jpg', null, 'logo:principal']);
+  });
+});
+
+describe('separação em camadas', () => {
+  const out = [0, 1, 2].map((index) => ({ ref: `brand:camadas/g/${index}.png`, width: 1024, height: 853, index }));
+  it('troca a imagem pelas camadas no mesmo lugar e ordem (fundo embaixo), mantendo as demais camadas', () => {
+    const c = explodeImageLayer(tpl(), 'img', out, ['boi', 'moto']);
+    expect(c.layers.map((l) => l.id)).toEqual(['cam1', 'cam2', 'cam3', 't1', 'logo']);
+    expect(c.layers.slice(0, 3).map((l) => l.name)).toEqual(['Fundo (IA)', 'boi (IA)', 'moto (IA)']);
+    for (const l of c.layers.slice(0, 3)) {
+      expect(l).toMatchObject({ type: 'image', x: 0, y: 0, w: 1080, h: 900, crop: { x: 0.5, y: 0.5, zoom: 1 } });
+    }
+    expect(c.layers.slice(0, 3).map((l) => (l as { src: string }).src)).toEqual(out.map((o) => o.ref));
+    expect(validateComposition(c).ok).toBe(true);
+  });
+  it('sem nomes usa "Elemento N"; camada inexistente ou que não é imagem não muda nada', () => {
+    expect(explodeImageLayer(tpl(), 'img', out).layers[2]!.name).toBe('Elemento 2 (IA)');
+    const base = tpl();
+    expect(explodeImageLayer(base, 't1', out)).toBe(base);
+    expect(explodeImageLayer(base, 'nada', out)).toBe(base);
   });
 });

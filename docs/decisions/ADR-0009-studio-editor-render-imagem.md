@@ -74,3 +74,17 @@ Proporções 4:5 e 9:16 não foram confirmadas no trecho lido. O adaptador pede 
 - **Permissão de criar:** a RPC `studio_can_create()` (migration `20261214110000`) concentra a regra "usuário ativo com `studio.create` em escopo global ou em alguma franquia própria". As funções a chamam com o JWT do usuário.
 - **Exportação sem aprovação:** responde **403** (`42501`), o mesmo código das demais recusas de permissão, em vez do 409 previsto.
 - **Resvg no Deno:** funciona no edge runtime local; a exportação 1080×1350 de template com foto roda dentro do limite. O tempo exato no runtime da nuvem será medido na homologação.
+
+## Separação em camadas (11/12/2026, pedido do responsável)
+A rede não tem os arquivos em camadas das peças. A documentação oficial do Nano Banana 3 (https://aistudio.google.com/docs/image-generation, seção de decomposição; consultada em 11/12/2026) descreve:
+- 3 a 6 camadas PNG de tela cheia, registradas (mesma posição e escala), num único pedido, só na v1beta;
+- camada 0 = fundo opaco com as áreas escondidas reconstruídas; demais = elementos com transparência;
+- a quantidade e os nomes vêm do texto do pedido (não há campo próprio nem rótulos na resposta);
+- cada camada é cobrada como uma imagem; pode levar minutos (a documentação sugere 300 s de timeout).
+
+**Decisões:**
+- Função `studio-layers`: valida a sessão e a permissão, lê a imagem com as regras do usuário, reserva o custo de N imagens (`studio_reserve(..., p_images)`) e responde 202. O trabalho segue em segundo plano (`EdgeRuntime.waitUntil`, limite de 400 s no plano Pro; uma conexão sem resposta cairia em 150 s), e o cliente acompanha `studio_generations`.
+- Só os passos `model_output` contam; imagens de raciocínio são ignoradas. Menos de 2 camadas = falha, sem arquivos e com custo 0. Em falha no meio, os arquivos já gravados são apagados.
+- O pedido manda textos, preços, selos e logotipos para camadas próprias, para serem apagados e refeitos como texto editável ou logotipo oficial (a regra "logotipo nunca pela IA" continua valendo para o que é publicado).
+- Template (franqueadora com `content.edit`): camadas em `studio-brand/camadas/<geração>/`. Criação livre: ativos privados do usuário (`source = 'layer'`). No template oficial do franqueado a ação não aparece, porque mudaria a estrutura travada.
+- O editor troca a imagem pelas camadas na mesma caixa e enquadramento. Se a proporção da foto não for uma das suportadas, o modelo usa a mais próxima e o enquadramento pode deslocar alguns pixels.
