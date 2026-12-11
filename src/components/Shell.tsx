@@ -4,7 +4,7 @@ import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
 import {
   BarChart3, Bell, BookOpen, Bot, Building2, ChevronsLeft, ChevronsRight, ClipboardCheck, FileText, Home, LayoutDashboard,
-  LifeBuoy, Lightbulb, LogOut, Map, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText, Settings, Shield,
+  LifeBuoy, Lightbulb, LogOut, Map, MapPinned, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText, Settings, Shield,
   Sparkles, UserCircle, Users, Wand2, X,
 } from 'lucide-react';
 import logoBranco from '../assets/logo-branco.webp';
@@ -46,6 +46,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
   });
 
   const canStudio = auth.active.some((m) => m.permissions.includes('studio.create'));
+  const canMap = auth.active.some((m) => m.permissions.includes('map.use'));
   const canTeam = auth.active.some((m) => m.role_scope === 'franchise' && m.permissions.includes('team.manage'));
   const portalNav: Section[] = [
     { items: [
@@ -54,7 +55,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/portal/jornada', label: 'Minha jornada', icon: Route },
     ] },
     { title: 'Recursos', items: [
-      { to: '/portal/em-breve/oportunidades', label: 'Oportunidades', icon: Map, soon: 'P6' },
+      { to: '/portal/oportunidades', label: 'Oportunidades', icon: Map, show: canMap },
       { to: '/portal/documentos', label: 'Documentos', icon: FileText },
       { to: '/portal/marketing', label: 'Marketing', icon: Megaphone },
       { to: '/portal/studio', label: 'Marketing Studio', icon: Wand2, show: canStudio },
@@ -72,6 +73,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     { title: 'Rede', items: [
       { to: '/admin/franquias', label: 'Franquias', icon: Building2, show: auth.can('network.manage') },
       { to: '/admin/territorios', label: 'Territórios', icon: Map, show: auth.can('territories.manage') },
+      { to: '/admin/mapa', label: 'Mapa de oportunidades', icon: MapPinned, show: auth.can('settings.manage') },
       { to: '/admin/usuarios', label: 'Usuários e convites', icon: Users, show: auth.can('users.manage') },
     ] },
     { title: 'Conteúdo', items: [

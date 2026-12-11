@@ -53,6 +53,8 @@ import Avaliacao from '../features/ensina/Avaliacao';
 import Certificado from '../features/ensina/Certificado';
 import Jornada from '../features/jornada/Jornada';
 import { SugestaoDetalhe, SugestoesLista } from '../features/sugestoes/Sugestoes';
+import Oportunidades from '../features/oportunidades/Oportunidades';
+import AdminMapa from '../features/admin/AdminMapa';
 
 function Splash() {
   return <div className="full-center" aria-busy="true"><p className="muted">Carregando…</p></div>;
@@ -124,6 +126,7 @@ export default function App() {
               <Route path="/portal/conecta/:id" element={<ConectaDetalhe />} />
               <Route path="/portal/atendimento" element={<AtendimentoLista />} />
               <Route path="/portal/atendimento/:id" element={<ChamadoDetalhe />} />
+              <Route path="/portal/oportunidades" element={<Oportunidades />} />
               <Route path="/portal/sugestoes" element={<SugestoesLista />} />
               <Route path="/portal/sugestoes/:id" element={<SugestaoDetalhe />} />
               <Route path="/portal/ensina" element={<Ensina />} />
@@ -142,6 +145,7 @@ export default function App() {
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/franquias" element={<Franquias />} />
                 <Route path="/admin/territorios" element={<Territorios />} />
+                <Route path="/admin/mapa" element={<AdminMapa />} />
                 <Route path="/admin/usuarios" element={<Usuarios />} />
                 <Route path="/admin/home" element={<Banners />} />
                 <Route path="/admin/auditoria" element={<Auditoria />} />

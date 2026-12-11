@@ -1,0 +1,98 @@
+{
+ "data": "2026-12-11T20:30:16.711Z",
+ "provedores": "falsos (tests/fixtures/fake-places.mjs, fake-openai.mjs)",
+ "resultados": [
+  {
+   "name": "titular vê o mapa indisponível enquanto a franqueadora não liga",
+   "ok": true
+  },
+  {
+   "name": "superadmin define centro e raio do território",
+   "ok": true
+  },
+  {
+   "name": "superadmin não liga sem preços; liga com preços, orçamento e limite",
+   "ok": true
+  },
+  {
+   "name": "titular busca açougues no território: lista, distância, descartes fora do raio e atribuição",
+   "ok": true
+  },
+  {
+   "name": "ficha: fonte e horário da consulta, contato, rota e parceria desconhecida; favorita e anota",
+   "ok": true
+  },
+  {
+   "name": "lista de visitas: cria, adiciona pela ficha, gera roteiro pelo Boi IA e marca visitado",
+   "ok": true
+  },
+  {
+   "name": "uso aparece no painel (buscas e fichas com custo estimado)",
+   "ok": true
+  },
+  {
+   "name": "mobile 360: busca e listas",
+   "ok": true
+  },
+  {
+   "name": "franqueadora desliga o mapa: portal mostra indisponível",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "territorio-area",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-mapa-config",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-mapa-categorias",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "oportunidades-busca",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "oportunidades-ficha",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "oportunidades-listas",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-mapa-uso",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "oportunidades-busca",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "oportunidades-listas",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}

@@ -58,8 +58,8 @@ describe('sugestões', () => {
     await must(gestor.rpc('reply_suggestion', { p_suggestion: suggestionId, p_body: 'Nota: falar com o time de treinamento.', p_internal: true }));
     const { data: n } = await admin.from('notifications').select('title,body,deep_link').eq('user_id', equipeAId).like('event_key', `suggestion:${suggestionId}:%`);
     expect(n).toHaveLength(1);
-    expect(n![0].body).toBe('Entra no calendário do Boi Ensina de março.');
-    expect(n![0].deep_link).toBe(`/portal/sugestoes/${suggestionId}`);
+    expect(n![0]!.body).toBe('Entra no calendário do Boi Ensina de março.');
+    expect(n![0]!.deep_link).toBe(`/portal/sugestoes/${suggestionId}`);
     expect(await must(equipeA.from('suggestion_messages').select('id').eq('suggestion_id', suggestionId))).toHaveLength(0);
     const ev = await must(equipeA.from('suggestion_events').select('event,data').eq('suggestion_id', suggestionId).eq('event', 'status'));
     expect((ev[0].data as { justificativa: string }).justificativa).toBe('Entra no calendário do Boi Ensina de março.');

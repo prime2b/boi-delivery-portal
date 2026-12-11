@@ -82,6 +82,15 @@ Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
 - [ ] Conferir a fatura do Google (esperado ≤ ~US$ 1,01)
 - [x] **Aprovado pelo responsável em 11/12/2026.** Limite de carga do render no Supabase aceito (ADR-0009)
 
+## P6 — Mapa de oportunidades (autorizada em 11/12/2026)
+Branch `claude/p6`. Plano: `docs/p6/plano.md`. Decisões: ADR-0010. Resultado: `docs/p6/README.md`.
+- [x] Migration `mapa`: área do território (centro e raio), configuração com preços/orçamento/limite diário, categorias, uso com reserva atômica, lugares vistos (só IDs), favoritos, notas e listas de visitas
+- [x] Edge Function `places` (adaptador Google Places API (New) sem SDK): busca, ficha e roteiro de abordagem pelo Boi IA; escopo conferido com o JWT antes de qualquer custo
+- [x] Portal `/portal/oportunidades` e painel (`/admin/mapa`, área em `/admin/territorios`)
+- [x] Testes: pgTAP 62/62 · API 8/8 · unit 3/3 · E2E P6 9/9 (9 telas, axe sem violações, 360 px sem rolagem) — provedores falsos
+- [ ] **Autorização de custo do Google** (projeto com faturamento, chaves) e validação com dados reais na homologação
+- [ ] Homologação e **aprovação do responsável**
+
 ## P7 — Sugestões (autorizada em 11/12/2026, em paralelo à P6)
 Branch `claude/p6` (commits próprios). Plano: `docs/p7/plano.md`. Resultado: `docs/p7/README.md`.
 - [x] Migration `sugestoes`: categorias, sugestões privadas (prioridade e responsável internos por grant de coluna), mensagens, eventos, anexos em bucket privado, permissão `suggestions.manage` (superadmin e gestor) e notificações

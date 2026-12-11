@@ -540,6 +540,13 @@
       "verify_jwt": false,
       "import_map": "./functions/studio-layers/deno.json",
       "entrypoint": "./functions/studio-layers/index.ts"
+    },
+    "places": {
+      "enabled": true,
+      // Token validado na função; escopo territorial conferido com o JWT do usuário antes do provedor (ADR-0010).
+      "verify_jwt": false,
+      "import_map": "./functions/places/deno.json",
+      "entrypoint": "./functions/places/index.ts"
     }
   }
 }

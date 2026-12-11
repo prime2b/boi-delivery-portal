@@ -26,6 +26,16 @@ node tests/fixtures/fake-openai.mjs 54399   # embeddings determinísticos e resp
 
 Os testes de API e o E2E da P4 sobem o provedor falso sozinhos. Mudou o `.env`? Reinicie com `npx supabase stop && npm run db:start`. Na nuvem, a chave real fica em Edge Functions > Secrets (`OPENAI_API_KEY`) e `OPENAI_BASE_URL` não é definido.
 
+### Mapa de oportunidades local (sem custo)
+Acrescente ao mesmo `supabase/functions/.env` o **provedor de lugares falso** (imita a Places API (New); nomes rotulados `[FALSO]`):
+
+```bash
+printf 'GOOGLE_PLACES_BASE_URL=http://host.docker.internal:54397/v1\nGOOGLE_MAPS_API_KEY=chave-falsa-apenas-teste-local\n' >> supabase/functions/.env
+node tests/fixtures/fake-places.mjs 54397   # SOMENTE TESTE; textQuery com FALHA-PROVEDOR, COTA ou VAZIO simula erros
+```
+
+Os testes de API e o E2E da P6 sobem o provedor falso sozinhos. Sem `VITE_GOOGLE_MAPS_BROWSER_KEY` o portal mostra só a lista (sem mapa interativo). Na nuvem: `GOOGLE_MAPS_API_KEY` em Edge Functions > Secrets (restrita à Places API (New)), `GOOGLE_PLACES_BASE_URL` não é definido, e a chave de navegador (restrita por domínio e à Maps JavaScript API) fica na Netlify.
+
 ## Verificações
 
 | Comando | O que valida |

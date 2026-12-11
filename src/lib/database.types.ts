@@ -869,6 +869,72 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"map_categories": {
+                  Row: {
+                    "active": boolean,"id": string,"included_type": string | null,"label": string,"position": number,"query": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"id"?: string,"included_type"?: string | null,"label": string,"position"?: number,"query": string
+                  }
+                  Update: {
+                    "active"?: boolean,"id"?: string,"included_type"?: string | null,"label"?: string,"position"?: number,"query"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"map_settings": {
+                  Row: {
+                    "details_price_usd": number,"enabled": boolean,"id": boolean,"monthly_budget_usd": number,"overlap_mode": string,"provider": string,"search_price_usd": number,"updated_at": string,"updated_by": string | null,"user_daily_requests": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "details_price_usd"?: number,"enabled"?: boolean,"id"?: boolean,"monthly_budget_usd"?: number,"overlap_mode"?: string,"provider"?: string,"search_price_usd"?: number,"updated_at"?: string,"updated_by"?: string | null,"user_daily_requests"?: number
+                  }
+                  Update: {
+                    "details_price_usd"?: number,"enabled"?: boolean,"id"?: boolean,"monthly_budget_usd"?: number,"overlap_mode"?: string,"provider"?: string,"search_price_usd"?: number,"updated_at"?: string,"updated_by"?: string | null,"user_daily_requests"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "map_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"map_usage_events": {
+                  Row: {
+                    "correlation_id": string | null,"cost_usd": number,"created_at": string,"error": string | null,"estimated_cost_usd": number,"finished_at": string | null,"franchise_id": string | null,"id": string,"kind": string,"latency_ms": number | null,"results": number | null,"status": string,"territory_id": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"franchise_id"?: string | null,"id"?: string,"kind": string,"latency_ms"?: number | null,"results"?: number | null,"status": string,"territory_id"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"franchise_id"?: string | null,"id"?: string,"kind"?: string,"latency_ms"?: number | null,"results"?: number | null,"status"?: string,"territory_id"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "map_usage_events_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "map_usage_events_territory_id_fkey"
+      columns: ["territory_id"]
+isOneToOne: false
+      referencedRelation: "territories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "map_usage_events_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "activated_at": string | null,"created_at": string,"created_by": string | null,"franchise_id": string | null,"id": string,"revoked_at": string | null,"revoked_by": string | null,"role_id": string,"status": string,"updated_at": string,"user_id": string
@@ -1072,6 +1138,84 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"opportunity_favorites": {
+                  Row: {
+                    "created_at": string,"franchise_id": string,"place_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"franchise_id": string,"place_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"franchise_id"?: string,"place_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "opportunity_favorites_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opportunity_favorites_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"opportunity_notes": {
+                  Row: {
+                    "author_id": string | null,"body": string,"created_at": string,"franchise_id": string,"id": string,"place_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"franchise_id": string,"id"?: string,"place_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"franchise_id"?: string,"id"?: string,"place_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "opportunity_notes_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opportunity_notes_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"opportunity_sightings": {
+                  Row: {
+                    "first_seen_at": string,"franchise_id": string,"last_seen_at": string,"place_id": string,"territory_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "first_seen_at"?: string,"franchise_id": string,"last_seen_at"?: string,"place_id": string,"territory_id": string
+                  }
+                  Update: {
+                    "first_seen_at"?: string,"franchise_id"?: string,"last_seen_at"?: string,"place_id"?: string,"territory_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "opportunity_sightings_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opportunity_sightings_territory_id_fkey"
+      columns: ["territory_id"]
+isOneToOne: false
+      referencedRelation: "territories"
       referencedColumns: ["id"]
     }
                   ]
@@ -1625,14 +1769,14 @@ isOneToOne: false
                   ]
                 },"territories": {
                   Row: {
-                    "city": string,"created_at": string,"id": string,"name": string,"notes": string | null,"state": string,"updated_at": string
+                    "center_lat": number | null,"center_lng": number | null,"city": string,"created_at": string,"id": string,"name": string,"notes": string | null,"radius_m": number | null,"state": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city": string,"created_at"?: string,"id"?: string,"name": string,"notes"?: string | null,"state": string,"updated_at"?: string
+                    "center_lat"?: number | null,"center_lng"?: number | null,"city": string,"created_at"?: string,"id"?: string,"name": string,"notes"?: string | null,"radius_m"?: number | null,"state": string,"updated_at"?: string
                   }
                   Update: {
-                    "city"?: string,"created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"state"?: string,"updated_at"?: string
+                    "center_lat"?: number | null,"center_lng"?: number | null,"city"?: string,"created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"radius_m"?: number | null,"state"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1791,6 +1935,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"visit_list_items": {
+                  Row: {
+                    "added_by": string | null,"created_at": string,"id": string,"list_id": string,"place_id": string,"position": number,"status": string,"visited_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"created_at"?: string,"id"?: string,"list_id": string,"place_id": string,"position"?: number,"status"?: string,"visited_at"?: string | null
+                  }
+                  Update: {
+                    "added_by"?: string | null,"created_at"?: string,"id"?: string,"list_id"?: string,"place_id"?: string,"position"?: number,"status"?: string,"visited_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_list_items_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_list_items_list_id_fkey"
+      columns: ["list_id"]
+isOneToOne: false
+      referencedRelation: "visit_lists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"visit_lists": {
+                  Row: {
+                    "archived": boolean,"created_at": string,"created_by": string | null,"franchise_id": string,"id": string,"name": string,"planned_for": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"franchise_id": string,"id"?: string,"name": string,"planned_for"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"franchise_id"?: string,"id"?: string,"name"?: string,"planned_for"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_lists_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_lists_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -1929,6 +2125,41 @@ isOneToOne: false
 "list_ticket_staff":
 { Args: Record<PropertyKey, never>; Returns: {
               "full_name": string,"user_id": string
+            }[]
+                           },
+"map_can_view_place":
+{ Args: { "p_franchise": string,"p_place": string }; Returns: boolean
+                           },
+"map_check_scope":
+{ Args: { "p_franchise": string,"p_territory": string }; Returns: {
+              "center_lat": number,"center_lng": number,"city": string,"radius_m": number,"state": string
+            }[]
+                           },
+"map_finalize":
+{ Args: { "p_error": string,"p_event": string,"p_latency": number,"p_results": number,"p_status": string }; Returns: undefined
+                           },
+"map_month_spend":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"map_my_territories":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "center_lat": number,"center_lng": number,"city": string,"exclusive": boolean,"franchise_id": string,"franchise_name": string,"name": string,"radius_m": number,"state": string,"territory_id": string
+            }[]
+                           },
+"map_record_sightings":
+{ Args: { "p_franchise": string,"p_places": (string)[],"p_territory": string }; Returns: (string)[]
+                           },
+"map_reserve":
+{ Args: { "p_correlation": string,"p_franchise": string,"p_kind": string,"p_territory": string,"p_user": string }; Returns: string
+                           },
+"map_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "daily_limit": number,"enabled": boolean,"used_today": number
+            }[]
+                           },
+"map_usage_summary":
+{ Args: { "p_days"?: number }; Returns: {
+              "cost_usd": number,"day": string,"details": number,"failed": number,"searches": number
             }[]
                            },
 "mark_all_notifications_read":
