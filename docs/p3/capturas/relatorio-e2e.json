@@ -1,0 +1,169 @@
+{
+ "data": "2026-12-11T00:01:44.465Z",
+ "resultados": [
+  {
+   "name": "admin entra com MFA",
+   "ok": true
+  },
+  {
+   "name": "admin cria curso, define audiência da franquia e salva",
+   "ok": true
+  },
+  {
+   "name": "admin cria módulo e aula, envia vídeo e legendas",
+   "ok": true
+  },
+  {
+   "name": "admin publica avaliação (2 questões) e o curso",
+   "ok": true
+  },
+  {
+   "name": "admin cria modelo de onboarding com etapas manual, com evidência e vinculada ao curso",
+   "ok": true
+  },
+  {
+   "name": "admin atribui a jornada à franquia",
+   "ok": true
+  },
+  {
+   "name": "franqueado vê jornada e curso na home",
+   "ok": true
+  },
+  {
+   "name": "franqueado abre o catálogo e o curso",
+   "ok": true
+  },
+  {
+   "name": "franqueado assiste a aula (vídeo com legendas) e conclui",
+   "ok": true
+  },
+  {
+   "name": "franqueado erra a avaliação, tenta de novo e é aprovado com certificado",
+   "ok": true
+  },
+  {
+   "name": "jornada: etapa do curso concluída automaticamente; kickoff concluído; evidência enviada",
+   "ok": true
+  },
+  {
+   "name": "admin baixa a evidência, valida e a jornada fica concluída",
+   "ok": true
+  },
+  {
+   "name": "admin vê o relatório do curso com o certificado",
+   "ok": true
+  },
+  {
+   "name": "franqueado foi notificado (jornada atribuída e certificado)",
+   "ok": true
+  },
+  {
+   "name": "mobile 360: catálogo, jornada e certificado",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "admin-curso-dados",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-curso-conteudo",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-curso-avaliacao",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-onboarding-modelo",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "home-aprendizado",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "ensina-catalogo",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "curso-detalhe",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "aula",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "avaliacao-aprovado",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "certificado",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "jornada",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-onboarding-jornada",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-onboarding",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-curso-relatorio",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "ensina-catalogo",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "jornada",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "certificado",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}

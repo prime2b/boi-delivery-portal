@@ -13,8 +13,10 @@
 - Permissões novas: `onboarding.manage` (superadmin, gestor); cursos usam `courses.manage` (superadmin, treinamento).
 
 ## Critérios de aceite (gate P3)
-- [ ] Concluir aulas, ser aprovado na avaliação e receber certificado válido; reprovação respeita o limite de tentativas; gabarito nunca exposto
-- [ ] Administrador acompanha resultados; titular vê só a própria equipe; outro franqueado não acessa histórico individual
-- [ ] Nova jornada percorrida pelo franqueado até a conclusão; etapa com evidência obrigatória não pode ser concluída sem validação; leitura e curso concluem etapas automaticamente
-- [ ] Atualizar o modelo de jornada não altera jornadas já atribuídas (versão preservada)
-- [ ] Lint, typecheck, build e testes passando
+- [x] Concluir aulas, ser aprovado na avaliação e receber certificado válido; reprovação respeita o limite de tentativas; gabarito nunca exposto
+- [x] Administrador acompanha resultados; titular vê só a própria equipe; outro franqueado não acessa histórico individual
+- [x] Nova jornada percorrida pelo franqueado até a conclusão; etapa com evidência obrigatória não pode ser concluída sem validação; leitura e curso concluem etapas automaticamente
+- [x] Atualizar o modelo de jornada não altera jornadas já atribuídas (versão preservada)
+- [x] Lint, typecheck, build e testes passando
+
+- [ ] Aprovação do responsável (ver `docs/p3/README.md`)

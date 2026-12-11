@@ -223,10 +223,11 @@ export default function AdminCurso() {
                 <legend className="small" style={{ fontWeight: 600, padding: '0 4px' }}>Questão {i + 1}</legend>
                 <div className="field"><label htmlFor={`q-${i}`}>Enunciado</label><textarea id={`q-${i}`} className="textarea" maxLength={1000} value={x.prompt} onChange={(e) => updQ(i, { prompt: e.target.value })} /></div>
                 <div role="radiogroup" aria-label={`Alternativa correta da questão ${i + 1}`} className="stack-sm">
+                  <span className="xs muted">Marque a alternativa correta. O gabarito nunca é enviado ao franqueado.</span>
                   {x.options.map((o, k) => (
-                    <div key={k} className="row">
+                    <div key={k} className="row" style={{ flexWrap: 'nowrap' }}>
                       <input type="radio" name={`correct-${i}`} aria-label={`Marcar alternativa ${k + 1} como correta`} checked={x.correct === k} onChange={() => updQ(i, { correct: k })} />
-                      <input className="input grow" aria-label={`Alternativa ${k + 1}`} maxLength={300} value={o} onChange={(e) => updQ(i, { options: x.options.map((v, j) => (j === k ? e.target.value : v)) })} />
+                      <input className="input" style={{ flex: 1, minWidth: 0 }} aria-label={`Alternativa ${k + 1}`} maxLength={300} value={o} onChange={(e) => updQ(i, { options: x.options.map((v, j) => (j === k ? e.target.value : v)) })} />
                       {x.options.length > 2 && <button type="button" className="icon-btn" aria-label={`Remover alternativa ${k + 1}`} onClick={() => updQ(i, { options: x.options.filter((_, j) => j !== k), correct: x.correct === k ? 0 : x.correct > k ? x.correct - 1 : x.correct })}><Trash2 size={14} aria-hidden="true" /></button>}
                     </div>
                   ))}

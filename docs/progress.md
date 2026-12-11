@@ -40,3 +40,11 @@ Branch `claude/p2`. Resultado: `docs/p2/README.md`. Decisões provisórias: ADR-
 - [x] Testes: pgTAP 122/122 · unit + API 34/34 · E2E P2 12/12 · regressão E2E P1 18/18 (axe sem violações)
 - [x] **P2 aprovada pelo responsável** em 10/12/2026, incluindo as decisões provisórias do ADR-0006
 - [x] P2 na homologação: 5 migrations aplicadas na nuvem (inclui `function_grants`), paridade de segurança local × nuvem idêntica, pg_cron executando; front publicado via branch `claude/p1`
+
+## P3 — Educação e jornada (autorizada em 10/12/2026)
+Branch `claude/p3`. Resultado: `docs/p3/README.md`. Decisões provisórias: ADR-0007.
+- [x] 2 migrations: Boi Ensina (cursos, aulas, progresso, avaliações versionadas, certificados) e Onboarding (modelos versionados, atribuição, evidências, status derivado)
+- [x] Portal (catálogo, aula, avaliação, certificado, jornada, cards na home) e painel (cursos, conteúdo, avaliação, relatório, modelos, atribuição, validação)
+- [x] Correção: datas sem hora exibidas um dia antes (`fmtDate`/`todaySP`), defeito herdado da P1/P2
+- [x] Testes: pgTAP 183/183 · unit + API 46/46 · E2E P3 15/15 · regressão E2E P2 12/12 e P1 18/18 (axe sem violações)
+- [ ] Aprovação do responsável no gate

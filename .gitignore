@@ -14,3 +14,6 @@ playwright-report/
 .env.cloud-dev
 .netlify
 *.tsbuildinfo
+
+# Capturas brutas dos E2E (versionamos só as .webp)
+docs/*/capturas/*.png

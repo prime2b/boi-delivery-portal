@@ -5,7 +5,7 @@ import { Download, Upload } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../lib/auth';
 import { friendlyError } from '../../../lib/errors';
-import { fmtDate, fmtDateTime } from '../../../lib/format';
+import { fmtDate, fmtDateTime, todaySP } from '../../../lib/format';
 import { downloadPrivate, fmtSize, uploadPrivate } from '../../../lib/storage';
 import { Alert, LoadingRows, PageHead, StateBox, StatusBadge } from '../../../components/ui';
 import AudienceEditor, { loadAudience, saveAudience, type AudienceValue } from '../../../components/AudienceEditor';
@@ -42,7 +42,7 @@ export default function AdminDocumento() {
   const [meta, setMeta] = useState({ title: '', description: '', category_id: '' });
   const [aud, setAud] = useState<AudienceValue>({ kind: 'all', targets: [] });
   const [file, setFile] = useState<File | null>(null);
-  const [nv, setNv] = useState({ valid_from: new Date().toISOString().slice(0, 10), requires_read: false, notes: '' });
+  const [nv, setNv] = useState({ valid_from: todaySP(), requires_read: false, notes: '' });
   const [msg, setMsg] = useState('');
   // Sincroniza o formulário quando chegam dados novos do servidor (ajuste de estado durante a renderização).
   const [synced, setSynced] = useState<unknown>(null);

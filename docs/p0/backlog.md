@@ -22,8 +22,8 @@ Rastreado aos requisitos do PRD 1.4 (FR-01…FR-12, §6–§9). **Sem estimativa
 - **Gate:** CRUD admin, segmentação, download privado, leitura, chamado completo, feed sem interação social
 
 ## P3 — Educação e jornada
-- [ ] FR-06 Boi Ensina: cursos, módulos, aulas, progresso, avaliações corrigidas no servidor, certificados; spike de vídeo (ADR-0004)
-- [ ] FR-10 Onboarding: templates versionados, atribuição, evidências, integração com cursos e leituras
+- [x] FR-06 Boi Ensina: cursos, módulos, aulas, progresso, avaliações corrigidas no servidor, certificados; vídeo por adaptador, provedor inicial Storage — ADR-0007
+- [x] FR-10 Onboarding: templates versionados, atribuição, evidências, integração com cursos e leituras
 - **Gate:** curso → avaliação → certificado e jornada completos; relatórios corretos
 
 ## P4 — Boi IA

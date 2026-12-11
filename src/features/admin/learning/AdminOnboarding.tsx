@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Download, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../lib/auth';
 import { friendlyError } from '../../../lib/errors';
-import { fmtDate } from '../../../lib/format';
+import { fmtDate, todaySP } from '../../../lib/format';
 import { downloadPrivate } from '../../../lib/storage';
 import { Alert, LoadingRows, Modal, PageHead, Progress, QueryState, StateBox } from '../../../components/ui';
 import { fetchOverview, StepStatus } from '../../jornada/Jornada';
@@ -229,7 +229,7 @@ export function AdminJornada() {
   const { id = '' } = useParams();
   const auth = useAuth();
   const qc = useQueryClient();
-  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const [today] = useState(() => todaySP());
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');
   const q = useQuery({

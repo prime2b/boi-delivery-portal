@@ -5,7 +5,7 @@ import { CheckCircle2, Circle, Clock, Paperclip, Upload, XCircle } from 'lucide-
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
 import { friendlyError } from '../../lib/errors';
-import { fmtDate } from '../../lib/format';
+import { fmtDate, todaySP } from '../../lib/format';
 import { uploadPrivate } from '../../lib/storage';
 import { Alert, LoadingRows, PageHead, Progress, StateBox } from '../../components/ui';
 
@@ -67,7 +67,7 @@ function StepActions({ a, s, canAct }: { a: string; s: Step; canAct: boolean }) 
 
 export default function Jornada() {
   const auth = useAuth();
-  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const [today] = useState(() => todaySP());
   const assignment = useQuery({ queryKey: ['onboarding', 'mine'], queryFn: fetchMyAssignment });
   const steps = useQuery({ queryKey: ['onboarding', 'overview', assignment.data?.id], enabled: !!assignment.data, queryFn: () => fetchOverview(assignment.data!.id) });
   if (assignment.isPending) return <div className="card"><LoadingRows /></div>;

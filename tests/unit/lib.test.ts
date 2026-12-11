@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { friendlyError } from '../../src/lib/errors';
-import { fromLocalInput, initials, toLocalInput } from '../../src/lib/format';
+import { fmtDate, fromLocalInput, initials, todaySP, toLocalInput } from '../../src/lib/format';
 import { passwordRule } from '../../src/features/auth/fields';
 
 describe('friendlyError', () => {
@@ -16,6 +16,17 @@ describe('friendlyError', () => {
 });
 
 describe('datas no fuso America/Sao_Paulo', () => {
+  it('data sem hora não recua um dia (coluna date)', () => {
+    expect(fmtDate('2026-12-10')).toBe('10/12/2026');
+    expect(fmtDate('2026-01-01')).toBe('01/01/2026');
+  });
+  it('timestamp é exibido no fuso de São Paulo', () => {
+    expect(fmtDate('2026-12-11T01:30:00Z')).toBe('10/12/2026');
+  });
+  it('hoje em São Paulo vira o dia só à meia-noite local', () => {
+    expect(todaySP(new Date('2026-12-11T02:59:00Z'))).toBe('2026-12-10');
+    expect(todaySP(new Date('2026-12-11T03:00:00Z'))).toBe('2026-12-11');
+  });
   it('converte ida e volta do input datetime-local', () => {
     const iso = fromLocalInput('2026-12-11T09:00');
     expect(iso).toBe('2026-12-11T12:00:00.000Z');
