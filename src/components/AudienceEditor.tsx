@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 
 export type AudienceKind = 'all' | 'region' | 'franchise' | 'role';
 export type AudienceValue = { kind: AudienceKind; targets: string[] };
-type ContentType = 'banner' | 'document' | 'campaign' | 'feed_post' | 'course';
+type ContentType = 'banner' | 'document' | 'campaign' | 'feed_post' | 'course' | 'article';
 const ROLES: [string, string][] = [['titular', 'Titulares'], ['equipe', 'Colaboradores']];
 
 export async function loadAudience(type: ContentType, id: string): Promise<AudienceValue> {

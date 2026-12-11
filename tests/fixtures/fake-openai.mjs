@@ -22,10 +22,13 @@ export function embedText(text) {
   return v.map((x) => x / n);
 }
 
+let lastChat = null; // última requisição de chat recebida, para os testes inspecionarem o prompt montado
+
 const server = http.createServer(async (req, res) => {
   let raw = '';
   for await (const c of req) raw += c;
   const body = raw ? JSON.parse(raw) : {};
+  if (req.url === '/__ultima-requisicao') { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(lastChat)); return; }
   if (!String(req.headers.authorization ?? '').startsWith('Bearer ')) { res.writeHead(401).end(); return; }
   if (req.url === '/v1/embeddings') {
     const input = Array.isArray(body.input) ? body.input : [body.input];
@@ -35,6 +38,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (req.url === '/v1/chat/completions') {
+    lastChat = body;
     const last = body.messages.at(-1).content;
     if (last.includes('FALHA_PROVEDOR')) { res.writeHead(500, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: { message: 'erro simulado' } })); return; }
     const first = /<fonte n="1"[^>]*>\n([\s\S]*?)\n<\/fonte>/.exec(last)?.[1] ?? '';

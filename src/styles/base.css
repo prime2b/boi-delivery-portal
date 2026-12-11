@@ -342,3 +342,20 @@ tr:last-child td { border-bottom: 0; }
   .content { padding: 0; max-width: none; }
   .certificate { border-color: #f8e9da; box-shadow: none; }
 }
+
+/* ---------- Boi IA ---------- */
+.chat { display: flex; flex-direction: column; min-height: 520px; }
+.chat-log { flex: 1; display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5); overflow-y: auto; max-height: min(64vh, 720px); }
+.msg { max-width: 85%; display: flex; flex-direction: column; gap: var(--sp-2); }
+.msg-user { align-self: flex-end; }
+.msg-user .msg-bubble { background: var(--brand-primary); color: var(--brand-on-primary); border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg); }
+.msg-ai .msg-bubble { background: var(--surface-muted); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px; }
+.msg-bubble { padding: var(--sp-3) var(--sp-4); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.cite { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 6px; margin: 0 2px; border-radius: var(--radius-pill);
+  background: var(--cream); color: var(--brand-primary); font-size: var(--text-xs); font-weight: 700; text-decoration: none; vertical-align: 1px; }
+a.cite:hover { background: var(--brand-primary); color: var(--brand-on-primary); }
+.chat-compose { border-top: 1px solid var(--border); padding: var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-2); }
+.conv-link { display: block; width: 100%; text-align: left; padding: var(--sp-3); border-radius: var(--radius-sm); color: var(--text-primary); text-decoration: none; font-size: var(--text-sm); }
+.conv-link:hover { background: var(--surface-muted); }
+.conv-link[aria-current='page'] { background: var(--cream); font-weight: 600; }
+@media (max-width: 767px) { .msg { max-width: 100%; } .chat-log { max-height: none; } .hide-mobile { display: none; } }

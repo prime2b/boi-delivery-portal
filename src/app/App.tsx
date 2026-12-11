@@ -29,6 +29,8 @@ const AdminEnsina = lazy(() => import('../features/admin/learning/AdminEnsina'))
 const AdminCurso = lazy(() => import('../features/admin/learning/AdminCurso'));
 const AdminOnboarding = lazy(() => import('../features/admin/learning/AdminOnboarding'));
 const AdminModelo = lazy(() => import('../features/admin/learning/AdminOnboarding').then((m) => ({ default: m.AdminModelo })));
+const BoiIA = lazy(() => import('../features/ia/BoiIA'));
+const AdminIA = lazy(() => import('../features/admin/ia/AdminIA'));
 const AdminJornada = lazy(() => import('../features/admin/learning/AdminOnboarding').then((m) => ({ default: m.AdminJornada })));
 import EmBreve from '../features/admin/EmBreve';
 import Documentos from '../features/documentos/Documentos';
@@ -120,6 +122,7 @@ export default function App() {
               <Route path="/portal/ensina/:id/avaliacao" element={<Avaliacao />} />
               <Route path="/portal/certificados/:code" element={<Certificado />} />
               <Route path="/portal/jornada" element={<Jornada />} />
+              <Route path="/portal/ia" element={<Suspense fallback={<Splash />}><BoiIA /></Suspense>} />
               <Route path="/portal/em-breve/:modulo" element={<SoonRoute area="portal" />} />
             </Route>
             <Route element={<RequireNetwork />}>
@@ -143,6 +146,7 @@ export default function App() {
                 <Route path="/admin/onboarding" element={<AdminOnboarding />} />
                 <Route path="/admin/onboarding/modelos/:id" element={<AdminModelo />} />
                 <Route path="/admin/onboarding/jornadas/:id" element={<AdminJornada />} />
+                <Route path="/admin/ia" element={<AdminIA />} />
                 <Route path="/admin/em-breve/:modulo" element={<SoonRoute area="admin" />} />
               </Route>
             </Route>

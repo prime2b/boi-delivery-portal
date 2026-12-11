@@ -3,9 +3,133 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
           Tables: {
-            "assessment_attempts": {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "ai_conversations": {
+                  Row: {
+                    "created_at": string,"id": string,"scope_id": string | null,"scope_type": string | null,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"scope_id"?: string | null,"scope_type"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"scope_id"?: string | null,"scope_type"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_conversations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_eval_cases": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"expect_no_source": boolean,"expected_source_id": string | null,"expected_source_type": string | null,"id": string,"last_result": Json | null,"last_run_at": string | null,"question": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"expect_no_source"?: boolean,"expected_source_id"?: string | null,"expected_source_type"?: string | null,"id"?: string,"last_result"?: Json | null,"last_run_at"?: string | null,"question": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"expect_no_source"?: boolean,"expected_source_id"?: string | null,"expected_source_type"?: string | null,"id"?: string,"last_result"?: Json | null,"last_run_at"?: string | null,"question"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_eval_cases_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_messages": {
+                  Row: {
+                    "citations": NonNullable<Json>,"content": string,"conversation_id": string,"created_at": string,"feedback": number | null,"id": string,"model": string | null,"role": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "citations"?: NonNullable<Json>,"content": string,"conversation_id": string,"created_at"?: string,"feedback"?: number | null,"id"?: string,"model"?: string | null,"role": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "citations"?: NonNullable<Json>,"content"?: string,"conversation_id"?: string,"created_at"?: string,"feedback"?: number | null,"id"?: string,"model"?: string | null,"role"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_messages_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "ai_conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_settings": {
+                  Row: {
+                    "chat_model": string,"embedding_model": string,"enabled": boolean,"id": boolean,"instructions": string | null,"max_chunks": number,"min_similarity": number,"monthly_budget_usd": number,"price_embedding_mtok": number,"price_input_mtok": number,"price_output_mtok": number,"provider": string,"retention_days": number,"updated_at": string,"updated_by": string | null,"user_daily_messages": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chat_model"?: string,"embedding_model"?: string,"enabled"?: boolean,"id"?: boolean,"instructions"?: string | null,"max_chunks"?: number,"min_similarity"?: number,"monthly_budget_usd"?: number,"price_embedding_mtok"?: number,"price_input_mtok"?: number,"price_output_mtok"?: number,"provider"?: string,"retention_days"?: number,"updated_at"?: string,"updated_by"?: string | null,"user_daily_messages"?: number
+                  }
+                  Update: {
+                    "chat_model"?: string,"embedding_model"?: string,"enabled"?: boolean,"id"?: boolean,"instructions"?: string | null,"max_chunks"?: number,"min_similarity"?: number,"monthly_budget_usd"?: number,"price_embedding_mtok"?: number,"price_input_mtok"?: number,"price_output_mtok"?: number,"provider"?: string,"retention_days"?: number,"updated_at"?: string,"updated_by"?: string | null,"user_daily_messages"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_usage_events": {
+                  Row: {
+                    "correlation_id": string | null,"cost_usd": number,"created_at": string,"error": string | null,"estimated_cost_usd": number,"finished_at": string | null,"id": string,"input_tokens": number,"kind": string,"latency_ms": number | null,"model": string | null,"output_tokens": number,"status": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"input_tokens"?: number,"kind": string,"latency_ms"?: number | null,"model"?: string | null,"output_tokens"?: number,"status": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"input_tokens"?: number,"kind"?: string,"latency_ms"?: number | null,"model"?: string | null,"output_tokens"?: number,"status"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_usage_events_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assessment_attempts": {
                   Row: {
                     "answers": NonNullable<Json>,"assessment_id": string,"course_id": string,"id": string,"passed": boolean,"score": number,"submitted_at": string,"user_id": string
                   }
@@ -588,6 +712,66 @@ isOneToOne: false
     },{
       foreignKeyName: "invitations_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"knowledge_articles": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"id": string,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_articles_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"knowledge_chunks": {
+                  Row: {
+                    "chunk_index": number,"content": string,"created_at": string,"document_version_id": string | null,"embedding": string,"embedding_model": string,"id": string,"page": number | null,"source_id": string,"source_type": string,"tokens": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chunk_index": number,"content": string,"created_at"?: string,"document_version_id"?: string | null,"embedding": string,"embedding_model": string,"id"?: string,"page"?: number | null,"source_id": string,"source_type": string,"tokens"?: number
+                  }
+                  Update: {
+                    "chunk_index"?: number,"content"?: string,"created_at"?: string,"document_version_id"?: string | null,"embedding"?: string,"embedding_model"?: string,"id"?: string,"page"?: number | null,"source_id"?: string,"source_type"?: string,"tokens"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_chunks_document_version_id_fkey"
+      columns: ["document_version_id"]
+isOneToOne: false
+      referencedRelation: "document_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"knowledge_index_runs": {
+                  Row: {
+                    "chunks": number,"cost_usd": number,"document_version_id": string | null,"error": string | null,"finished_at": string | null,"id": string,"source_id": string,"source_type": string,"started_at": string,"started_by": string | null,"status": string,"tokens": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chunks"?: number,"cost_usd"?: number,"document_version_id"?: string | null,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"source_id": string,"source_type": string,"started_at"?: string,"started_by"?: string | null,"status": string,"tokens"?: number
+                  }
+                  Update: {
+                    "chunks"?: number,"cost_usd"?: number,"document_version_id"?: string | null,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"source_id"?: string,"source_type"?: string,"started_at"?: string,"started_by"?: string | null,"status"?: string,"tokens"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_index_runs_started_by_fkey"
+      columns: ["started_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -1208,6 +1392,35 @@ isOneToOne: false
 "add_ticket_attachment":
 { Args: { "p_file_name": string,"p_internal"?: boolean,"p_mime": string,"p_path": string,"p_size": number,"p_ticket": string }; Returns: string
                            },
+"ai_feedback_summary":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "negative": number,"positive": number,"total_answers": number
+            }[]
+                           },
+"ai_finalize":
+{ Args: { "p_cost": number,"p_error"?: string,"p_event": string,"p_in": number,"p_latency": number,"p_model": string,"p_out": number,"p_status": string }; Returns: undefined
+                           },
+"ai_knowledge_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "chunks": number,"detail": string,"indexed_at": string,"last_error": string,"last_status": string,"source_id": string,"source_type": string,"title": string,"version_id": string
+            }[]
+                           },
+"ai_reserve":
+{ Args: { "p_correlation"?: string,"p_estimated": number,"p_user": string }; Returns: string
+                           },
+"ai_set_feedback":
+{ Args: { "p_message": string,"p_value": number }; Returns: undefined
+                           },
+"ai_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "daily_limit": number,"enabled": boolean,"used_today": number
+            }[]
+                           },
+"ai_usage_summary":
+{ Args: { "p_days"?: number }; Returns: {
+              "cost_usd": number,"day": string,"failed": number,"input_tokens": number,"no_source": number,"output_tokens": number,"questions": number
+            }[]
+                           },
 "archive_campaign":
 { Args: { "p_campaign": string }; Returns: undefined
                            },
@@ -1224,6 +1437,9 @@ isOneToOne: false
                            },
 "assign_ticket":
 { Args: { "p_assignee": string,"p_ticket": string }; Returns: undefined
+                           },
+"can_index_source":
+{ Args: { "p_source": string,"p_type": string }; Returns: boolean
                            },
 "can_manage_role":
 { Args: { "p_franchise": string,"p_role_key": string }; Returns: boolean
@@ -1276,6 +1492,11 @@ isOneToOne: false
                            },
 "mark_all_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"match_knowledge":
+{ Args: { "p_embedding": string,"p_k"?: number,"p_min"?: number,"p_scope_id"?: string,"p_scope_type"?: string }; Returns: {
+              "chunk_id": string,"content": string,"document_version_id": string,"page": number,"similarity": number,"source_id": string,"source_type": string,"title": string,"version": number
+            }[]
                            },
 "my_context":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1472,7 +1693,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             
           }

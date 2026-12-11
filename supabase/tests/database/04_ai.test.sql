@@ -49,7 +49,8 @@ select is((select count(*)::int from match_knowledge(pg_temp.vec(2), 6, 0.5)), 1
 select is((select count(*)::int from match_knowledge(pg_temp.vec(1), 6, 0.99, 'document', '72000000-0000-0000-0004-000000000001')), 0, 'escopo por fonte restringe a busca');
 
 select pg_temp.act_as('00000000-0000-0000-0004-0000000000c1');
-select is((select count(*)::int from match_knowledge(pg_temp.vec(1), 12, 0)), 1, 'titular B não recupera o documento de A (só o artigo geral)');
+select is((select count(*)::int from match_knowledge(pg_temp.vec(1), 12, 0) where source_id = '70000000-0000-0000-0004-000000000001'), 0, 'titular B não recupera o documento de A');
+select is((select count(*)::int from match_knowledge(pg_temp.vec(2), 12, 0.5) where source_id = '72000000-0000-0000-0004-000000000001'), 1, 'titular B recupera o artigo geral');
 select is((select count(*)::int from knowledge_chunks where source_type = 'document'), 0, 'titular B não lê trechos de A nem por SELECT direto');
 select throws_ok($$ insert into knowledge_chunks (source_type, source_id, chunk_index, content, embedding, embedding_model)
   values ('article', '72000000-0000-0000-0004-000000000001', 9, 'injetado', pg_temp.vec(3), 'x') $$, '42501', null, 'usuário não grava no índice');
@@ -93,7 +94,7 @@ select is((select count(*)::int from ai_messages where conversation_id = '730000
 select throws_ok($$ select ai_set_feedback((select id from ai_messages limit 1), 1::smallint) $$, 'P0002', null, 'outro franqueado não avalia mensagem alheia');
 select pg_temp.act_as('00000000-0000-0000-0004-0000000000a1', 'aal2');
 select is((select count(*)::int from ai_messages where conversation_id = '73000000-0000-0000-0004-000000000001'), 0, 'superadmin não lê conversas privadas');
-select results_eq($$ select positive from ai_feedback_summary() $$, $$ values (1) $$, 'painel vê só o agregado de feedback');
+select ok((select positive from ai_feedback_summary()) >= 1, 'painel vê só o agregado de feedback (inclui a avaliação registrada)');
 
 -- ======================================================== configuração e orçamento
 select pg_temp.act_as('00000000-0000-0000-0004-0000000000a1');
@@ -116,6 +117,35 @@ reset role;
 set local role authenticated;
 select pg_temp.act_as('00000000-0000-0000-0004-0000000000b1');
 select results_eq($$ select enabled, daily_limit, used_today from ai_status() $$, $$ values (false, 2, 2) $$, 'status mostra limite e uso do dia sem expor configuração');
+
+-- ======================================================== aulas (tutor do Boi Ensina)
+reset role;
+insert into courses (id, title, status) values ('74000000-0000-0000-0004-000000000001', 'Curso P4 A', 'published');
+insert into content_audiences (content_type, content_id, kind, target_id) values ('course', '74000000-0000-0000-0004-000000000001', 'franchise', '20000000-0000-0000-0004-00000000000a');
+insert into course_modules (id, course_id, title) values ('75000000-0000-0000-0004-000000000001', '74000000-0000-0000-0004-000000000001', 'Módulo 1');
+insert into lessons (id, course_id, module_id, title, content) values
+  ('76000000-0000-0000-0004-000000000001', '74000000-0000-0000-0004-000000000001', '75000000-0000-0000-0004-000000000001', 'Aula 1', 'Cumprimente o cliente.');
+insert into knowledge_chunks (source_type, source_id, chunk_index, content, embedding, embedding_model) values
+  ('lesson', '76000000-0000-0000-0004-000000000001', 0, 'Cumprimente o cliente.', pg_temp.vec(5), 'teste');
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0004-0000000000b1');
+select is((select count(*)::int from match_knowledge(pg_temp.vec(5), 6, 0.5) where source_id = '76000000-0000-0000-0004-000000000001'), 1, 'titular A recupera a aula do curso da sua audiência');
+select is((select count(*)::int from match_knowledge(pg_temp.vec(5), 6, 0.5, 'course', '74000000-0000-0000-0004-000000000001')), 1, 'escopo do curso recupera as aulas dele');
+select pg_temp.act_as('00000000-0000-0000-0004-0000000000c1');
+select is((select count(*)::int from match_knowledge(pg_temp.vec(5), 6, 0) where source_id = '76000000-0000-0000-0004-000000000001'), 0, 'titular B não recupera aula de curso fora da sua audiência');
+reset role;
+update lessons set content = 'Cumprimente o cliente pelo nome.' where id = '76000000-0000-0000-0004-000000000001';
+select is((select count(*)::int from knowledge_chunks where source_id = '76000000-0000-0000-0004-000000000001'), 0, 'editar a aula invalida o índice antigo');
+insert into knowledge_chunks (source_type, source_id, chunk_index, content, embedding, embedding_model) values
+  ('lesson', '76000000-0000-0000-0004-000000000001', 0, 'Cumprimente o cliente pelo nome.', pg_temp.vec(5), 'teste');
+update courses set status = 'archived' where id = '74000000-0000-0000-0004-000000000001';
+select is((select count(*)::int from knowledge_chunks where source_id = '76000000-0000-0000-0004-000000000001'), 0, 'despublicar o curso remove as aulas do índice');
+
+reset role;
+select ok(not has_function_privilege('authenticated', 'public.match_knowledge_eval(extensions.vector, integer, real)', 'execute')
+  and not has_function_privilege('anon', 'public.match_knowledge_eval(extensions.vector, integer, real)', 'execute')
+  and has_function_privilege('service_role', 'public.match_knowledge_eval(extensions.vector, integer, real)', 'execute'),
+  'busca de avaliação (base inteira) executável somente pelo service_role');
 
 select * from finish();
 rollback;

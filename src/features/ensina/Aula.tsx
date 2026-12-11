@@ -10,6 +10,7 @@ import { getPlayback } from '../../lib/video';
 import { Alert, LoadingRows, PageHead, StateBox } from '../../components/ui';
 import { fetchCourse, orderedLessons } from './Curso';
 import { fetchMyLearning } from './api';
+import AskAiButton from '../ia/AskAiButton';
 
 export default function Aula() {
   const { id = '', lessonId = '' } = useParams();
@@ -61,7 +62,7 @@ export default function Aula() {
 
   return (
     <>
-      <PageHead title={l.title} crumbs={[{ to: '/portal/ensina', label: 'Boi Ensina' }, { to: `/portal/ensina/${id}`, label: course.data.title }, { label: `Aula ${idx + 1}` }]} />
+      <PageHead title={l.title} crumbs={[{ to: '/portal/ensina', label: 'Boi Ensina' }, { to: `/portal/ensina/${id}`, label: course.data.title }, { label: `Aula ${idx + 1}` }]} actions={<AskAiButton type="course" id={id!} />} />
       <div className="layout-main-aside">
         <div className="stack">
           {l.video_path ? (

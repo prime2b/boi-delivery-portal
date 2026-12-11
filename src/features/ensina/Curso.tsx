@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { fmtDate } from '../../lib/format';
 import { Alert, LoadingRows, PageHead, Progress, StateBox } from '../../components/ui';
 import { fetchMyLearning } from './api';
+import AskAiButton from '../ia/AskAiButton';
 
 type Lesson = { id: string; title: string; position: number; module_id: string; duration_seconds: number | null };
 export type CourseDetail = {
@@ -97,7 +98,7 @@ export default function Curso() {
                 : <Link to={`/portal/ensina/${c.id}/avaliacao`} className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }}>Fazer avaliação</Link>}
             </section>
           ) : <section className="card card-pad"><p className="small">Este curso não tem avaliação: o certificado é emitido ao concluir a última aula.</p></section>}
-          <p className="xs muted">Tutor Boi IA para dúvidas sobre as aulas chega na fase P4.</p>
+          <div><AskAiButton type="course" id={c.id} small /></div>
         </aside>
       </div>
     </>

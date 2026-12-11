@@ -1,0 +1,114 @@
+{
+ "data": "2026-12-11T00:43:34.766Z",
+ "provedor": "falso (tests/fixtures/fake-openai.mjs)",
+ "resultados": [
+  {
+   "name": "admin entra com MFA",
+   "ok": true
+  },
+  {
+   "name": "admin não consegue ligar sem preços; informa preços, liga e salva",
+   "ok": true
+  },
+  {
+   "name": "admin publica artigo para toda a rede e ele é indexado na hora",
+   "ok": true
+  },
+  {
+   "name": "admin indexa o PDF pelo navegador (pdf.js) e vê os trechos",
+   "ok": true
+  },
+  {
+   "name": "admin cadastra e executa testes (com fonte e sem fonte): ambos passam",
+   "ok": true
+  },
+  {
+   "name": "titular A abre o documento e pergunta ao Boi IA no contexto dele",
+   "ok": true
+  },
+  {
+   "name": "titular A avalia a resposta como útil",
+   "ok": true
+  },
+  {
+   "name": "pergunta sem fonte: aviso transparente e sugestão de Atendimento",
+   "ok": true
+  },
+  {
+   "name": "histórico privado: exclui uma conversa",
+   "ok": true
+  },
+  {
+   "name": "titular B (outra franquia) não recebe trecho nem citação do documento de A",
+   "ok": true
+  },
+  {
+   "name": "admin vê uso, custo estimado e avaliações (sem conteúdo das conversas)",
+   "ok": true
+  },
+  {
+   "name": "mobile 360: conversa com citação",
+   "ok": true
+  },
+  {
+   "name": "IA desligada: portal mostra indisponível e o botão contextual some",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "admin-ia-config",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-ia-artigos",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-ia-indice",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-ia-testes",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-ia-resposta",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-ia-sem-fonte",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-ia-uso",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-ia",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-ia-desligado",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}

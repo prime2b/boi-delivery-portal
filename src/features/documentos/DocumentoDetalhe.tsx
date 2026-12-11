@@ -8,6 +8,7 @@ import { fmtDate, fmtDateTime } from '../../lib/format';
 import { downloadPrivate, fmtSize } from '../../lib/storage';
 import { Alert, LoadingRows, PageHead, StateBox } from '../../components/ui';
 import Favorite from '../../components/Favorite';
+import AskAiButton from '../ia/AskAiButton';
 
 export default function DocumentoDetalhe() {
   const { id = '' } = useParams();
@@ -41,7 +42,7 @@ export default function DocumentoDetalhe() {
   const d = doc.data; const v = d.version!;
   return (
     <>
-      <PageHead title={d.title} crumbs={[{ to: '/portal/documentos', label: 'Documentos' }, { label: d.title }]} actions={<Favorite type="document" id={d.id} label={d.title} />} />
+      <PageHead title={d.title} crumbs={[{ to: '/portal/documentos', label: 'Documentos' }, { label: d.title }]} actions={<><AskAiButton type="document" id={d.id} /><Favorite type="document" id={d.id} label={d.title} /></>} />
       <div className="layout-main-aside">
         <section className="card card-pad stack">
           {d.description && <p>{d.description}</p>}

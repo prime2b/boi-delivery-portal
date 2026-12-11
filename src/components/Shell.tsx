@@ -58,7 +58,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/portal/marketing', label: 'Marketing', icon: Megaphone },
       { to: '/portal/em-breve/studio', label: 'Marketing Studio', icon: Wand2, soon: 'P5' },
       { to: '/portal/ensina', label: 'Boi Ensina', icon: BookOpen },
-      { to: '/portal/em-breve/ia', label: 'Boi IA', icon: Bot, soon: 'P4' },
+      { to: '/portal/ia', label: 'Boi IA', icon: Bot },
     ] },
     { title: 'Minha franquia', items: [
       { to: '/portal/equipe', label: 'Equipe', icon: Users, show: canTeam },
@@ -85,7 +85,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     ] },
     { title: 'Plataforma', items: [
       { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, show: auth.can('tickets.manage') },
-      { to: '/admin/em-breve/ia', label: 'Boi IA', icon: Sparkles, soon: 'P4' },
+      { to: '/admin/ia', label: 'Boi IA', icon: Sparkles, show: auth.can('ai.configure') },
       { to: '/admin/em-breve/relatorios', label: 'Relatórios', icon: BarChart3, soon: 'P9' },
       { to: '/admin/auditoria', label: 'Auditoria', icon: ScrollText, show: auth.can('audit.read') },
       { to: '/admin/em-breve/configuracoes', label: 'Configurações', icon: Settings, soon: 'P1+' },

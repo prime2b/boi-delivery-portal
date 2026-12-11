@@ -41,11 +41,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Apontar o Boi IA para o provedor falso (somente teste; nenhuma chave real)
+        run: printf 'OPENAI_BASE_URL=http://host.docker.internal:54399/v1\nOPENAI_API_KEY=chave-falsa-apenas-teste-local\n' > supabase/functions/.env
       - name: Iniciar Supabase local
         run: npm run db:start
       - name: Testes de banco (RLS, acesso cruzado, revogação, MFA)
         run: npx supabase test db
-      - name: Testes de API (convite real, isolamento, Storage)
+      - name: Testes de API (convite real, isolamento, Storage, Boi IA com provedor falso)
         run: npx vitest run tests/api
       - name: Parar Supabase
         if: always()

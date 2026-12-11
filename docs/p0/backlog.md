@@ -27,9 +27,9 @@ Rastreado aos requisitos do PRD 1.4 (FR-01…FR-12, §6–§9). **Sem estimativa
 - **Gate:** curso → avaliação → certificado e jornada completos; relatórios corretos
 
 ## P4 — Boi IA
-- [ ] Ingestão de versões autorizadas, chunking com ACL, pgvector, revogação remove do índice
-- [ ] Assistente com streaming, citações, "sem fonte", histórico, exclusão; defesa contra prompt injection
-- [ ] Admin: base, modelo, limites, custos, testes de perguntas
+- [x] Ingestão de versões autorizadas, chunking com ACL, pgvector, revogação remove do índice — ADR-0008
+- [x] Assistente com streaming, citações, "sem fonte", histórico, exclusão; defesa contra prompt injection (validação com o modelo real pendente de autorização de custo)
+- [x] Admin: base, modelo, limites, custos, testes de perguntas
 - **Gate:** respostas com fonte vigente; recusa entre franquias; conteúdo revogado ausente
 
 ## P5 — Marketing Studio

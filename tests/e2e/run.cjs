@@ -185,7 +185,7 @@ async function snap(page, name, width) {
       await p3.goto(`${BASE}/admin/franquias`);
       await p3.getByRole('button', { name: 'Nova franquia' }).click();
       await p3.getByLabel('Nome da franquia').fill(`Franquia UI ${run}`);
-      await p3.getByLabel('UF').fill('SP');
+      await p3.getByLabel('UF', { exact: true }).fill('SP');
       await p3.getByRole('button', { name: 'Salvar' }).click();
       await p3.getByRole('cell', { name: `Franquia UI ${run} SP` }).waitFor();
     });

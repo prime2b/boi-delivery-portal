@@ -1,6 +1,6 @@
 # P4 — Boi IA: plano e critérios de aceite
 
-**Autorizada em 11/12/2026.** Branch: `claude/p4` (a homologação só recebe a P4 após aprovação do gate).
+**Autorizada em 11/12/2026.** Branch: `claude/p4` (a homologação só recebe a P4 após aprovação do gate). Resultado: `docs/p4/README.md`.
 
 ## Escopo (PRD FR-09, §8 e §9 IA)
 1. **Base de conhecimento:** documentos (somente a versão vigente publicada), artigos oficiais escritos no painel (com audiência) e o texto das aulas de cursos publicados (tutor do Boi Ensina). Indexação com trechos, página e embeddings (pgvector); a versão substituída, o documento arquivado e o artigo/aula alterados saem do índice automaticamente.
@@ -18,11 +18,11 @@
 - Testes automatizados usam um **provedor falso apenas em teste** (servidor local compatível com a API); a validação com o modelo real depende de chave e autorização de custo.
 
 ## Critérios de aceite (gate P4)
-- [ ] Resposta com fonte vigente (documento, versão e página) para pergunta coberta pela base
-- [ ] Consulta de outra franquia não recupera nem cita o documento privado (SQL, API e interface)
-- [ ] Pergunta sem evidência é respondida com transparência, sem chamar o modelo
-- [ ] Conteúdo revogado (versão substituída, documento arquivado) não aparece
-- [ ] Limite diário e orçamento mensal respeitados; IA desligada recusa perguntas; falha do provedor é registrada e visível
-- [ ] Conversas privadas: só o autor lê; exclusão funciona
-- [ ] Teste de injeção: instrução escondida em documento não altera o comportamento nem gera links externos
-- [ ] Lint, typecheck, build e testes passando
+- [x] Resposta com fonte vigente (documento, versão e página) para pergunta coberta pela base
+- [x] Consulta de outra franquia não recupera nem cita o documento privado (SQL, API e interface)
+- [x] Pergunta sem evidência é respondida com transparência, sem chamar o modelo
+- [x] Conteúdo revogado (versão substituída, documento arquivado) não aparece
+- [x] Limite diário e orçamento mensal respeitados; IA desligada recusa perguntas; falha do provedor é registrada e visível
+- [x] Conversas privadas: só o autor lê; exclusão funciona
+- [~] Teste de injeção: instrução escondida em documento não altera o comportamento nem gera links externos (estrutural com provedor falso ✓; com o modelo real depende de autorização de custo)
+- [x] Lint, typecheck, build e testes passando

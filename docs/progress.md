@@ -49,3 +49,13 @@ Branch `claude/p3`. Resultado: `docs/p3/README.md`. Decisões provisórias: ADR-
 - [x] Testes: pgTAP 183/183 · unit + API 46/46 · E2E P3 15/15 · regressão E2E P2 12/12 e P1 18/18 (axe sem violações)
 - [x] **P3 aprovada pelo responsável** em 11/12/2026, incluindo as decisões do ADR-0007
 - [x] P3 na homologação: 2 migrations aplicadas na nuvem, paridade de segurança local × nuvem idêntica (14/14), limite global de upload elevado para 500 MB; front publicado via branch `claude/p1`
+
+## P4 — Boi IA (autorizada em 11/12/2026)
+Branch `claude/p4`. Resultado: `docs/p4/README.md`. Decisões provisórias: ADR-0008.
+- [x] 2 migrations: `boi_ia` (pgvector, trechos com ACL pela visibilidade da fonte, conversas privadas, uso, orçamento e limite diário atômicos, gatilhos de revogação, retenção via pg_cron) e `boi_ia_eval` (busca de avaliação só para o servidor)
+- [x] Edge Functions `ai-chat` (SSE, citações, sem fonte sem chamar o modelo, parar, modo avaliação) e `ai-index` (revalida permissão e versão vigente); adaptador OpenAI sem SDK
+- [x] Portal `/portal/ia` com abertura contextual (documento, curso, aula) e painel `/admin/ia` (configuração, artigos, índice com pdf.js no navegador, uso e custos, testes)
+- [x] Testes com provedor falso **somente em teste**: pgTAP 224/224 · unit + API 63/63 · E2E P4 13/13 · regressão E2E P1 18/18, P2 12/12, P3 15/15 (axe sem violações)
+- [ ] **Aprovação do responsável** e autorização de custo da OpenAI (chave em Secrets, modelo e preços); validação com o modelo real
+- [ ] Publicação na homologação (somente após aprovação)
+

@@ -16,6 +16,16 @@ npm run dev               # http://127.0.0.1:5173
 - Usuários do seed (senha `DevBoiLocal2026`, **somente local**): `admin@dev.boi.local` (superadmin, exige MFA), `titular.a@dev.boi.local`, `titular.b@dev.boi.local`.
 - O primeiro login do superadmin pede o cadastro de um aplicativo autenticador (TOTP).
 
+### Boi IA local (sem custo)
+Antes de `npm run db:start`, crie `supabase/functions/.env` (ignorado pelo git) apontando para o **provedor falso de testes**:
+
+```bash
+printf 'OPENAI_BASE_URL=http://host.docker.internal:54399/v1\nOPENAI_API_KEY=chave-falsa-apenas-teste-local\n' > supabase/functions/.env
+node tests/fixtures/fake-openai.mjs 54399   # embeddings determinísticos e respostas sintéticas — SOMENTE TESTE
+```
+
+Os testes de API e o E2E da P4 sobem o provedor falso sozinhos. Mudou o `.env`? Reinicie com `npx supabase stop && npm run db:start`. Na nuvem, a chave real fica em Edge Functions > Secrets (`OPENAI_API_KEY`) e `OPENAI_BASE_URL` não é definido.
+
 ## Verificações
 
 | Comando | O que valida |
@@ -25,6 +35,7 @@ npm run dev               # http://127.0.0.1:5173
 | `npx supabase test db` | pgTAP: RLS, acesso cruzado A/B, anti-elevação, MFA (aal2), revogação, banners, auditoria |
 | `npx vitest run tests/api` | API real: cadastro público bloqueado, convite por e-mail + aceite, isolamento REST, Storage, revogação |
 | `npm run test:e2e` | navegador: login, convite pela UI, aceite, revogação, MFA do superadmin, painel, 360 px, axe |
+| `node tests/e2e/p2.cjs` · `p3.cjs` · `p4.cjs` | navegador por fase (P4: Boi IA com provedor falso e PDF real gerado no teste) |
 
 ## Segurança
 

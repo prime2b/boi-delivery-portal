@@ -120,14 +120,18 @@ Deno.serve(async (req) => {
     return rows.find((x) => x.role === 'assistant')?.id ?? null;
   };
 
-  // 1) Embedding da pergunta + recuperação com ACL do usuário.
+  // 1) Embedding da pergunta + recuperação filtrada por permissão.
   let hits: Hit[] = [];
   let embedUsage = 0;
   try {
     const e = await embed([body.message], settings.embedding_model, req.signal);
     embedUsage = e.tokens;
-    const m = await rpc(asUser, 'match_knowledge', { p_embedding: `[${e.vectors[0]!.join(',')}]`, p_k: settings.max_chunks, p_min: settings.min_similarity,
-      p_scope_type: scope?.type ?? null, p_scope_id: scope?.id ?? null });
+    const vec = `[${e.vectors[0]!.join(',')}]`;
+    // Chat: ACL do próprio usuário (RLS). Teste do painel: base publicada inteira, só para quem tem ai.configure (checado acima).
+    const m = body.mode === 'eval'
+      ? await rpc(asService, 'match_knowledge_eval', { p_embedding: vec, p_k: settings.max_chunks, p_min: settings.min_similarity })
+      : await rpc(asUser, 'match_knowledge', { p_embedding: vec, p_k: settings.max_chunks, p_min: settings.min_similarity,
+        p_scope_type: scope?.type ?? null, p_scope_id: scope?.id ?? null });
     if (!m.ok) throw new Error(`match_knowledge ${m.status}`);
     hits = (await m.json()) as Hit[];
   } catch (err) {
