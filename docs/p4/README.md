@@ -1,6 +1,6 @@
 # P4 — Boi IA: resultado para aprovação (gate)
 
-**Data:** 11/12/2026 · **Branch:** `claude/p4` · **Ambiente:** Supabase local, com provedor de IA **falso** (somente teste). Nenhuma chamada paga foi feita. Nada foi aplicado na nuvem. **Aprovada pelo responsável em 11/12/2026**; publicação na homologação e custo da OpenAI ainda dependem de autorização.
+**Data:** 11/12/2026 · **Branch:** `claude/p4` · **Ambiente:** Supabase local, com provedor de IA **falso** (somente teste). Nenhuma chamada paga foi feita. Nada foi aplicado na nuvem. **Aprovada pelo responsável em 11/12/2026**; depois, publicada na homologação e validada com o modelo real `gpt-5.4-mini` (10/10, custo US$ 0,0032). Ver `validacao-hml.md`.
 
 ## Entregue
 
@@ -47,7 +47,7 @@ Capturas: `docs/p4/capturas/` (relatório bruto em `relatorio-e2e.json`).
 4. **Escopo de indexação:** apenas PDF com texto e texto puro. Documentos Office e PDFs digitalizados não entram; o painel informa o motivo.
 
 ## Pendências e riscos
-- **Qualidade real não medida:** depende da decisão 3.
+- **Qualidade real:** validada na homologação com conteúdo fictício (`validacao-hml.md`). Falta repetir com o conteúdo oficial quando ele for publicado.
 - **PDF com fontes CID sem mapa ToUnicode** pode extrair texto incompleto. O painel mostra quantos trechos foram gerados; vale conferir os documentos principais depois de indexar.
 - **Homologação:** subir a P4 exige aplicar 2 migrations (`boi_ia` e `boi_ia_eval`, com as extensões `vector` e pg_cron), verificar a paridade de segurança, publicar as Edge Functions `ai-chat` e `ai-index` e avançar a branch de deploy `claude/p1`. Também vai exigir um token temporário da Supabase, fornecido pelo mecanismo seguro. A IA sobe **desligada**: ligar e cadastrar a chave são decisões suas.
 - **Antivírus/documentos:** sem mudança em relação à ADR-0006.

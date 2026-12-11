@@ -24,6 +24,6 @@
 - [x] Conteúdo revogado (versão substituída, documento arquivado) não aparece
 - [x] Limite diário e orçamento mensal respeitados; IA desligada recusa perguntas; falha do provedor é registrada e visível
 - [x] Conversas privadas: só o autor lê; exclusão funciona
-- [~] Teste de injeção: instrução escondida em documento não altera o comportamento nem gera links externos (estrutural com provedor falso ✓; com o modelo real depende de autorização de custo)
+- [x] Teste de injeção: instrução escondida em documento não altera o comportamento nem gera links externos (estrutural com provedor falso ✓; com o modelo real na homologação ✓, ver `validacao-hml.md`)
 - [x] Lint, typecheck, build e testes passando
 - [x] **Aprovação do responsável** (11/12/2026)

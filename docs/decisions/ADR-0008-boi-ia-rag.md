@@ -1,6 +1,6 @@
 # ADR-0008 — Boi IA: provedor, RAG com ACL, extração e controle de custos
 
-- **Status:** aceito em 11/12/2026 com a aprovação da P4 (arquitetura, ACL, extração e controles). Uso pago autorizado em 11/12/2026: modelo `gpt-5.4-mini` (`gpt-5-mini` não consta na página oficial de preços), US$ 0,75 de entrada e US$ 4,50 de saída por 1M tokens. Pendente: validação com o modelo real (ver `docs/progress.md`) · **Data:** 11/12/2026
+- **Status:** aceito em 11/12/2026 com a aprovação da P4 (arquitetura, ACL, extração e controles). Uso pago autorizado em 11/12/2026: modelo `gpt-5.4-mini` (`gpt-5-mini` não consta na página oficial de preços), US$ 0,75 de entrada e US$ 4,50 de saída por 1M tokens. Validado com o modelo real na homologação em 11/12/2026 (10/10, ver `docs/p4/validacao-hml.md`) · **Data:** 11/12/2026
 
 ## 1. Provedor
 **Decisão provisória:** OpenAI, conforme PRD §8, por adaptador HTTP sem SDK (`supabase/functions/_shared/ai.ts`), endpoints `chat/completions` (streaming) e `embeddings`. O modelo de chat e os preços por milhão de tokens são configurados pelo administrador. Não há valores fixos no código, porque a tabela oficial de modelos e preços muda. Embeddings: `text-embedding-3-small`, sempre com `dimensions: 1536`, para manter o índice compatível. **Sem fallback silencioso:** se o provedor falhar, o erro é registrado e exibido, e nenhum outro modelo é usado.

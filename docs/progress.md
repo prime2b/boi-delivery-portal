@@ -57,9 +57,10 @@ Branch `claude/p4`. Resultado: `docs/p4/README.md`. Decisões provisórias: ADR-
 - [x] Portal `/portal/ia` com abertura contextual (documento, curso, aula) e painel `/admin/ia` (configuração, artigos, índice com pdf.js no navegador, uso e custos, testes)
 - [x] Testes com provedor falso **somente em teste**: pgTAP 224/224 · unit + API 63/63 · E2E P4 13/13 · regressão E2E P1 18/18, P2 12/12, P3 15/15 (axe sem violações)
 - [x] **P4 aprovada pelo responsável** em 11/12/2026
-- [ ] Autorização de custo da OpenAI (chave em Secrets, modelo e preços) e validação com o modelo real
+- [x] Autorização de custo da OpenAI (chave em Secrets, modelo e preços) e validação com o modelo real
 - [x] P4 na homologação (11/12/2026, autorizada): 2 migrations aplicadas na nuvem (`boi_ia`, `boi_ia_eval`; pgvector 0.8.2, pg_cron `boi-ia-retencao`), paridade de segurança local × nuvem idêntica (14/14), Edge Functions `ai-chat` e `ai-index` v1 ativas, front publicado via branch `claude/p1`. Boi IA **desligado**; smoke: funções e RPCs recusam anônimo, worker do pdf.js servido como JavaScript
 - [x] Secret `OPENAI_API_KEY` cadastrado pelo responsável no projeto da homologação (conferido pelo nome, sem ler o valor)
 - [x] Boi IA ligado na homologação em 11/12/2026, com uso pago autorizado: modelo `gpt-5.4-mini` escolhido pelo responsável; preços da página oficial (https://developers.openai.com/api/docs/pricing): US$ 0,75 de entrada e US$ 4,50 de saída por 1M tokens, embeddings US$ 0,02; orçamento US$ 30/mês e 40 perguntas por usuário por dia. Alteração feita via Management API, por isso a auditoria registra `updated_by` vazio
-- [ ] Validação com o modelo real: a base da homologação não tem documentos, artigos nem aulas publicados; depende de publicar conteúdo oficial, indexar e rodar os testes no painel
+- [x] Validação com o modelo real na homologação (11/12/2026): 10/10 passos com dados fictícios `[TESTE P4]` (removidos ao final). Inclui PDF indexado pelo navegador, citação com versão e página, injeção na fonte e na pergunta, pergunta sem fonte e isolamento entre franquias. Custo total US$ 0,0032. Correção: o prompt não cita fontes quando não encontra a resposta (`ai-chat` republicada). Ver `docs/p4/validacao-hml.md`
+- [ ] Depois de publicar o conteúdo oficial: indexar, rodar casos sem resposta e ajustar o limiar de similaridade se preciso
 
