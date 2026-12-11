@@ -246,6 +246,21 @@ describe('separação em camadas com IA (provedor falso)', () => {
     expect(g.error).toContain('sem separar');
     expect((await must(titularA.from('studio_assets').select('id'))).length).toBe(before);
   });
+  it('6 camadas grandes (~5 MB cada, mais o rascunho do raciocínio) cabem na memória da função', async () => {
+    // Na homologação, a 1ª versão estourou a memória ("Memory limit exceeded") e a geração ficou presa em 'reserved'.
+    const r = await layersFn(titularA, { layers: 6, hint: 'CAMADAS-GRANDES' });
+    expect(r.status, JSON.stringify(r.body)).toBe(202);
+    let g: Record<string, unknown> = {};
+    for (let i = 0; i < 240; i++) {
+      g = await must(titularA.from('studio_generations').select('status,error,output_layers').eq('id', String(r.body.generation_id)).single());
+      if (g.status !== 'reserved') break;
+      await new Promise((res) => setTimeout(res, 250));
+    }
+    expect(g, JSON.stringify(g)).toMatchObject({ status: 'succeeded' });
+    const layers = g.output_layers as { width: number; height: number }[];
+    expect(layers).toHaveLength(6);
+    expect(layers.every((l) => l.width === 1024 && l.height === 1280)).toBe(true);
+  }, 90_000);
   it('orçamento reserva o custo de todas as camadas', async () => {
     await settings({ price_per_image_usd: 10 });
     const r = await layersFn(titularA, { layers: 4 });

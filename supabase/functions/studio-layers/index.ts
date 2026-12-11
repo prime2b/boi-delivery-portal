@@ -7,7 +7,7 @@
 // pelo registro em studio_generations. Falha: geração marcada como falha, sem arquivos nem ativos e com custo 0.
 import { corsHeaders, json } from '../_shared/http.ts';
 import { decomposeImage, ImageProviderError, imageProviderConfigured, nearestAspect } from '../_shared/image.ts';
-import { imageSize, toBase64 } from '../_shared/studio_render.ts';
+import { imageSize, toBase64 } from '../_shared/image_bytes.ts';
 import { context, download, upload } from '../_shared/studio_server.ts';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;

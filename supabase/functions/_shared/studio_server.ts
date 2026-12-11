@@ -2,7 +2,7 @@
 // de referências da composição (brand:, asset:, logo:) para data URIs. Ativo de usuário só resolve se for do dono.
 import { env } from './http.ts';
 import { type Composition, layerRef, type Resolved } from './studio/compose.ts';
-import { imageSize, toBase64 } from './studio_render.ts';
+import { imageSize, toBase64 } from './image_bytes.ts';
 
 export type Ctx = {
   url: string; userId: string;

@@ -1,6 +1,7 @@
 // Adaptador de IA visual (PRD §8 ImageProvider): Gemini API, modelo configurável (padrão gemini-nano-banana-3),
 // via Interactions API sem SDK (ADR-0009 §4). Sem fallback silencioso: erro do provedor é propagado e registrado.
 // GEMINI_BASE_URL só é sobrescrito em TESTE (provedor falso local); a chave fica somente em secrets.
+import { fromBase64 } from './image_bytes.ts';
 
 export class ImageProviderError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -48,7 +49,7 @@ export async function generateImage(p: Request): Promise<ImageResult> {
   const r = await call(p);
   const img = outputImages(r.body).pop();
   if (!img) throw new ImageProviderError(502, 'O provedor não devolveu imagem (possível bloqueio de conteúdo). Ajuste o briefing e tente de novo.');
-  return { bytes: b64(img.data), mime: img.mime, providerId: r.id };
+  return { bytes: fromBase64(img.data), mime: img.mime, providerId: r.id };
 }
 
 /** Separação em camadas (layer decomposition): N PNGs de tela cheia; camada 0 = fundo reconstruído, demais com alfa. */
@@ -60,10 +61,9 @@ export async function decomposeImage(p: Request): Promise<{ layers: Uint8Array[]
       ? 'O provedor não devolveu camadas (possível bloqueio de conteúdo). Tente outra imagem.'
       : 'O provedor devolveu só uma imagem, sem separar as camadas. Tente de novo ou descreva os elementos.');
   }
-  return { layers: imgs.map((i) => b64(i.data)), providerId: r.id };
+  return { layers: imgs.map((i) => fromBase64(i.data)), providerId: r.id };
 }
 
-const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 async function call(p: Request): Promise<{ body: unknown; id: string | null }> {
   const key = Deno.env.get('GEMINI_API_KEY');
@@ -84,12 +84,14 @@ async function call(p: Request): Promise<{ body: unknown; id: string | null }> {
   } catch (e) {
     throw new ImageProviderError(504, (e as Error).name === 'TimeoutError' ? 'O provedor de imagem não respondeu a tempo' : 'Falha de rede ao chamar o provedor de imagem');
   }
-  const text = await res.text();
+  // A resposta de camadas traz várias PNGs em base64 (e rascunhos do raciocínio): o texto cru não é guardado.
+  let text: string | null = await res.text();
   let body: unknown = null;
   try { body = JSON.parse(text); } catch { /* resposta não JSON */ }
+  if (res.ok) text = null;
   if (!res.ok) {
     // O detalhe técnico do provedor (em inglês, com links) fica só no log da função; a tela recebe uma mensagem acionável.
-    const detail = String((body as { error?: { message?: string } } | null)?.error?.message ?? text).slice(0, 400);
+    const detail = String((body as { error?: { message?: string } } | null)?.error?.message ?? text ?? '').slice(0, 400);
     console.error(JSON.stringify({ provider: 'gemini', status: res.status, detail }));
     throw new ImageProviderError(res.status, providerMessage(res.status, detail));
   }

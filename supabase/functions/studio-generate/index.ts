@@ -5,7 +5,7 @@
 // Logotipos e textos obrigatórios NUNCA são pedidos ao modelo: entram por composição determinística no editor.
 import { corsHeaders, json } from '../_shared/http.ts';
 import { generateImage, ImageProviderError, imageProviderConfigured, nearestAspect } from '../_shared/image.ts';
-import { imageSize, toBase64 } from '../_shared/studio_render.ts';
+import { imageSize, toBase64 } from '../_shared/image_bytes.ts';
 import { context, download, upload } from '../_shared/studio_server.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
