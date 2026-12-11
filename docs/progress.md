@@ -67,10 +67,10 @@ Branch `claude/p4`. Resultado: `docs/p4/README.md`. Decisões provisórias: ADR-
 
 ## P5 — Marketing Studio (autorizada em 11/12/2026)
 Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
-- [x] 3 migrations: `studio` (Brand Kit e templates versionados, projetos, versões com hash, aprovações, exportações, ativos, configurações, reserva atômica de orçamento e limite diário), `studio_can_create` e `studio_layers`
+- [x] 4 migrations: `studio` (Brand Kit e templates versionados, projetos, versões com hash, aprovações, exportações, ativos, configurações, reserva atômica de orçamento e limite diário), `studio_can_create`, `studio_layers` e `studio_expire_on_reserve`
 - [x] Edge Functions `studio-generate` (Nano Banana 3 pela Interactions API, adaptador sem SDK), `studio-layers` (separação em camadas, em segundo plano) e `studio-export` (render no servidor com resvg-wasm, PNG/JPG, URL assinada)
 - [x] Portal `/portal/studio` (projetos, editor, template, criação livre, IA) e painel `/admin/studio` (Brand Kit, templates, IA visual, aprovações); "Abrir no Studio" na campanha
-- [x] Testes com provedor falso **somente em teste**: pgTAP 299/299 · unit 25/25 · API 68/68 · E2E P5 13/13 · regressão E2E P1 18/18, P2 12/12, P3 15/15, P4 13/13 (axe sem violações)
+- [x] Testes com provedor falso **somente em teste**: pgTAP 301/301 · unit 33/33 · API 71/71 · E2E P5 13/13 (11 telas) · regressão E2E P1 18/18, P2 12/12, P3 15/15, P4 13/13 (axe sem violações)
 - [ ] Fora desta rodada, para decisão no gate: QR Code, dimensões personalizadas, briefing estruturado
 - [x] Chave Gemini criada e cadastrada pelo responsável em Secrets da homologação (conferido pelo nome, sem ler o valor), com uso pago autorizado
 - [x] Separação de imagem em camadas com IA, a pedido do responsável (a rede não tem PSDs)
@@ -78,5 +78,6 @@ Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
 - [x] Homologação (11/12/2026, autorizada): Edge Functions `studio-export`, `studio-generate` e `studio-layers` publicadas; front publicado via `claude/p1`
 - [x] Validação sem IA na homologação: 6/6 (fluxo de aprovação, prévia e exportação renderizadas na nuvem em 7,9 s e 5,8 s, isolamento), custo zero. Ver `docs/p5/validacao-hml.md`
 - [x] Validação com IA bloqueada pelo Google: chave sem faturamento (Free Tier, cota zero para o Nano Banana 3). Falhas registradas sem custo; mensagem ao usuário corrigida para português acionável
-- [ ] Ativar faturamento da chave Gemini e repetir a validação com IA
+- [x] Faturamento ativado pelo responsável; validação com o Nano Banana 3 real em 3 rodadas. Defeitos achados e corrigidos: memória na separação (`56436b7`), CPU do render (`4436bb4`, limite de carga decidido pelo responsável, ADR-0009) e reserva órfã (`b924a74`). Rodada 3: **8/8**. Custo total registrado US$ 0,87
+- [ ] Conferir a fatura do Google (esperado ≤ ~US$ 1,01)
 - [ ] **Aprovação do responsável**

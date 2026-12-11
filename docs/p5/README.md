@@ -46,7 +46,9 @@ Capturas: `docs/p5/capturas/` (inclui `export-template.png`, o arquivo de fato e
 - **Responsivo:** o palco estourava a largura em 360 px; corrigido com `min-width: 0` e `minmax(0, 1fr)`.
 
 ## Homologação
-Publicada em 11/12/2026. Validação: `validacao-hml.md`. Sem IA: 6/6. Com IA: bloqueada porque a chave Gemini está num projeto sem faturamento (Free Tier); o sistema registrou as falhas sem custo.
+Publicada em 11/12/2026. Validação: `validacao-hml.md`. Sem IA: 6/6. Com o Nano Banana 3 real (faturamento ativo), 3 rodadas: a terceira, após as correções de memória e de CPU, passou **8/8** (geração, separação em camadas, aprovação com MFA, exportação JPG renderizada na nuvem e isolamento). Custo total registrado: US$ 0,87. IA visual deixada **desligada**.
+
+**Limite de render:** as Edge Functions têm 2 s de CPU por requisição. O render ficou no Supabase com um limite de carga por peça (ADR-0009): cerca de 1 foto de tela cheia + 1 camada, ou uma foto com camadas recortadas. Acima disso, o editor avisa qual camada pesa mais e bloqueia envio e exportação.
 
 ## Fora desta entrega (decisão sua no gate)
 Itens do plano que **não** foram implementados nesta rodada:
@@ -60,15 +62,14 @@ Itens do plano que **não** foram implementados nesta rodada:
 Posso implementar 1 a 3 antes da aprovação ou deixá-los como melhoria posterior.
 
 ## Decisões para você
-1. **Custo do Gemini (pago):** criar a chave em https://aistudio.google.com/apikey, com faturamento ativo (não há camada gratuita para imagem), e cadastrá-la você mesmo em Supabase > Edge Functions > Secrets da homologação com o nome `GEMINI_API_KEY` (nunca pelo chat). Custo ≈ US$ 0,034 por imagem 1K. Padrões: orçamento mensal e limite diário ajustáveis no painel; a IA sobe **desligada**.
-2. **Validação com a conta real (depois de 1):** gerar e editar algumas imagens nos três formatos, conferir proporção, enquadramento e erro do provedor. Custo estimado: menos de US$ 1.
+1. ~~Custo do Gemini~~: feito (chave com faturamento cadastrada em Secrets).
+2. ~~Validação com a conta real~~: feita, 8/8 na rodada 3 (ver `validacao-hml.md`).
 3. **Arquivos-fonte em camadas** (PSD, AI, Figma) das peças oficiais: se existirem, montar os templates fica mais fiel. Sem eles, os templates são montados no editor com fotos e logotipos exportados.
 
 ## Pendências e riscos
 - **Fontes:** só Inter e Nunito (OFL). Outras fontes da marca exigem licença e arquivos.
 - **Arquivos já baixados** não podem ser recuperados; a revogação só impede exportações novas.
-- **Tempo de renderização na nuvem** ainda não medido (no local, dentro do limite).
-- **Homologação:** subir a P5 exige aplicar 3 migrations (`studio`, `studio_can_create`, `studio_layers`), publicar `studio-generate`, `studio-layers` e `studio-export`, conferir a paridade de segurança e avançar a branch de deploy `claude/p1`. Também vai exigir um token temporário de gestão da Supabase, fornecido pelo mecanismo seguro.
+- **Limite de carga do render:** peças com muitas fotos grandes são bloqueadas até que camadas sejam removidas. Se isso atrapalhar a rede, a alternativa é mover o render para uma função com mais CPU (ADR-0009).
 
 ## Rollback
-Tudo está versionado na branch `claude/p5`, separada da homologação. As migrations são aditivas e a IA vem desligada por padrão. Localmente, `npm run db:reset` na branch `claude/p4` volta ao estado anterior. Na nuvem nada foi aplicado. Depois de publicada, desligar a IA no painel interrompe todo o uso pago imediatamente, e arquivar um template o retira do portal.
+Tudo está versionado na branch `claude/p5`, separada da homologação. As migrations são aditivas e a IA vem desligada por padrão. Localmente, `npm run db:reset` na branch `claude/p4` volta ao estado anterior. Na nuvem, as 4 migrations do Studio são aditivas; reverter o front é voltar `claude/p1` ao commit anterior. Depois de publicada, desligar a IA no painel interrompe todo o uso pago imediatamente, e arquivar um template o retira do portal.

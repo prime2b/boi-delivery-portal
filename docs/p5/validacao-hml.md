@@ -56,7 +56,7 @@ Custo registrado: US$ 0,2016 (rodada 1) + US$ 0,3360 (rodada 2). A separação i
 ### Defeito 1 (corrigido): memória na separação
 `Uint8Array.from(atob(s), fn)` cria um array JS do tamanho de cada imagem. Medido no V8 com 4 camadas + rascunho do raciocínio (~1,9 MB cada): **~214 MB** de pico, que somados ao módulo de render (wasm e fontes importados sem necessidade) passam do limite de 256 MB. Correção (`56436b7`): `_shared/image_bytes.ts` sem dependências pesadas e decodificação direta (**~30 MB** no mesmo caso), mais teste de API com 6 camadas de ~5 MB. Republicadas `studio-layers`, `studio-generate` e `studio-export`.
 
-### Defeito 2 (aberto): CPU do render no servidor
+### Defeito 2 (corrigido): CPU do render no servidor
 As Edge Functions do Supabase têm limite de **2 s de CPU por requisição**. Medição local do render (resvg-wasm), 1080×1350:
 - inicialização (wasm e fontes): ~0,55 s de CPU por requisição a frio;
 - cada imagem grande desenhada com filtro de qualidade: ~0,27 s (decodificar custa só ~0,05 s);
@@ -64,6 +64,33 @@ As Edge Functions do Supabase têm limite de **2 s de CPU por requisição**. Me
 
 Com a separação em camadas, uma peça comum passa de 4 ou 5 imagens grandes, e a prévia e a exportação deixam de caber no limite. Isso exige decisão de arquitetura (ver ADR-0009).
 
+**Decisão (11/12/2026, responsável):** manter o render no Supabase, com limites (ADR-0009). Correção (`4436bb4`):
+- imagens desenhadas em escala ≥ 0,6 usam reamostragem rápida (cerca de 3× menos CPU; sem diferença visível em fotos);
+- camadas separadas são recortadas ao conteúdo (um selo deixa de ser uma tela cheia transparente);
+- só as fontes usadas pela peça são carregadas;
+- **limite de carga** (`RENDER_LIMIT = 420`): o custo estimado de cada peça é conferido no editor e no servidor antes do render. Acima do limite, o envio, a publicação e a exportação ficam bloqueados e a tela diz qual camada pesa mais; o servidor responde 422 `render_limit` sem gastar CPU.
+
+**Calibração na nuvem** (prévia em 1080 e exportação JPG, com o limite desligado temporariamente e depois restaurado): carga ≤ ~400 passou 3/3; 534 passou 3/6; ≥ 691 falhou sempre. O limite de 420 corresponde a cerca de 1 foto de tela cheia + 1 camada cheia, ou a uma foto com camadas recortadas; camadas escondidas também contam.
+
+## Rodada 3 com o Nano Banana 3 real (após a correção): 8/8
+| Passo | Resultado |
+|---|---|
+| Titular A gera 4:5 pela interface, pedindo texto e preço | ✓ 12,3 s no provedor, 895×1120, sem texto, US$ 0,0336 |
+| Titular A separa a foto em 4 camadas | ✓ 41,9 s, US$ 0,1344; fundo opaco + boi na moto (tela cheia) + logotipo 111×114 + selo 198×199 recortados |
+| Peça com a foto original + 4 camadas | ✓ aviso "Peça pesada demais" (136%) e envio bloqueado; após excluir a camada "Imagem", enviada com prévia RASCUNHO renderizada na nuvem em 7,4 s |
+| Superadmin (MFA) aprova | ✓ |
+| Titular A exporta JPG da versão aprovada | ✓ 8,6 s, 1080×1350, 275 KB, layout conferido visualmente |
+| API: geração 9:16 e edição | ✓ 14,7 s e 16,1 s, 756×1344 |
+| API: titular B não usa nada de A | ✓ 404/404/404/403 |
+| Superadmin separa foto oficial do template em 3 camadas | ✓ 24,1 s, US$ 0,1008 |
+
+Custo registrado: US$ 0,3360. Limpeza feita como nas rodadas anteriores; IA visual de volta a **desligada**, preço 0.
+
+### Defeito 3 (corrigido): reserva órfã
+A separação interrompida da rodada 1 deixou uma geração em `reserved`, que continuava ocupando orçamento. A migration `20261214130000_studio_expire_on_reserve` faz `studio_reserve` expirar reservas com mais de 15 minutos antes de reservar (pgTAP cobre). Aplicada na homologação; a órfã foi expirada (`failed / Reserva expirada`).
+
+## Custos
+Total registrado em `studio_generations` nas 3 rodadas: **US$ 0,8736**. A separação interrompida da rodada 1 pode ter custado até mais US$ 0,13 no Google: conferir na fatura.
+
 ## Pendente
-- Decidir onde o render roda (defeito 2) e repetir envio, aprovação e exportação de uma peça com camadas.
-- Conferir na fatura do Google o custo da separação interrompida da rodada 1.
+- Conferir na fatura do Google o total das validações (esperado ≤ ~US$ 1,01).
