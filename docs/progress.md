@@ -58,5 +58,6 @@ Branch `claude/p4`. Resultado: `docs/p4/README.md`. Decisões provisórias: ADR-
 - [x] Testes com provedor falso **somente em teste**: pgTAP 224/224 · unit + API 63/63 · E2E P4 13/13 · regressão E2E P1 18/18, P2 12/12, P3 15/15 (axe sem violações)
 - [x] **P4 aprovada pelo responsável** em 11/12/2026
 - [ ] Autorização de custo da OpenAI (chave em Secrets, modelo e preços) e validação com o modelo real
-- [ ] Publicação na homologação (somente após aprovação)
+- [x] P4 na homologação (11/12/2026, autorizada): 2 migrations aplicadas na nuvem (`boi_ia`, `boi_ia_eval`; pgvector 0.8.2, pg_cron `boi-ia-retencao`), paridade de segurança local × nuvem idêntica (14/14), Edge Functions `ai-chat` e `ai-index` v1 ativas, front publicado via branch `claude/p1`. Boi IA **desligado**; smoke: funções e RPCs recusam anônimo, worker do pdf.js servido como JavaScript
+- [ ] Secret `OPENAI_API_KEY` não encontrado no projeto `ceaztzknfzncwtgmtisi` em 11/12/2026: ligar a IA e validar com o modelo real depende de cadastrá-lo nesse projeto e informar os preços
 

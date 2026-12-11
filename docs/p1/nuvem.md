@@ -42,3 +42,10 @@
 - Migrations da P2 aplicadas: `content_base_documents`, `marketing`, `boi_conecta` (pg_cron a cada minuto), `atendimento` e `function_grants`.
 - Paridade local × nuvem (`scripts/cloud-parity.mjs`, impressão digital ampliada: políticas de Storage, funções, grants de colunas, buckets, cron e dados de referência): **idêntica**.
 - Agendador confirmado na nuvem (`cron.job_run_details` com execuções bem-sucedidas).
+
+## P4 — Boi IA (11/12/2026, autorizada)
+- Migrations `boi_ia` e `boi_ia_eval` aplicadas via `scripts/cloud-migrate.mjs`; paridade `scripts/cloud-parity.mjs` 14/14 idêntica.
+- Edge Functions `ai-chat` e `ai-index` publicadas com `supabase functions deploy --use-api --no-verify-jwt` (o token é validado dentro das funções). Token de Management temporário fornecido pelo mecanismo seguro do ambiente.
+- `ai_settings.enabled = false` na nuvem. Para ligar: secret `OPENAI_API_KEY` em Edge Functions > Secrets **deste projeto**, preços no painel `/admin/ia` e o liga/desliga.
+- Smoke: `ai-chat` e `ai-index` sem login → 401; `knowledge_chunks` e `ai_status` anônimos → permissão negada; worker do pdf.js com `application/javascript`.
+
