@@ -1,0 +1,95 @@
+// P5 · módulo puro de composição do Studio (compartilhado entre editor e exportação no servidor).
+import { describe, expect, it } from 'vitest';
+import {
+  type Composition, conformance, type Editable, FORMATS, layerRef, toSvg, validateComposition, wrapText, textWidth,
+} from '../../supabase/functions/_shared/studio/compose.ts';
+
+const tpl = (): Composition => ({
+  v: 1, width: 1080, height: 1350, background: '#781215', layers: [
+    { id: 'img', type: 'image', x: 0, y: 0, w: 1080, h: 900, src: 'brand:fotos/a.jpg', crop: { x: 0.5, y: 0.5, zoom: 1 } },
+    { id: 't1', type: 'text', x: 60, y: 1000, w: 960, h: 200, text: 'Dezembro chegou', font: 'Nunito', weight: 800, size: 64, color: '#FFFFFF', align: 'center', lineHeight: 1.15 },
+    { id: 'logo', type: 'logo', x: 800, y: 40, w: 220, h: 220, logo: 'principal', locked: true },
+  ],
+});
+const editable: Editable = { t1: { maxChars: 40, maxLines: 2, label: 'Título' }, img: { replace: true } };
+const withText = (text: string, extra: Record<string, unknown> = {}): Composition => {
+  const c = tpl();
+  c.layers[1] = { ...c.layers[1]!, text, ...extra } as Composition['layers'][number];
+  return c;
+};
+
+describe('validação', () => {
+  it('aceita a composição de referência e os três formatos oficiais', () => {
+    expect(validateComposition(tpl()).ok).toBe(true);
+    expect(FORMATS.map((f) => `${f.width}x${f.height}`)).toEqual(['1080x1080', '1080x1350', '1080x1920']);
+  });
+  it('recusa fonte fora do Brand Kit, peso indisponível, cor inválida e id repetido', () => {
+    expect(validateComposition(withText('x', { font: 'Arial' })).ok).toBe(false);
+    expect(validateComposition(withText('x', { weight: 300 })).ok).toBe(false);
+    expect(validateComposition(withText('x', { color: 'red' })).ok).toBe(false);
+    const c = tpl(); c.layers[2] = { ...c.layers[2]!, id: 't1' } as Composition['layers'][number];
+    expect(validateComposition(c).ok).toBe(false);
+  });
+  it('só aceita imagens do Brand Kit ou ativos por id (sem URL externa nem caminho com ..)', () => {
+    const c = tpl();
+    for (const src of ['https://exemplo.com/a.png', 'brand:../segredo.png', 'asset:nao-e-uuid', 'data:image/png;base64,AAAA']) {
+      c.layers[0] = { ...c.layers[0]!, src } as Composition['layers'][number];
+      expect(validateComposition(c).ok, src).toBe(false);
+    }
+    c.layers[0] = { ...c.layers[0]!, src: `asset:${crypto.randomUUID()}` } as Composition['layers'][number];
+    expect(validateComposition(c).ok).toBe(true);
+  });
+});
+
+describe('texto', () => {
+  it('mede larguras pelas métricas da fonte (negrito mais largo que regular)', () => {
+    expect(textWidth('Picanha', 'Inter', 800, 64)).toBeGreaterThan(textWidth('Picanha', 'Inter', 400, 64));
+  });
+  it('quebra por palavra dentro da largura e respeita quebras manuais', () => {
+    const l = (tpl().layers[1] as Extract<Composition['layers'][number], { type: 'text' }>);
+    expect(wrapText({ ...l, text: 'Dezembro chegou' })).toEqual(['Dezembro chegou']);
+    const lines = wrapText({ ...l, text: 'Picanha maturada fatiada na hora para o seu churrasco de domingo' });
+    expect(lines.length).toBeGreaterThan(1);
+    for (const ln of lines) expect(textWidth(ln, 'Nunito', 800, 64)).toBeLessThanOrEqual(960);
+    expect(wrapText({ ...l, text: 'Linha 1\nLinha 2' })).toEqual(['Linha 1', 'Linha 2']);
+  });
+});
+
+describe('conformidade com o template', () => {
+  it('texto editável dentro dos limites e troca de imagem liberada continuam conformes', () => {
+    expect(conformance(tpl(), editable, withText('Dezembro chegou em Campinas'))).toBeNull();
+    const c = tpl();
+    c.layers[0] = { ...c.layers[0]!, src: `asset:${crypto.randomUUID()}`, crop: { x: 0.3, y: 0.6, zoom: 1.4 } } as Composition['layers'][number];
+    expect(conformance(tpl(), editable, c)).toBeNull();
+  });
+  it('bloqueia texto vazio, acima do limite de caracteres e acima do limite de linhas após a quebra', () => {
+    expect(conformance(tpl(), editable, withText('  '))).toMatch(/Preencha/);
+    expect(conformance(tpl(), editable, withText('x'.repeat(41)))).toMatch(/40 caracteres/);
+    expect(conformance(tpl(), { t1: { maxChars: 200, maxLines: 1 } }, withText('Picanha maturada fatiada na hora para o churrasco'))).toMatch(/1 linha/);
+  });
+  it('bloqueia alteração fora dos campos liberados: fonte, posição, logotipo, fundo e camadas', () => {
+    expect(conformance(tpl(), editable, withText('Dezembro', { size: 90 }))).toMatch(/fora dos campos liberados/);
+    const moved = tpl(); moved.layers[2] = { ...moved.layers[2]!, x: 10 } as Composition['layers'][number];
+    expect(conformance(tpl(), editable, moved)).toMatch(/fora dos campos liberados/);
+    expect(conformance(tpl(), editable, { ...tpl(), background: '#000000' })).toMatch(/fundo/);
+    expect(conformance(tpl(), editable, { ...tpl(), layers: tpl().layers.slice(0, 2) })).toMatch(/removidas/);
+    // imagem sem permissão de troca
+    const c = tpl(); c.layers[0] = { ...c.layers[0]!, src: `asset:${crypto.randomUUID()}` } as Composition['layers'][number];
+    expect(conformance(tpl(), { t1: editable.t1! }, c)).toMatch(/fora dos campos liberados/);
+  });
+});
+
+describe('SVG', () => {
+  const resolve = (ref: string) => (ref.startsWith('logo:') || ref.startsWith('brand:') ? { href: 'data:image/png;base64,AAAA', width: 100, height: 50 } : null);
+  it('escapa texto do usuário (sem injeção de marcação) e usa as famílias do Studio', () => {
+    const svg = toSvg(withText('<script>alert(1)</script> & "x"'), resolve);
+    expect(svg).not.toContain('<script>');
+    expect(svg).toContain('&lt;script&gt;');
+    expect(svg).toContain('font-family="Studio Nunito"');
+  });
+  it('marca d’água RASCUNHO só quando pedida; referências de imagem detectadas', () => {
+    expect(toSvg(tpl(), resolve, { watermark: true })).toContain('RASCUNHO');
+    expect(toSvg(tpl(), resolve)).not.toContain('RASCUNHO');
+    expect(tpl().layers.map(layerRef)).toEqual(['brand:fotos/a.jpg', null, 'logo:principal']);
+  });
+});

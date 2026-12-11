@@ -51,7 +51,7 @@ export function Skeleton({ h = 16, w = '100%' }: { h?: number; w?: number | stri
 }
 
 export function LoadingRows({ rows = 3, label = 'Carregando' }: { rows?: number; label?: string }) {
-  return <div className="card-body stack" aria-busy="true" aria-label={label}>{Array.from({ length: rows }, (_, i) => <Skeleton key={i} h={40} />)}</div>;
+  return <div className="card-body stack" role="status" aria-busy="true" aria-label={label}>{Array.from({ length: rows }, (_, i) => <Skeleton key={i} h={40} />)}</div>;
 }
 
 export function QueryState({ isPending, error, onRetry, empty, emptyTitle, emptyText, children }: {

@@ -1,0 +1,100 @@
+{
+ "data": "2026-12-11T17:50:43.060Z",
+ "provedor": "falso (tests/fixtures/fake-gemini.mjs)",
+ "resultados": [
+  {
+   "name": "admin entra com MFA",
+   "ok": true
+  },
+  {
+   "name": "admin publica Brand Kit com logotipo oficial",
+   "ok": true
+  },
+  {
+   "name": "admin monta template com foto oficial, campo editável e logotipo",
+   "ok": true
+  },
+  {
+   "name": "admin não liga a IA visual sem preço; informa preço e liga",
+   "ok": true
+  },
+  {
+   "name": "titular A personaliza o template no campo liberado e exporta PNG sem aprovação",
+   "ok": true
+  },
+  {
+   "name": "titular A cria peça livre com imagem gerada por IA e envia para aprovação",
+   "ok": true
+  },
+  {
+   "name": "revisor vê a prévia RASCUNHO renderizada no servidor e aprova",
+   "ok": true
+  },
+  {
+   "name": "titular A recebe a aprovação e exporta JPG",
+   "ok": true
+  },
+  {
+   "name": "titular B não vê o template de A nem abre o projeto de A",
+   "ok": true
+  },
+  {
+   "name": "mobile 360: lista e editor do template",
+   "ok": true
+  },
+  {
+   "name": "IA visual desligada: painel de geração mostra indisponível",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "admin-studio-brand-kit",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-studio-template",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-studio-ia",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-studio-template",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-studio-livre",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-studio-aprovacao",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-studio",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-studio-template",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}

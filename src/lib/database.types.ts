@@ -241,6 +241,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"brand_kit_versions": {
+                  Row: {
+                    "colors": NonNullable<Json>,"created_at": string,"created_by": string | null,"fonts": (string)[],"id": string,"logos": NonNullable<Json>,"mandatory_text": string | null,"notes": string | null,"published_at": string | null,"published_by": string | null,"status": string,"updated_at": string,"version": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "colors"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"fonts"?: (string)[],"id"?: string,"logos"?: NonNullable<Json>,"mandatory_text"?: string | null,"notes"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"status"?: string,"updated_at"?: string,"version"?: number | null
+                  }
+                  Update: {
+                    "colors"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"fonts"?: (string)[],"id"?: string,"logos"?: NonNullable<Json>,"mandatory_text"?: string | null,"notes"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"status"?: string,"updated_at"?: string,"version"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_kit_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_kit_versions_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"campaign_assets": {
                   Row: {
                     "campaign_id": string,"created_at": string,"created_by": string | null,"file_name": string,"format": string | null,"id": string,"mime": string,"position": number,"scan_status": string,"size_bytes": number,"storage_path": string,"title": string
@@ -1209,6 +1235,282 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"studio_assets": {
+                  Row: {
+                    "created_at": string,"generation_id": string | null,"height": number | null,"id": string,"mime": string,"owner_id": string,"size_bytes": number,"source": string,"storage_path": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"generation_id"?: string | null,"height"?: number | null,"id"?: string,"mime": string,"owner_id"?: string,"size_bytes": number,"source": string,"storage_path": string,"width"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"generation_id"?: string | null,"height"?: number | null,"id"?: string,"mime"?: string,"owner_id"?: string,"size_bytes"?: number,"source"?: string,"storage_path"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_assets_generation_fk"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "studio_generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_assets_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"studio_exports": {
+                  Row: {
+                    "content_hash": string,"created_at": string,"format": string,"franchise_id": string | null,"height": number,"id": string,"kind": string,"project_id": string | null,"size_bytes": number,"storage_path": string,"user_id": string | null,"version_id": string | null,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_hash": string,"created_at"?: string,"format": string,"franchise_id"?: string | null,"height": number,"id"?: string,"kind": string,"project_id"?: string | null,"size_bytes": number,"storage_path": string,"user_id"?: string | null,"version_id"?: string | null,"width": number
+                  }
+                  Update: {
+                    "content_hash"?: string,"created_at"?: string,"format"?: string,"franchise_id"?: string | null,"height"?: number,"id"?: string,"kind"?: string,"project_id"?: string | null,"size_bytes"?: number,"storage_path"?: string,"user_id"?: string | null,"version_id"?: string | null,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_exports_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_exports_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "studio_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_exports_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_exports_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "studio_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"studio_generations": {
+                  Row: {
+                    "correlation_id": string | null,"cost_usd": number,"created_at": string,"error": string | null,"estimated_cost_usd": number,"finished_at": string | null,"id": string,"input_asset_id": string | null,"latency_ms": number | null,"mode": string,"model": string | null,"output_asset_id": string | null,"project_id": string | null,"prompt": string | null,"provider_id": string | null,"status": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"input_asset_id"?: string | null,"latency_ms"?: number | null,"mode": string,"model"?: string | null,"output_asset_id"?: string | null,"project_id"?: string | null,"prompt"?: string | null,"provider_id"?: string | null,"status": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "correlation_id"?: string | null,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"input_asset_id"?: string | null,"latency_ms"?: number | null,"mode"?: string,"model"?: string | null,"output_asset_id"?: string | null,"project_id"?: string | null,"prompt"?: string | null,"provider_id"?: string | null,"status"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_generations_input_asset_id_fkey"
+      columns: ["input_asset_id"]
+isOneToOne: false
+      referencedRelation: "studio_assets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_generations_output_asset_id_fkey"
+      columns: ["output_asset_id"]
+isOneToOne: false
+      referencedRelation: "studio_assets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_generations_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "studio_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_generations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"studio_projects": {
+                  Row: {
+                    "composition": NonNullable<Json>,"content_hash": string,"converted_at": string | null,"created_at": string,"franchise_id": string | null,"id": string,"kind": string,"owner_id": string,"status": string,"template_version_id": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "composition": NonNullable<Json>,"content_hash": string,"converted_at"?: string | null,"created_at"?: string,"franchise_id"?: string | null,"id"?: string,"kind": string,"owner_id"?: string,"status"?: string,"template_version_id"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "composition"?: NonNullable<Json>,"content_hash"?: string,"converted_at"?: string | null,"created_at"?: string,"franchise_id"?: string | null,"id"?: string,"kind"?: string,"owner_id"?: string,"status"?: string,"template_version_id"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_projects_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_projects_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_projects_template_version_id_fkey"
+      columns: ["template_version_id"]
+isOneToOne: false
+      referencedRelation: "template_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"studio_reviews": {
+                  Row: {
+                    "created_at": string,"decision": string,"id": string,"note": string | null,"project_id": string,"reviewer_id": string | null,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decision": string,"id"?: string,"note"?: string | null,"project_id": string,"reviewer_id"?: string | null,"version_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"decision"?: string,"id"?: string,"note"?: string | null,"project_id"?: string,"reviewer_id"?: string | null,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_reviews_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "studio_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_reviews_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_reviews_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "studio_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"studio_settings": {
+                  Row: {
+                    "background_removal_verified": boolean,"enabled": boolean,"id": boolean,"image_model": string,"image_size": string,"monthly_budget_usd": number,"price_per_image_usd": number,"provider": string,"updated_at": string,"updated_by": string | null,"user_daily_generations": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "background_removal_verified"?: boolean,"enabled"?: boolean,"id"?: boolean,"image_model"?: string,"image_size"?: string,"monthly_budget_usd"?: number,"price_per_image_usd"?: number,"provider"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_daily_generations"?: number
+                  }
+                  Update: {
+                    "background_removal_verified"?: boolean,"enabled"?: boolean,"id"?: boolean,"image_model"?: string,"image_size"?: string,"monthly_budget_usd"?: number,"price_per_image_usd"?: number,"provider"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_daily_generations"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"studio_versions": {
+                  Row: {
+                    "composition": NonNullable<Json>,"content_hash": string,"created_at": string,"created_by": string | null,"id": string,"kind": string,"preview_path": string | null,"project_id": string,"reason": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "composition": NonNullable<Json>,"content_hash": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"preview_path"?: string | null,"project_id": string,"reason": string,"version": number
+                  }
+                  Update: {
+                    "composition"?: NonNullable<Json>,"content_hash"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"preview_path"?: string | null,"project_id"?: string,"reason"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "studio_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "studio_versions_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "studio_projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"template_versions": {
+                  Row: {
+                    "brand_kit_version_id": string | null,"composition": NonNullable<Json>,"created_at": string,"created_by": string | null,"editable": NonNullable<Json>,"id": string,"template_id": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_kit_version_id"?: string | null,"composition": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"editable": NonNullable<Json>,"id"?: string,"template_id": string,"version": number
+                  }
+                  Update: {
+                    "brand_kit_version_id"?: string | null,"composition"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"editable"?: NonNullable<Json>,"id"?: string,"template_id"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "template_versions_brand_kit_version_id_fkey"
+      columns: ["brand_kit_version_id"]
+isOneToOne: false
+      referencedRelation: "brand_kit_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "template_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "template_versions_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"templates": {
+                  Row: {
+                    "campaign_id": string | null,"created_at": string,"created_by": string | null,"current_version_id": string | null,"description": string | null,"draft_composition": NonNullable<Json>,"draft_editable": NonNullable<Json>,"id": string,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"draft_composition": NonNullable<Json>,"draft_editable"?: NonNullable<Json>,"id"?: string,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "campaign_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"draft_composition"?: NonNullable<Json>,"draft_editable"?: NonNullable<Json>,"id"?: string,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "templates_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "templates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "templates_current_version_fk"
+      columns: ["current_version_id"]
+isOneToOne: false
+      referencedRelation: "template_versions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"territories": {
                   Row: {
                     "city": string,"created_at": string,"id": string,"name": string,"notes": string | null,"state": string,"updated_at": string
@@ -1427,6 +1729,9 @@ isOneToOne: false
 "archive_feed_post":
 { Args: { "p_post": string }; Returns: undefined
                            },
+"archive_template":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "assessment_answer_key":
 { Args: { "p_assessment": string }; Returns: {
               "correct_index": number,"q_position": number
@@ -1498,6 +1803,11 @@ isOneToOne: false
               "chunk_id": string,"content": string,"document_version_id": string,"page": number,"similarity": number,"source_id": string,"source_type": string,"title": string,"version": number
             }[]
                            },
+"match_knowledge_eval":
+{ Args: { "p_embedding": string,"p_k"?: number,"p_min"?: number }; Returns: {
+              "chunk_id": string,"content": string,"document_version_id": string,"page": number,"similarity": number,"source_id": string,"source_type": string,"title": string,"version": number
+            }[]
+                           },
 "my_context":
 { Args: Record<PropertyKey, never>; Returns: {
               "franchise_id": string,"franchise_name": string,"membership_id": string,"permissions": (string)[],"region_id": string,"role_key": string,"role_name": string,"role_scope": string,"status": string
@@ -1513,6 +1823,9 @@ isOneToOne: false
               "completed_at": string,"description": string,"due_date": string,"evidence_name": string,"link_id": string,"link_type": string,"needs_evidence": boolean,"note": string,"phase": string,"required": boolean,"review_note": string,"status": string,"step_id": string,"step_position": number,"title": string
             }[]
                            },
+"publish_brand_kit":
+{ Args: { "p_id": string }; Returns: number
+                           },
 "publish_campaign":
 { Args: { "p_campaign": string }; Returns: undefined
                            },
@@ -1524,6 +1837,9 @@ isOneToOne: false
                            },
 "publish_onboarding_version":
 { Args: { "p_steps": Json,"p_template": string }; Returns: string
+                           },
+"publish_template":
+{ Args: { "p_id": string }; Returns: number
                            },
 "rate_ticket":
 { Args: { "p_comment"?: string,"p_rating": number,"p_ticket": string }; Returns: undefined
@@ -1560,6 +1876,63 @@ isOneToOne: false
                            },
 "set_onboarding_status":
 { Args: { "p_assignment": string,"p_status": string }; Returns: undefined
+                           },
+"studio_can_create":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"studio_cancel_submission":
+{ Args: { "p_project": string }; Returns: undefined
+                           },
+"studio_convert_to_free":
+{ Args: { "p_project": string }; Returns: undefined
+                           },
+"studio_create_from_template":
+{ Args: { "p_franchise": string,"p_template": string }; Returns: string
+                           },
+"studio_create_project":
+{ Args: { "p_composition": Json,"p_franchise": string,"p_title": string }; Returns: string
+                           },
+"studio_duplicate":
+{ Args: { "p_project": string }; Returns: string
+                           },
+"studio_export_check":
+{ Args: { "p_project": string }; Returns: {
+              "composition": Json,"content_hash": string,"franchise_id": string,"kind": string,"version_id": string
+            }[]
+                           },
+"studio_finalize":
+{ Args: { "p_cost": number,"p_error": string,"p_generation": string,"p_latency": number,"p_output": string,"p_provider_id": string,"p_status": string }; Returns: undefined
+                           },
+"studio_month_spend":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"studio_register_upload":
+{ Args: { "p_height": number,"p_mime": string,"p_path": string,"p_size": number,"p_width": number }; Returns: string
+                           },
+"studio_reserve":
+{ Args: { "p_correlation": string,"p_input": string,"p_mode": string,"p_project": string,"p_prompt": string,"p_user": string }; Returns: string
+                           },
+"studio_review":
+{ Args: { "p_decision": string,"p_note"?: string,"p_project": string,"p_version": string }; Returns: undefined
+                           },
+"studio_revoke":
+{ Args: { "p_note": string,"p_project": string }; Returns: undefined
+                           },
+"studio_set_preview":
+{ Args: { "p_path": string,"p_version": string }; Returns: undefined
+                           },
+"studio_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "ai_enabled": boolean,"background_removal": boolean,"daily_limit": number,"used_today": number
+            }[]
+                           },
+"studio_submit":
+{ Args: { "p_project": string }; Returns: string
+                           },
+"studio_usage_summary":
+{ Args: { "p_days"?: number }; Returns: {
+              "cost_usd": number,"day": string,"failed": number,"generations": number
+            }[]
                            },
 "submit_assessment":
 { Args: { "p_answers": (number)[],"p_assessment": string }; Returns: {

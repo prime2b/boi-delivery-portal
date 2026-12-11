@@ -45,6 +45,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     },
   });
 
+  const canStudio = auth.active.some((m) => m.permissions.includes('studio.create'));
   const canTeam = auth.active.some((m) => m.role_scope === 'franchise' && m.permissions.includes('team.manage'));
   const portalNav: Section[] = [
     { items: [
@@ -56,7 +57,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/portal/em-breve/oportunidades', label: 'Oportunidades', icon: Map, soon: 'P6' },
       { to: '/portal/documentos', label: 'Documentos', icon: FileText },
       { to: '/portal/marketing', label: 'Marketing', icon: Megaphone },
-      { to: '/portal/em-breve/studio', label: 'Marketing Studio', icon: Wand2, soon: 'P5' },
+      { to: '/portal/studio', label: 'Marketing Studio', icon: Wand2, show: canStudio },
       { to: '/portal/ensina', label: 'Boi Ensina', icon: BookOpen },
       { to: '/portal/ia', label: 'Boi IA', icon: Bot },
     ] },
@@ -78,8 +79,8 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/admin/conecta', label: 'Boi Conecta', icon: Rss, show: auth.can('content.edit') || auth.can('content.approve') || auth.can('content.publish') },
       { to: '/admin/documentos', label: 'Documentos', icon: FileText, show: auth.can('content.edit') || auth.can('content.publish') },
       { to: '/admin/marketing', label: 'Marketing', icon: Megaphone, show: auth.can('content.edit') || auth.can('content.publish') },
-      { to: '/admin/em-breve/brand-kit', label: 'Brand Kit', icon: Palette, soon: 'P5' },
-      { to: '/admin/em-breve/aprovacoes', label: 'Aprovações Studio', icon: ClipboardCheck, soon: 'P5' },
+      { to: '/admin/studio', label: 'Marketing Studio', icon: Palette, show: auth.can('content.edit') || auth.can('content.publish') || auth.can('ai.configure') },
+      { to: '/admin/studio/aprovacoes', label: 'Aprovações Studio', icon: ClipboardCheck, show: auth.can('studio.review') },
       { to: '/admin/ensina', label: 'Boi Ensina', icon: BookOpen, show: auth.can('courses.manage') },
       { to: '/admin/onboarding', label: 'Onboarding', icon: Route, show: auth.can('onboarding.manage') },
     ] },

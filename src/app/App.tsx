@@ -31,6 +31,11 @@ const AdminOnboarding = lazy(() => import('../features/admin/learning/AdminOnboa
 const AdminModelo = lazy(() => import('../features/admin/learning/AdminOnboarding').then((m) => ({ default: m.AdminModelo })));
 const BoiIA = lazy(() => import('../features/ia/BoiIA'));
 const AdminIA = lazy(() => import('../features/admin/ia/AdminIA'));
+const Studio = lazy(() => import('../features/studio/Studio'));
+const ProjectEditor = lazy(() => import('../features/studio/ProjectEditor'));
+const AdminStudio = lazy(() => import('../features/admin/studio/AdminStudio'));
+const TemplateEditor = lazy(() => import('../features/admin/studio/TemplateEditor'));
+const AdminAprovacoes = lazy(() => import('../features/admin/studio/AdminAprovacoes'));
 const AdminJornada = lazy(() => import('../features/admin/learning/AdminOnboarding').then((m) => ({ default: m.AdminJornada })));
 import EmBreve from '../features/admin/EmBreve';
 import Documentos from '../features/documentos/Documentos';
@@ -123,6 +128,8 @@ export default function App() {
               <Route path="/portal/certificados/:code" element={<Certificado />} />
               <Route path="/portal/jornada" element={<Jornada />} />
               <Route path="/portal/ia" element={<Suspense fallback={<Splash />}><BoiIA /></Suspense>} />
+              <Route path="/portal/studio" element={<Suspense fallback={<Splash />}><Studio /></Suspense>} />
+              <Route path="/portal/studio/:id" element={<Suspense fallback={<Splash />}><ProjectEditor /></Suspense>} />
               <Route path="/portal/em-breve/:modulo" element={<SoonRoute area="portal" />} />
             </Route>
             <Route element={<RequireNetwork />}>
@@ -147,6 +154,10 @@ export default function App() {
                 <Route path="/admin/onboarding/modelos/:id" element={<AdminModelo />} />
                 <Route path="/admin/onboarding/jornadas/:id" element={<AdminJornada />} />
                 <Route path="/admin/ia" element={<AdminIA />} />
+                <Route path="/admin/studio" element={<AdminStudio />} />
+                <Route path="/admin/studio/aprovacoes" element={<AdminAprovacoes />} />
+                <Route path="/admin/studio/templates/:id" element={<TemplateEditor />} />
+                <Route path="/admin/studio/:aba" element={<AdminStudio />} />
                 <Route path="/admin/em-breve/:modulo" element={<SoonRoute area="admin" />} />
               </Route>
             </Route>

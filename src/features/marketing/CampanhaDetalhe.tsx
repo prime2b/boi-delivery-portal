@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Copy, Download, FileText } from 'lucide-react';
+import { Copy, Download, FileText, Wand2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../lib/auth';
 import { friendlyError } from '../../lib/errors';
 import { fmtDate } from '../../lib/format';
 import { downloadPrivate, fmtSize } from '../../lib/storage';
@@ -65,9 +66,27 @@ export default function CampanhaDetalhe() {
               <p className="small" style={{ whiteSpace: 'pre-wrap' }}>{c.captions}</p>
             </section>
           )}
-          <p className="xs muted">Personalização com template protegido no Marketing Studio chega na fase P5.</p>
+          <StudioTemplates campaignId={c.id!} />
         </aside>
       </div>
     </>
+  );
+}
+
+// Templates oficiais desta campanha liberados para o usuário (RLS decide a visibilidade).
+function StudioTemplates({ campaignId }: { campaignId: string }) {
+  const auth = useAuth();
+  const canStudio = auth.active.some((m) => m.permissions.includes('studio.create'));
+  const q = useQuery({
+    queryKey: ['campaign-templates', campaignId], enabled: canStudio,
+    queryFn: async () => (await supabase.from('templates').select('id,title').eq('campaign_id', campaignId).eq('status', 'published')).data ?? [],
+  });
+  if (!canStudio || !q.data?.length) return null;
+  return (
+    <section className="card card-pad stack-sm">
+      <h2 style={{ fontSize: 'var(--text-md)' }}>Personalizar no Studio</h2>
+      <p className="small">{q.data.length === 1 ? 'Há 1 template oficial' : `Há ${q.data.length} templates oficiais`} desta campanha com campos editáveis.</p>
+      <Link className="btn btn-primary" to={`/portal/studio?campanha=${campaignId}`}><Wand2 size={16} aria-hidden="true" />Abrir no Studio</Link>
+    </section>
   );
 }
