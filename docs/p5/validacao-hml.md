@@ -36,5 +36,34 @@ Os tempos de prévia e exportação incluem a inicialização a frio da função
 ## Limpeza
 Removidos projetos, versões, revisões, ativos, arquivos (`studio`, `studio-out`), notificações, memberships, os 6 usuários e as 4 franquias das duas rodadas. A configuração da IA visual voltou ao estado anterior (**desligada**, preço 0). Conferência final: 0 objetos do Studio no Storage, 0 projetos e nenhum registro `[TESTE P5]`. Permanecem só os 2 registros de geração com falha, sem usuário vinculado e com custo zero, como histórico de uso.
 
+## Resultado com o Nano Banana 3 real (faturamento ativo): 2 rodadas
+Executado depois que o faturamento foi ativado, com a IA ligada temporariamente (US$ 0,0336/imagem, orçamento US$ 3, 10 gerações por dia) e restaurada ao fim de cada rodada.
+
+| Passo | Rodada 1 | Rodada 2 (após correção de memória) |
+|---|---|---|
+| Titular A gera 4:5 pela interface, pedindo "PICANHA R$ 49,90" escrito | ✓ 9,7 s, 895×1120, **sem texto nem preço** na imagem | ✓ 10,4 s, 895×1120 |
+| Titular A separa a foto (boi na moto) em 4 camadas pela interface | ✗ função encerrada por **"Memory limit exceeded"**; geração presa em `reserved` | ✓ 44,7 s, US$ 0,1344 (= reservado); fundo opaco + 3 camadas com alfa (45%, 99% e 97% transparentes), nomeadas pelo pedido |
+| Envio para aprovação com prévia RASCUNHO no servidor | ✗ (o modal da etapa anterior não fechou) | ✗ **"CPU Time exceeded" (HTTP 546)** no `studio-export`; a tela avisou que a prévia não foi gerada |
+| Superadmin aprova / titular exporta JPG | ✗ dependentes | ✗ dependentes |
+| API: geração 9:16 e edição da imagem gerada | ✓ 20,7 s e 16,1 s, 756×1344 | ✓ 15,3 s e 16,5 s |
+| API: titular B não usa nada de A | ✓ 404/404/404/403 | ✓ 404/404/404/403 |
+| Superadmin separa foto oficial do template em 3 camadas | ✓ 42,9 s, US$ 0,1008 | ✓ 39,2 s, US$ 0,1008 |
+
+Custo registrado: US$ 0,2016 (rodada 1) + US$ 0,3360 (rodada 2). A separação interrompida da rodada 1 não registrou custo no portal; conferir na fatura do Google se as 4 camadas foram cobradas (até US$ 0,13).
+
+**Qualidade da separação (verificada nos PNGs):** o fundo vem com as áreas escondidas reconstruídas; o personagem sai com recorte limpo; selo e logotipo saem em camadas próprias. As camadas de logotipo são reproduções feitas pela IA: o franqueado deve trocá-las pelo logotipo oficial do Brand Kit (camada "Logotipo").
+
+### Defeito 1 (corrigido): memória na separação
+`Uint8Array.from(atob(s), fn)` cria um array JS do tamanho de cada imagem. Medido no V8 com 4 camadas + rascunho do raciocínio (~1,9 MB cada): **~214 MB** de pico, que somados ao módulo de render (wasm e fontes importados sem necessidade) passam do limite de 256 MB. Correção (`56436b7`): `_shared/image_bytes.ts` sem dependências pesadas e decodificação direta (**~30 MB** no mesmo caso), mais teste de API com 6 camadas de ~5 MB. Republicadas `studio-layers`, `studio-generate` e `studio-export`.
+
+### Defeito 2 (aberto): CPU do render no servidor
+As Edge Functions do Supabase têm limite de **2 s de CPU por requisição**. Medição local do render (resvg-wasm), 1080×1350:
+- inicialização (wasm e fontes): ~0,55 s de CPU por requisição a frio;
+- cada imagem grande desenhada com filtro de qualidade: ~0,27 s (decodificar custa só ~0,05 s);
+- 1 imagem: ~0,7 s de render; 5 imagens (foto gerada + 4 camadas): ~1,9 s de render, ~2,8 s de CPU no total.
+
+Com a separação em camadas, uma peça comum passa de 4 ou 5 imagens grandes, e a prévia e a exportação deixam de caber no limite. Isso exige decisão de arquitetura (ver ADR-0009).
+
 ## Pendente
-- **Ativar o faturamento** do projeto do Google AI Studio da chave (ou trocar por uma chave de projeto com faturamento) e repetir a parte com IA: geração 4:5 e 9:16, edição, separação em camadas (portal e template) e teste de que a IA não escreve texto ou preço. Custo estimado: cerca de US$ 0,35.
+- Decidir onde o render roda (defeito 2) e repetir envio, aprovação e exportação de uma peça com camadas.
+- Conferir na fatura do Google o custo da separação interrompida da rodada 1.
