@@ -81,3 +81,10 @@ Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
 - [x] Faturamento ativado pelo responsável; validação com o Nano Banana 3 real em 3 rodadas. Defeitos achados e corrigidos: memória na separação (`56436b7`), CPU do render (`4436bb4`, limite de carga decidido pelo responsável, ADR-0009) e reserva órfã (`b924a74`). Rodada 3: **8/8**. Custo total registrado US$ 0,87
 - [ ] Conferir a fatura do Google (esperado ≤ ~US$ 1,01)
 - [x] **Aprovado pelo responsável em 11/12/2026.** Limite de carga do render no Supabase aceito (ADR-0009)
+
+## P7 — Sugestões (autorizada em 11/12/2026, em paralelo à P6)
+Branch `claude/p6` (commits próprios). Plano: `docs/p7/plano.md`. Resultado: `docs/p7/README.md`.
+- [x] Migration `sugestoes`: categorias, sugestões privadas (prioridade e responsável internos por grant de coluna), mensagens, eventos, anexos em bucket privado, permissão `suggestions.manage` (superadmin e gestor) e notificações
+- [x] Portal `/portal/sugestoes` (enviar, acompanhar, complementar) e painel `/admin/sugestoes` (fila, triagem, status com justificativa, categorias)
+- [x] Testes: pgTAP 47/47 · API 4/4 · E2E P7 8/8 (7 telas, axe sem violações, 360 px sem rolagem)
+- [ ] Homologação (migration e front) e **aprovação do responsável**

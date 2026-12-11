@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "ai_conversations": {
                   Row: {
@@ -1447,6 +1429,136 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"suggestion_attachments": {
+                  Row: {
+                    "created_at": string,"file_name": string,"id": string,"internal": boolean,"mime": string,"size_bytes": number,"storage_path": string,"suggestion_id": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"file_name": string,"id"?: string,"internal"?: boolean,"mime": string,"size_bytes": number,"storage_path": string,"suggestion_id": string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"file_name"?: string,"id"?: string,"internal"?: boolean,"mime"?: string,"size_bytes"?: number,"storage_path"?: string,"suggestion_id"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "suggestion_attachments_suggestion_id_fkey"
+      columns: ["suggestion_id"]
+isOneToOne: false
+      referencedRelation: "suggestions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suggestion_attachments_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"suggestion_categories": {
+                  Row: {
+                    "active": boolean,"id": string,"name": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"id"?: string,"name": string,"position"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"id"?: string,"name"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"suggestion_events": {
+                  Row: {
+                    "actor_id": string | null,"created_at": string,"data": NonNullable<Json>,"event": string,"id": number,"internal": boolean,"suggestion_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"event": string,"id"?: never,"internal"?: boolean,"suggestion_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"event"?: string,"id"?: never,"internal"?: boolean,"suggestion_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "suggestion_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suggestion_events_suggestion_id_fkey"
+      columns: ["suggestion_id"]
+isOneToOne: false
+      referencedRelation: "suggestions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"suggestion_messages": {
+                  Row: {
+                    "author_id": string | null,"body": string,"created_at": string,"id": string,"internal": boolean,"suggestion_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"id"?: string,"internal"?: boolean,"suggestion_id": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"internal"?: boolean,"suggestion_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "suggestion_messages_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suggestion_messages_suggestion_id_fkey"
+      columns: ["suggestion_id"]
+isOneToOne: false
+      referencedRelation: "suggestions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"suggestions": {
+                  Row: {
+                    "assignee_id": string | null,"author_id": string,"category_id": string,"created_at": string,"description": string,"franchise_id": string,"id": string,"number": number,"priority": string | null,"status": string,"status_changed_at": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignee_id"?: string | null,"author_id": string,"category_id": string,"created_at"?: string,"description": string,"franchise_id": string,"id"?: string,"number"?: never,"priority"?: string | null,"status"?: string,"status_changed_at"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assignee_id"?: string | null,"author_id"?: string,"category_id"?: string,"created_at"?: string,"description"?: string,"franchise_id"?: string,"id"?: string,"number"?: never,"priority"?: string | null,"status"?: string,"status_changed_at"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "suggestions_assignee_id_fkey"
+      columns: ["assignee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suggestions_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suggestions_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "suggestion_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "suggestions_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"template_versions": {
                   Row: {
                     "brand_kit_version_id": string | null,"composition": NonNullable<Json>,"created_at": string,"created_by": string | null,"editable": NonNullable<Json>,"id": string,"template_id": string,"version": number
@@ -1691,8 +1803,21 @@ isOneToOne: false
 "add_document_version":
 { Args: { "p_document": string,"p_file_name": string,"p_mime": string,"p_notes"?: string,"p_path": string,"p_requires_read"?: boolean,"p_size": number,"p_valid_from"?: string }; Returns: string
                            },
+"add_suggestion_attachment":
+{ Args: { "p_file_name": string,"p_internal"?: boolean,"p_mime": string,"p_path": string,"p_size": number,"p_suggestion": string }; Returns: string
+                           },
 "add_ticket_attachment":
 { Args: { "p_file_name": string,"p_internal"?: boolean,"p_mime": string,"p_path": string,"p_size": number,"p_ticket": string }; Returns: string
+                           },
+"admin_suggestion_internal":
+{ Args: { "p_suggestion": string }; Returns: {
+              "assignee_id": string,"priority": string
+            }[]
+                           },
+"admin_suggestions":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "assignee_id": string,"assignee_name": string,"author_id": string,"author_name": string,"category_id": string,"created_at": string,"franchise_id": string,"franchise_name": string,"id": string,"number": number,"priority": string,"status": string,"status_changed_at": string,"title": string,"updated_at": string
+            }[]
                            },
 "ai_feedback_summary":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1740,6 +1865,9 @@ isOneToOne: false
 "assign_onboarding":
 { Args: { "p_franchise": string,"p_owner"?: string,"p_start"?: string,"p_version": string }; Returns: string
                            },
+"assign_suggestion":
+{ Args: { "p_assignee": string,"p_suggestion": string }; Returns: undefined
+                           },
 "assign_ticket":
 { Args: { "p_assignee": string,"p_ticket": string }; Returns: undefined
                            },
@@ -1748,6 +1876,9 @@ isOneToOne: false
                            },
 "can_manage_role":
 { Args: { "p_franchise": string,"p_role_key": string }; Returns: boolean
+                           },
+"change_suggestion_status":
+{ Args: { "p_reason": string,"p_status": string,"p_suggestion": string }; Returns: undefined
                            },
 "change_ticket_status":
 { Args: { "p_status": string,"p_ticket": string }; Returns: undefined
@@ -1788,6 +1919,11 @@ isOneToOne: false
 "list_members":
 { Args: { "p_franchise"?: string }; Returns: {
               "activated_at": string,"can_manage": boolean,"created_at": string,"email": string,"franchise_id": string,"franchise_name": string,"full_name": string,"invitation_expires_at": string,"invitation_status": string,"membership_id": string,"role_key": string,"role_name": string,"role_scope": string,"status": string,"user_id": string
+            }[]
+                           },
+"list_suggestion_staff":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "full_name": string,"user_id": string
             }[]
                            },
 "list_ticket_staff":
@@ -1844,6 +1980,9 @@ isOneToOne: false
 "rate_ticket":
 { Args: { "p_comment"?: string,"p_rating": number,"p_ticket": string }; Returns: undefined
                            },
+"reply_suggestion":
+{ Args: { "p_body": string,"p_internal"?: boolean,"p_suggestion": string }; Returns: string
+                           },
 "reply_ticket":
 { Args: { "p_body": string,"p_internal"?: boolean,"p_ticket": string }; Returns: string
                            },
@@ -1876,6 +2015,9 @@ isOneToOne: false
                            },
 "set_onboarding_status":
 { Args: { "p_assignment": string,"p_status": string }; Returns: undefined
+                           },
+"set_suggestion_priority":
+{ Args: { "p_priority": string,"p_suggestion": string }; Returns: undefined
                            },
 "studio_can_create":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -1950,6 +2092,9 @@ isOneToOne: false
                            },
 "submit_onboarding_evidence":
 { Args: { "p_assignment": string,"p_file_name": string,"p_note"?: string,"p_path": string,"p_step": string }; Returns: undefined
+                           },
+"submit_suggestion":
+{ Args: { "p_category": string,"p_description": string,"p_franchise": string,"p_title": string }; Returns: string
                            },
 "verify_certificate":
 { Args: { "p_code": string }; Returns: {
@@ -2072,11 +2217,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             
           }

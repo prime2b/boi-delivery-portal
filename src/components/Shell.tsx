@@ -64,7 +64,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     { title: 'Minha franquia', items: [
       { to: '/portal/equipe', label: 'Equipe', icon: Users, show: canTeam },
       { to: '/portal/atendimento', label: 'Atendimento', icon: LifeBuoy },
-      { to: '/portal/em-breve/sugestoes', label: 'Sugestões', icon: Lightbulb, soon: 'P7' },
+      { to: '/portal/sugestoes', label: 'Sugestões', icon: Lightbulb },
     ] },
   ];
   const adminNav: Section[] = [
@@ -86,6 +86,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     ] },
     { title: 'Plataforma', items: [
       { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, show: auth.can('tickets.manage') },
+      { to: '/admin/sugestoes', label: 'Sugestões', icon: Lightbulb, show: auth.can('suggestions.manage') },
       { to: '/admin/ia', label: 'Boi IA', icon: Sparkles, show: auth.can('ai.configure') },
       { to: '/admin/em-breve/relatorios', label: 'Relatórios', icon: BarChart3, soon: 'P9' },
       { to: '/admin/auditoria', label: 'Auditoria', icon: ScrollText, show: auth.can('audit.read') },

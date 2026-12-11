@@ -1,0 +1,81 @@
+{
+ "data": "2026-12-11T20:10:36.761Z",
+ "resultados": [
+  {
+   "name": "colaboradora vê o estado vazio e envia sugestão com anexo pelo menu",
+   "ok": true
+  },
+  {
+   "name": "titular da mesma franquia não vê a sugestão (lista e URL direta)",
+   "ok": true
+  },
+  {
+   "name": "gestor (MFA) recebe notificação e encontra a sugestão na fila",
+   "ok": true
+  },
+  {
+   "name": "gestor atribui, prioriza, registra nota interna, responde e muda o status com justificativa",
+   "ok": true
+  },
+  {
+   "name": "autora vê status, justificativa e resposta, sem nota interna nem prioridade; complementa",
+   "ok": true
+  },
+  {
+   "name": "autora foi notificada (status e resposta) com link autorizado",
+   "ok": true
+  },
+  {
+   "name": "gestor encerra como não aprovada; autora não consegue mais complementar",
+   "ok": true
+  },
+  {
+   "name": "mobile 360: lista e detalhe da sugestão",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "sugestoes-vazio",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "sugestao-nova",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-sugestoes",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-sugestao",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "sugestao-detalhe",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "sugestoes",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "sugestao-detalhe",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}

@@ -24,6 +24,8 @@ const AdminCampanha = lazy(() => import('../features/admin/content/AdminCampanha
 const AdminConecta = lazy(() => import('../features/admin/content/AdminConecta'));
 const AdminPost = lazy(() => import('../features/admin/content/AdminPost'));
 const AdminAtendimentoFila = lazy(() => import('../features/admin/content/AdminAtendimento').then((m) => ({ default: m.AdminAtendimentoFila })));
+const AdminSugestoesFila = lazy(() => import('../features/admin/content/AdminSugestoes').then((m) => ({ default: m.AdminSugestoesFila })));
+const AdminSugestao = lazy(() => import('../features/admin/content/AdminSugestoes').then((m) => ({ default: m.AdminSugestao })));
 const AdminChamado = lazy(() => import('../features/admin/content/AdminAtendimento').then((m) => ({ default: m.AdminChamado })));
 const AdminEnsina = lazy(() => import('../features/admin/learning/AdminEnsina'));
 const AdminCurso = lazy(() => import('../features/admin/learning/AdminCurso'));
@@ -50,6 +52,7 @@ import Aula from '../features/ensina/Aula';
 import Avaliacao from '../features/ensina/Avaliacao';
 import Certificado from '../features/ensina/Certificado';
 import Jornada from '../features/jornada/Jornada';
+import { SugestaoDetalhe, SugestoesLista } from '../features/sugestoes/Sugestoes';
 
 function Splash() {
   return <div className="full-center" aria-busy="true"><p className="muted">Carregando…</p></div>;
@@ -121,6 +124,8 @@ export default function App() {
               <Route path="/portal/conecta/:id" element={<ConectaDetalhe />} />
               <Route path="/portal/atendimento" element={<AtendimentoLista />} />
               <Route path="/portal/atendimento/:id" element={<ChamadoDetalhe />} />
+              <Route path="/portal/sugestoes" element={<SugestoesLista />} />
+              <Route path="/portal/sugestoes/:id" element={<SugestaoDetalhe />} />
               <Route path="/portal/ensina" element={<Ensina />} />
               <Route path="/portal/ensina/:id" element={<Curso />} />
               <Route path="/portal/ensina/:id/aula/:lessonId" element={<Aula />} />
@@ -148,6 +153,8 @@ export default function App() {
                 <Route path="/admin/conecta/:id" element={<AdminPost />} />
                 <Route path="/admin/atendimento" element={<AdminAtendimentoFila />} />
                 <Route path="/admin/atendimento/:id" element={<AdminChamado />} />
+                <Route path="/admin/sugestoes" element={<AdminSugestoesFila />} />
+                <Route path="/admin/sugestoes/:id" element={<AdminSugestao />} />
                 <Route path="/admin/ensina" element={<AdminEnsina />} />
                 <Route path="/admin/ensina/:id" element={<AdminCurso />} />
                 <Route path="/admin/onboarding" element={<AdminOnboarding />} />
