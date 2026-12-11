@@ -26,3 +26,4 @@
 - [x] Conversas privadas: só o autor lê; exclusão funciona
 - [~] Teste de injeção: instrução escondida em documento não altera o comportamento nem gera links externos (estrutural com provedor falso ✓; com o modelo real depende de autorização de custo)
 - [x] Lint, typecheck, build e testes passando
+- [x] **Aprovação do responsável** (11/12/2026)

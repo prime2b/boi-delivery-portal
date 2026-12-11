@@ -56,6 +56,7 @@ Branch `claude/p4`. Resultado: `docs/p4/README.md`. Decisões provisórias: ADR-
 - [x] Edge Functions `ai-chat` (SSE, citações, sem fonte sem chamar o modelo, parar, modo avaliação) e `ai-index` (revalida permissão e versão vigente); adaptador OpenAI sem SDK
 - [x] Portal `/portal/ia` com abertura contextual (documento, curso, aula) e painel `/admin/ia` (configuração, artigos, índice com pdf.js no navegador, uso e custos, testes)
 - [x] Testes com provedor falso **somente em teste**: pgTAP 224/224 · unit + API 63/63 · E2E P4 13/13 · regressão E2E P1 18/18, P2 12/12, P3 15/15 (axe sem violações)
-- [ ] **Aprovação do responsável** e autorização de custo da OpenAI (chave em Secrets, modelo e preços); validação com o modelo real
+- [x] **P4 aprovada pelo responsável** em 11/12/2026
+- [ ] Autorização de custo da OpenAI (chave em Secrets, modelo e preços) e validação com o modelo real
 - [ ] Publicação na homologação (somente após aprovação)
 

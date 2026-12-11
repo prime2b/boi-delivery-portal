@@ -1,6 +1,6 @@
 # P4 — Boi IA: resultado para aprovação (gate)
 
-**Data:** 11/12/2026 · **Branch:** `claude/p4` · **Ambiente:** Supabase local, com provedor de IA **falso** (somente teste). Nenhuma chamada paga foi feita. Nada foi aplicado na nuvem.
+**Data:** 11/12/2026 · **Branch:** `claude/p4` · **Ambiente:** Supabase local, com provedor de IA **falso** (somente teste). Nenhuma chamada paga foi feita. Nada foi aplicado na nuvem. **Aprovada pelo responsável em 11/12/2026**; publicação na homologação e custo da OpenAI ainda dependem de autorização.
 
 ## Entregue
 

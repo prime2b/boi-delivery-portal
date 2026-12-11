@@ -1,6 +1,6 @@
 # ADR-0008 — Boi IA: provedor, RAG com ACL, extração e controle de custos
 
-- **Status:** proposto (decidir no gate P4; ver `docs/p4/README.md`) · **Data:** 11/12/2026
+- **Status:** aceito em 11/12/2026 com a aprovação da P4 (arquitetura, ACL, extração e controles). Pendentes: autorização de custo, modelo e preços reais (ver `docs/p4/README.md`) · **Data:** 11/12/2026
 
 ## 1. Provedor
 **Decisão provisória:** OpenAI, conforme PRD §8, por adaptador HTTP sem SDK (`supabase/functions/_shared/ai.ts`), endpoints `chat/completions` (streaming) e `embeddings`. O modelo de chat e os preços por milhão de tokens são configurados pelo administrador. Não há valores fixos no código, porque a tabela oficial de modelos e preços muda. Embeddings: `text-embedding-3-small`, sempre com `dimensions: 1536`, para manter o índice compatível. **Sem fallback silencioso:** se o provedor falhar, o erro é registrado e exibido, e nenhum outro modelo é usado.
