@@ -19,4 +19,4 @@
 - [x] Atualizar o modelo de jornada não altera jornadas já atribuídas (versão preservada)
 - [x] Lint, typecheck, build e testes passando
 
-- [ ] Aprovação do responsável (ver `docs/p3/README.md`)
+- [x] Aprovação do responsável (11/12/2026) (ver `docs/p3/README.md`)

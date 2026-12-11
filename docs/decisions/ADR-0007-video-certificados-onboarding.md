@@ -1,6 +1,6 @@
 # ADR-0007 — Vídeo, certificados e permissões da P3
 
-- **Status:** proposto (decidir no gate P3) · **Data:** 10/12/2026
+- **Status:** aceito pelo responsável no gate P3 (11/12/2026) · **Data:** 10/12/2026
 
 ## 1. Provedor de vídeo
 **Contexto:** o PRD indica Mux ou Cloudflare Stream "após avaliar custo, URLs assinadas e legendas". Os dois têm custo por minuto armazenado/entregue e exigem conta.

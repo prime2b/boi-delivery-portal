@@ -47,4 +47,5 @@ Branch `claude/p3`. Resultado: `docs/p3/README.md`. Decisões provisórias: ADR-
 - [x] Portal (catálogo, aula, avaliação, certificado, jornada, cards na home) e painel (cursos, conteúdo, avaliação, relatório, modelos, atribuição, validação)
 - [x] Correção: datas sem hora exibidas um dia antes (`fmtDate`/`todaySP`), defeito herdado da P1/P2
 - [x] Testes: pgTAP 183/183 · unit + API 46/46 · E2E P3 15/15 · regressão E2E P2 12/12 e P1 18/18 (axe sem violações)
-- [ ] Aprovação do responsável no gate
+- [x] **P3 aprovada pelo responsável** em 11/12/2026, incluindo as decisões do ADR-0007
+- [x] P3 na homologação: 2 migrations aplicadas na nuvem, paridade de segurança local × nuvem idêntica (14/14), limite global de upload elevado para 500 MB; front publicado via branch `claude/p1`

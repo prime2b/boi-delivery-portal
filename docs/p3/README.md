@@ -1,6 +1,6 @@
 # P3 — Educação e jornada: resultado para aprovação (gate)
 
-**Data:** 11/12/2026 · **Branch:** `claude/p3` · **Ambiente:** Supabase local. Nada foi aplicado na nuvem nem publicado na homologação.
+**Data:** 11/12/2026 · **Branch:** `claude/p3` · **Ambiente:** Supabase local. Aprovada e publicada na homologação em 11/12/2026.
 
 ## Entregue
 
@@ -31,7 +31,7 @@ Capturas: `docs/p3/capturas/` (relatório bruto em `relatorio-e2e.json`).
 - [x] Nova jornada percorrida pelo franqueado até a conclusão; etapa com evidência obrigatória não pode ser concluída sem validação; leitura e curso concluem etapas automaticamente
 - [x] Atualizar o modelo de jornada não altera jornadas já atribuídas (versão e etapas preservadas)
 - [x] Lint, typecheck, build e testes passando
-- [ ] **Aprovação do responsável**, incluindo as decisões provisórias do ADR-0007
+- [x] **Aprovação do responsável** (11/12/2026), incluindo as decisões do ADR-0007 (vídeo no Storage, verificação com login, permissões)
 
 ## Correção feita durante a P3
 
