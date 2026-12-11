@@ -75,6 +75,8 @@ Branch `claude/p5`. Resultado: `docs/p5/README.md`. Decisões: ADR-0009.
 - [x] Chave Gemini criada e cadastrada pelo responsável em Secrets da homologação (conferido pelo nome, sem ler o valor), com uso pago autorizado
 - [x] Separação de imagem em camadas com IA, a pedido do responsável (a rede não tem PSDs)
 - [x] Homologação (11/12/2026): 3 migrations do Studio aplicadas via `scripts/cloud-migrate.mjs`; paridade de segurança local × nuvem idêntica (14/14). IA visual desligada por padrão
-- [ ] Homologação: publicar as Edge Functions `studio-export`, `studio-generate` e `studio-layers` e avançar a branch `claude/p1` (aguardando confirmação do responsável)
-- [ ] Validação com a conta real
+- [x] Homologação (11/12/2026, autorizada): Edge Functions `studio-export`, `studio-generate` e `studio-layers` publicadas; front publicado via `claude/p1`
+- [x] Validação sem IA na homologação: 6/6 (fluxo de aprovação, prévia e exportação renderizadas na nuvem em 7,9 s e 5,8 s, isolamento), custo zero. Ver `docs/p5/validacao-hml.md`
+- [x] Validação com IA bloqueada pelo Google: chave sem faturamento (Free Tier, cota zero para o Nano Banana 3). Falhas registradas sem custo; mensagem ao usuário corrigida para português acionável
+- [ ] Ativar faturamento da chave Gemini e repetir a validação com IA
 - [ ] **Aprovação do responsável**

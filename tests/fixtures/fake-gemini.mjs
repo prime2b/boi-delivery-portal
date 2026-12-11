@@ -3,6 +3,7 @@
 // - Devolve um PNG determinístico (gradiente) na proporção pedida em response_format.aspect_ratio.
 // - "Decompose this image into N separate" => N imagens (camada 0 opaca, demais RGBA), como a separação em camadas;
 //   "CAMADA-UNICA" na descrição => só 1 imagem (separação não feita).
+// - "COTA-ESGOTADA" => HTTP 429 de cota (como uma chave sem faturamento, visto na homologação em 11/12/2026).
 // - "FALHA-PROVEDOR" no prompt => HTTP 500; "IMAGEM-INVALIDA" => base64 que não é imagem.
 // - GET /__ultima-requisicao devolve a última requisição (sem os bytes de imagem) para inspeção do prompt.
 // Uso: node tests/fixtures/fake-gemini.mjs [porta]   (padrão 54398)
@@ -22,6 +23,7 @@ const server = http.createServer(async (req, res) => {
   last = { headers: { key: !!req.headers['x-goog-api-key'], revision: req.headers['api-revision'] }, model: body.model, text,
     images: (body.input ?? []).filter((i) => i.type === 'image').map((i) => ({ mime_type: i.mime_type, bytes: Buffer.from(i.data, 'base64').length })),
     response_format: body.response_format };
+  if (text.includes('COTA-ESGOTADA')) { res.writeHead(429, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: { message: 'Rate limit exceeded for model gemini-nano-banana-3 (limit: 0 input tokens per minute on Free Tier). Please upgrade your tier at https://ai.dev/rate-limit.' } })); return; }
   if (text.includes('FALHA-PROVEDOR')) { res.writeHead(500, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error: { message: 'Falha simulada do provedor' } })); return; }
   const [a, b] = String(body.response_format?.aspect_ratio ?? '1:1').split(':').map(Number);
   const w = 256, h = Math.round((256 * b) / a);

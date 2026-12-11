@@ -88,8 +88,21 @@ async function call(p: Request): Promise<{ body: unknown; id: string | null }> {
   let body: unknown = null;
   try { body = JSON.parse(text); } catch { /* resposta não JSON */ }
   if (!res.ok) {
-    const msg = (body as { error?: { message?: string } } | null)?.error?.message ?? `HTTP ${res.status}`;
-    throw new ImageProviderError(res.status, `Provedor de imagem respondeu ${res.status}: ${String(msg).slice(0, 300)}`);
+    // O detalhe técnico do provedor (em inglês, com links) fica só no log da função; a tela recebe uma mensagem acionável.
+    const detail = String((body as { error?: { message?: string } } | null)?.error?.message ?? text).slice(0, 400);
+    console.error(JSON.stringify({ provider: 'gemini', status: res.status, detail }));
+    throw new ImageProviderError(res.status, providerMessage(res.status, detail));
   }
   return { body, id: (body as { id?: string } | null)?.id ?? null };
+}
+
+export function providerMessage(status: number, detail: string): string {
+  if (status === 429 && /free tier|quota|limit: 0|billing/i.test(detail)) {
+    return 'A conta do provedor de imagem (Gemini) está sem cota ou sem faturamento ativo. A franqueadora precisa ativar o faturamento da chave. Nada foi cobrado.';
+  }
+  if (status === 429) return 'O provedor de imagem está recebendo muitos pedidos agora. Tente de novo em alguns minutos. Nada foi cobrado.';
+  if (status === 401 || status === 403) return 'A chave do provedor de imagem foi recusada. A franqueadora precisa conferir a configuração. Nada foi cobrado.';
+  if (status === 400 && /safety|blocked|policy/i.test(detail)) return 'O pedido foi bloqueado pelas regras de segurança do provedor. Ajuste a descrição e tente de novo.';
+  if (status === 400) return 'O provedor de imagem recusou o pedido. Ajuste a descrição ou a imagem e tente de novo.';
+  return `O provedor de imagem está indisponível no momento (HTTP ${status}). Tente de novo em alguns minutos. Nada foi cobrado.`;
 }

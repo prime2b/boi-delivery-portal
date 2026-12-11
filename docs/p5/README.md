@@ -45,6 +45,9 @@ Capturas: `docs/p5/capturas/` (inclui `export-template.png`, o arquivo de fato e
 - **Acessibilidade (defeitos anteriores à P5):** `LoadingRows` ganhou `role="status"` (atributo `aria-label` proibido em `div` sem papel).
 - **Responsivo:** o palco estourava a largura em 360 px; corrigido com `min-width: 0` e `minmax(0, 1fr)`.
 
+## Homologação
+Publicada em 11/12/2026. Validação: `validacao-hml.md`. Sem IA: 6/6. Com IA: bloqueada porque a chave Gemini está num projeto sem faturamento (Free Tier); o sistema registrou as falhas sem custo.
+
 ## Fora desta entrega (decisão sua no gate)
 Itens do plano que **não** foram implementados nesta rodada:
 1. **Camada de QR Code.**

@@ -159,6 +159,15 @@ describe('IA visual (provedor falso)', () => {
     expect(g.length).toBeGreaterThan(0);
     expect(Number(g[0].cost_usd)).toBe(0);
   });
+  it('cota esgotada no provedor (chave sem faturamento): mensagem em português, sem link nem custo', async () => {
+    const r = await gen(titularA, { prompt: 'COTA-ESGOTADA picanha na brasa' });
+    expect(r.status).toBe(502);
+    expect(String(r.body.error)).toContain('sem cota ou sem faturamento');
+    expect(String(r.body.error)).not.toMatch(/https?:|Free Tier/);
+    const g = await must(titularA.from('studio_generations').select('error,cost_usd').eq('status', 'failed').ilike('error', '%faturamento%'));
+    expect(g.length).toBeGreaterThan(0);
+    expect(Number(g[0].cost_usd)).toBe(0);
+  });
   it('edição só aceita imagem do próprio usuário', async () => {
     const ok = await gen(titularA, { mode: 'edit', input_asset_id: assetA, prompt: 'Deixe o fundo mais escuro' });
     expect(ok.status, JSON.stringify(ok.body)).toBe(200);
