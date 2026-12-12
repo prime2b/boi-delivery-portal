@@ -3,24 +3,28 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
 import {
-  BarChart3, Bell, BookOpen, Bot, Building2, ChevronsLeft, ChevronsRight, ClipboardCheck, FileText, Home, LayoutDashboard,
-  LifeBuoy, Lightbulb, LogOut, Map, MapPinned, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText, Settings, Shield,
-  Sparkles, UserCircle, Users, Wand2, X,
+  BarChart3, Bell, BookOpen, Bot, Building2, ChevronsLeft, ChevronsRight, ClipboardCheck, FileText, Handshake, Home, Layers,
+  LayoutDashboard, LifeBuoy, Lightbulb, LogOut, Map, MapPinned, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText,
+  Settings, Settings2, Shield, Sparkles, UserCircle, Users, Wand2, X,
 } from 'lucide-react';
 import logoBranco from '../assets/logo-branco.webp';
 import icone from '../assets/icone.webp';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { initials } from '../lib/format';
+import { useMedia } from '../lib/useMedia';
 import GlobalSearch from './GlobalSearch';
+import SideNav, { type NavSection } from './SideNav';
 import { LoadingRows } from './ui';
 
-type Item = { to: string; label: string; icon: typeof Home; end?: boolean; soon?: string; show?: boolean };
-type Section = { title?: string; items: Item[] };
+type Item = NavSection['items'][number] & { show?: boolean };
+type Section = Omit<NavSection, 'items'> & { items: Item[] };
 
 export default function Shell({ area }: { area: 'portal' | 'admin' }) {
   const auth = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+  const desktop = useMedia('(min-width: 1024px)');
+  const rail = collapsed && desktop; // menu só de ícones existe apenas no desktop; no celular o menu é sempre completo
   const [drawer, setDrawer] = useState(false);
   const loc = useLocation();
   const nav = useNavigate();
@@ -83,25 +87,29 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
   ];
   const adminNav: Section[] = [
     { items: [{ to: '/admin', label: 'Visão geral', icon: LayoutDashboard, end: true }] },
-    { title: 'Rede', items: [
+    { title: 'Rede', icon: Building2, collapsible: true, items: [
       { to: '/admin/franquias', label: 'Franquias', icon: Building2, show: auth.can('network.manage') },
       { to: '/admin/territorios', label: 'Territórios', icon: Map, show: auth.can('territories.manage') },
       { to: '/admin/mapa', label: 'Mapa de oportunidades', icon: MapPinned, show: auth.can('settings.manage') },
       { to: '/admin/usuarios', label: 'Usuários e convites', icon: Users, show: auth.can('users.manage') },
     ] },
-    { title: 'Conteúdo', items: [
+    { title: 'Conteúdo', icon: Layers, collapsible: true, items: [
       { to: '/admin/home', label: 'Home e banners', icon: Home, show: auth.can('home.manage') },
       { to: '/admin/conecta', label: 'Boi Conecta', icon: Rss, show: auth.can('content.edit') || auth.can('content.approve') || auth.can('content.publish') },
       { to: '/admin/documentos', label: 'Documentos', icon: FileText, show: auth.can('content.edit') || auth.can('content.publish') },
-      { to: '/admin/marketing', label: 'Marketing', icon: Megaphone, show: auth.can('content.edit') || auth.can('content.publish') },
-      { to: '/admin/studio', label: 'Marketing Studio', icon: Palette, show: auth.can('content.edit') || auth.can('content.publish') || auth.can('ai.configure') },
-      { to: '/admin/studio/aprovacoes', label: 'Aprovações Studio', icon: ClipboardCheck, show: auth.can('studio.review') },
       { to: '/admin/ensina', label: 'Boi Ensina', icon: BookOpen, show: auth.can('courses.manage') },
       { to: '/admin/onboarding', label: 'Onboarding', icon: Route, show: auth.can('onboarding.manage') },
     ] },
-    { title: 'Plataforma', items: [
+    { title: 'Marketing', icon: Megaphone, collapsible: true, items: [
+      { to: '/admin/marketing', label: 'Marketing', icon: Megaphone, show: auth.can('content.edit') || auth.can('content.publish') },
+      { to: '/admin/studio', label: 'Marketing Studio', icon: Palette, show: auth.can('content.edit') || auth.can('content.publish') || auth.can('ai.configure') },
+      { to: '/admin/studio/aprovacoes', label: 'Aprovações Studio', icon: ClipboardCheck, show: auth.can('studio.review') },
+    ] },
+    { title: 'Relacionamento', icon: Handshake, collapsible: true, items: [
       { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, show: auth.can('tickets.manage') },
       { to: '/admin/sugestoes', label: 'Sugestões', icon: Lightbulb, show: auth.can('suggestions.manage') },
+    ] },
+    { title: 'Plataforma', icon: Settings2, collapsible: true, items: [
       { to: '/admin/ia', label: 'Boi IA', icon: Sparkles, show: auth.can('ai.configure') },
       { to: '/admin/relatorios', label: 'Relatórios', icon: BarChart3, show: auth.can('reports.view') },
       { to: '/admin/notificacoes', label: 'Notificações', icon: Bell, show: auth.can('audit.read') },
@@ -110,7 +118,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     ] },
   ];
   const sections = (area === 'admin' ? adminNav : portalNav)
-    .map((s) => ({ ...s, items: s.items.filter((i) => i.show !== false) }))
+    .map((s) => ({ ...s, items: s.items.filter((i) => i.show !== false).map((it) => ({ to: it.to, label: it.label, icon: it.icon, end: it.end, soon: it.soon })) }))
     .filter((s) => s.items.length > 0);
 
   const primary = auth.active.find((m) => m.role_scope === (area === 'admin' ? 'network' : 'franchise')) ?? auth.active[0];
@@ -121,11 +129,11 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     <>
       <span ref={topRef} tabIndex={-1} className="focus-start" />
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-      <div className={`shell${collapsed ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}`}>
+      <div className={`shell${rail ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}`}>
         <aside className="sidebar" id="menu-principal" aria-label="Menu principal">
           <div className="sidebar-brand">
             <Link to={area === 'admin' ? '/admin' : '/portal'} aria-label="Boi Delivery — início">
-              <img src={collapsed ? icone : logoBranco} alt="Boi Delivery" />
+              <img src={rail ? icone : logoBranco} alt="Boi Delivery" />
             </Link>
             <button className="icon-btn collapse-btn" onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!collapsed} aria-controls="menu-principal">
               {collapsed ? <ChevronsRight size={18} aria-hidden="true" /> : <ChevronsLeft size={18} aria-hidden="true" />}
@@ -133,18 +141,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
             {drawer && <button className="icon-btn" onClick={() => { setDrawer(false); menuBtn.current?.focus(); }} aria-label="Fechar menu"><X size={20} aria-hidden="true" /></button>}
           </div>
           <nav aria-label={area === 'admin' ? 'Administração' : 'Portal'}>
-            {sections.map((s, i) => (
-              <div key={i}>
-                {s.title && <div className="sidebar-section">{s.title}</div>}
-                {s.items.map((it) => (
-                  <NavLink key={it.to} to={it.to} end={it.end} className="nav-link" title={collapsed ? it.label : undefined}>
-                    <it.icon size={18} aria-hidden="true" />
-                    <span className="nav-label">{it.label}</span>
-                    {it.soon && <span className="nav-badge" style={{ background: 'rgb(255 255 255 / .16)', color: 'var(--brand-on-primary)' }} aria-label={`disponível na fase ${it.soon}`}>{it.soon}</span>}
-                  </NavLink>
-                ))}
-              </div>
-            ))}
+            <SideNav sections={sections} rail={rail} />
           </nav>
           <div className="sidebar-foot">
             {auth.isNetwork && auth.hasFranchise && (

@@ -107,6 +107,7 @@ async function login(page, email, mfaSecret) {
 
     await step('superadmin define centro e raio do território', async () => {
       await login(ap, sa.email, '');
+      await ap.getByRole('button', { name: 'Rede' }).click(); // o menu do painel agrupa os itens
       await ap.getByRole('link', { name: 'Territórios' }).click();
       const row = ap.getByRole('row').filter({ hasText: terrName });
       await row.getByRole('button', { name: 'Definir área' }).click();

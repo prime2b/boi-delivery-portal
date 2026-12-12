@@ -52,7 +52,7 @@ Testar WCAG 2.2 AA para combinações reais (texto normal 4,5:1, texto grande 3:
 - Proposta de escala: 12/14/16/20/24/32 px; corpo 14–16 px; hierarquia editorial com títulos bem marcados. Espaçamento 4/8/12/16/24/32/48 px; cantos moderados (8–16 px); sombra sutil e bordas discretas.
 - Portal: sidebar desktop recolhível, header com busca, notificações e perfil; sem saldo de créditos. Layout mobile adaptativo com navegação acessível, evitando rolagem horizontal.
 - Home: uma área de destaque editorial, feed oficial da franqueadora, ações rápidas, pendências e aprendizado. Sem métricas operacionais inventadas, gamificação ou anúncios de compra de créditos.
-- Admin: mesma identidade, maior densidade informacional; tabelas, filtros, estados, modais, aprovação e auditoria.
+- Admin: mesma identidade, maior densidade informacional; tabelas, filtros, estados, modais, aprovação e auditoria. Menu lateral em grupos que abrem um por vez (o da página atual abre sozinho), sem barra de rolagem; recolhido, cada grupo vira um ícone com submenu (ADR-0012).
 - Studio: editor com canvas, painel de ferramentas e biblioteca, preview multiformato; Brand Kit bloqueado; aprovação humana de novas criações.
 - Boi Ensina: catálogo visual, progresso e player, sem gamificação. Boi IA: conversa clara, referências autorizadas, acesso contextual.
 - Mapa: mapa/lista com marcadores diferenciados e legendas; estados sem integração claramente informados.

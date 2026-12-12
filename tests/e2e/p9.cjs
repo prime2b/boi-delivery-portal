@@ -94,6 +94,7 @@ async function login(page, email, mfaSecret) {
 
     await step('superadmin abre Relatórios com dados reais do período', async () => {
       saSecret = await login(sp, sa.email, '');
+      await sp.getByRole('button', { name: 'Plataforma' }).click(); // o menu do painel agrupa os itens
       await sp.getByRole('link', { name: 'Relatórios', exact: true }).click();
       await sp.getByRole('heading', { name: 'Uso e ativação' }).waitFor();
       await sp.getByRole('heading', { name: /Custos e falhas/ }).waitFor();
