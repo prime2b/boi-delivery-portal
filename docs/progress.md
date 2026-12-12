@@ -107,5 +107,5 @@ Branch `claude/p8`. Plano: `docs/p8/plano.md`. Decisões: ADR-0011. Resultado: `
 - [x] Edge Function `editorial-worker`: claim com lease, reserva de orçamento, JSON estruturado, validação de campos proibidos e similaridade, retentativas limitadas, peças renderizadas a partir de templates oficiais
 - [x] Painel: aba "Automação" no Boi Conecta e no Marketing; revisão humana de campanha gerada (aprovar versão, pedir ajustes, rejeitar, reenviar)
 - [x] Testes: pgTAP 71/71 (482/482 no total) · API 7/7 · unit 21/21 · E2E P8 6/6 (6 telas, axe sem violações, 360 px sem rolagem) — provedor falso
-- [ ] Homologação com a automação desligada (aguarda autorização)
+- [x] Homologação com a automação desligada (autorizada em 12/12/2026): migration, segredo no Vault e nos Secrets, função `editorial-worker`, front e paridade 14/14
 - [ ] Aprovação do gate

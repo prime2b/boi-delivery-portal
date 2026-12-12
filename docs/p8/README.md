@@ -26,8 +26,13 @@ Autorizada pelo responsável em 12/12/2026. Plano: `plano.md`. Decisões: ADR-00
 - `editorial.ts` deixou de importar `ai.ts` (que depende de Deno), para entrar no typecheck do Node.
 - O provedor falso passou a variar o texto, para que rascunhos sucessivos não fossem recusados por similaridade.
 
-## Homologação (pendente de autorização)
-Aplicar a migration (instala `pg_net`), gerar o segredo do worker sem passar pelo chat e gravá-lo no Vault e nos Secrets das Edge Functions, publicar a função `editorial-worker` e o front. A automação fica **desligada**; ligar exige autorização.
+## Homologação (12/12/2026, autorizada pelo responsável, automação desligada)
+- Migration `automacao` aplicada; `pg_net` 0.20.4 instalado; agendador `editorial-tick` rodando a cada minuto sem criar tarefas (0 tarefas).
+- Segredo do worker gerado na sessão, sem passar pelo chat, gravado no Vault (`editorial_worker_url`, `editorial_worker_secret`) e em Edge Functions > Secrets (`EDITORIAL_WORKER_SECRET`). A primeira tentativa de gravar o Secret pediu confirmação; o segredo foi gerado de novo e atualizado nos dois lugares.
+- Função `editorial-worker` publicada. Checagens: sem login 401; segredo errado 401; chamada do banco com o segredo do Vault 202.
+- Front publicado (`claude/p1`, commit `cb4e8ed`): a tela de automação está no ar.
+- Paridade nuvem × local: 14/14.
+- As duas configurações (Boi Conecta e Marketing) estão **desligadas**. Ligar exige autorização.
 
 ## Rollback
 A migration `20261217100000_automacao` é aditiva, mas recria `publish_campaign` e a política `campaigns_insert`. Para reverter localmente: voltar à branch `claude/p6` e rodar `npm run db:reset`. Na nuvem, desligar as duas configurações já impede novas tarefas; `select cron.unschedule('editorial-tick')` para o agendador.
