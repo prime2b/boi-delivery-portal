@@ -8,6 +8,7 @@ export function friendlyError(e: unknown): string {
   if (/Email not confirmed/i.test(msg)) return 'Seu e-mail ainda não foi confirmado.';
   if (/Password should|weak password|Password is known/i.test(msg)) return 'A senha precisa ter ao menos 10 caracteres, com letras maiúsculas, minúsculas e números.';
   if (/rate limit|too many/i.test(msg)) return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
+  if (/IP addresses mismatch/i.test(msg)) return 'Sua conexão mudou durante a verificação. Digite o código atual e tente de novo.';
   if (/Invalid TOTP|invalid.*code/i.test(msg)) return 'Código inválido ou expirado. Confira o aplicativo autenticador.';
   if (err?.code === '42501') return 'Você não tem permissão para esta ação.';
   if (err?.code === '23505') return 'Já existe um registro com esses dados.';

@@ -6,6 +6,7 @@ import { passwordRule } from '../../src/features/auth/fields';
 describe('friendlyError', () => {
   it('traduz credenciais inválidas sem revelar detalhes', () => {
     expect(friendlyError({ message: 'Invalid login credentials' })).toBe('E-mail ou senha incorretos.');
+    expect(friendlyError({ message: 'Challenge and verify IP addresses mismatch.' })).toBe('Sua conexão mudou durante a verificação. Digite o código atual e tente de novo.');
   });
   it('mapeia permissão negada do Postgres', () => {
     expect(friendlyError({ code: '42501', message: 'new row violates row-level security policy' })).toBe('Você não tem permissão para esta ação.');

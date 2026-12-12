@@ -31,5 +31,8 @@ Autorizada em 11/12/2026, em paralelo à P6. Plano: `plano.md`. Branch `claude/p
 ## Correção durante os testes
 O primeiro E2E passou, mas a captura mostrou "Sem responsável": a atribuição não tinha sido gravada. O teste agora espera o campo ficar habilitado, escolhe a pessoa pelo ID (o nome "Gestor P7" se repetia entre execuções) e confere a gravação no banco.
 
+## Homologação (12/12/2026)
+Migration aplicada e front publicado; envio com anexo, isolamento (mesma franquia, outra franquia, Storage), mudança de status com justificativa e notificação validados com dados de teste removidos ao final. Detalhes em `docs/p6/validacao-hml.md`.
+
 ## Rollback
 A migration `20261215100000_sugestoes` é aditiva. Para reverter localmente, basta voltar à branch `claude/p5` e rodar `npm run db:reset`.

@@ -89,11 +89,13 @@ Branch `claude/p6`. Plano: `docs/p6/plano.md`. Decisões: ADR-0010. Resultado: `
 - [x] Portal `/portal/oportunidades` e painel (`/admin/mapa`, área em `/admin/territorios`)
 - [x] Testes: pgTAP 62/62 · API 8/8 · unit 3/3 · E2E P6 9/9 (9 telas, axe sem violações, 360 px sem rolagem) — provedores falsos
 - [ ] **Autorização de custo do Google** (projeto com faturamento, chaves) e validação com dados reais na homologação
-- [ ] Homologação e **aprovação do responsável**
+- [x] Homologação com o mapa desligado: migrations, função `places`, front, paridade 14/14 e roteiro 13/13 (`docs/p6/validacao-hml.md`)
+- [ ] **Aprovação do responsável**
 
 ## P7 — Sugestões (autorizada em 11/12/2026, em paralelo à P6)
 Branch `claude/p6` (commits próprios). Plano: `docs/p7/plano.md`. Resultado: `docs/p7/README.md`.
 - [x] Migration `sugestoes`: categorias, sugestões privadas (prioridade e responsável internos por grant de coluna), mensagens, eventos, anexos em bucket privado, permissão `suggestions.manage` (superadmin e gestor) e notificações
 - [x] Portal `/portal/sugestoes` (enviar, acompanhar, complementar) e painel `/admin/sugestoes` (fila, triagem, status com justificativa, categorias)
 - [x] Testes: pgTAP 47/47 · API 4/4 · E2E P7 8/8 (7 telas, axe sem violações, 360 px sem rolagem)
-- [ ] Homologação (migration e front) e **aprovação do responsável**
+- [x] Homologação: migration, front e roteiro (`docs/p6/validacao-hml.md`)
+- [ ] **Aprovação do responsável**
