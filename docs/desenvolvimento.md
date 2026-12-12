@@ -36,6 +36,19 @@ node tests/fixtures/fake-places.mjs 54397   # SOMENTE TESTE; textQuery com FALHA
 
 Os testes de API e o E2E da P6 sobem o provedor falso sozinhos. Sem `VITE_GOOGLE_MAPS_BROWSER_KEY` o portal mostra só a lista (sem mapa interativo). Na nuvem: `GOOGLE_MAPS_API_KEY` em Edge Functions > Secrets (restrita à Places API (New)), `GOOGLE_PLACES_BASE_URL` não é definido, e a chave de navegador (restrita por domínio e à Maps JavaScript API) fica na Netlify.
 
+### Automação editorial local (sem custo)
+Usa o mesmo provedor de texto falso do Boi IA. Acrescente um segredo aleatório ao `supabase/functions/.env` e grave no Vault local a URL do worker e o mesmo segredo (o `db reset` apaga o Vault; repita depois de cada reset):
+
+```bash
+printf 'EDITORIAL_WORKER_SECRET=%s\n' "$(openssl rand -hex 32)" >> supabase/functions/.env
+```
+
+```bash
+S=$(grep '^EDITORIAL_WORKER_SECRET=' supabase/functions/.env | cut -d= -f2-); printf "%s\n" "select vault.create_secret('http://supabase_kong_boi-delivery-portal:8000/functions/v1/editorial-worker','editorial_worker_url');" "select vault.create_secret(:'s','editorial_worker_secret');" | psql -q -v s="$S" postgresql://postgres:postgres@127.0.0.1:54322/postgres
+```
+
+Palavras nas instruções da configuração controlam o provedor falso: `FALHA_PROVEDOR` (500), `FALHA_CHAVE` (401), `PROIBIDO_TESTE` (texto com preço) e `REPETIDO_TESTE` (mesmo texto). O pgTAP espera a base zerada: rode `npx supabase db reset` antes de `npx supabase test db` quando a base tiver dados das suítes de API ou E2E. Na nuvem, o segredo fica em Edge Functions > Secrets (`EDITORIAL_WORKER_SECRET`) e no Vault (`editorial_worker_url`, `editorial_worker_secret`).
+
 ## Verificações
 
 | Comando | O que valida |
@@ -45,7 +58,7 @@ Os testes de API e o E2E da P6 sobem o provedor falso sozinhos. Sem `VITE_GOOGLE
 | `npx supabase test db` | pgTAP: RLS, acesso cruzado A/B, anti-elevação, MFA (aal2), revogação, banners, auditoria |
 | `npx vitest run tests/api` | API real: cadastro público bloqueado, convite por e-mail + aceite, isolamento REST, Storage, revogação |
 | `npm run test:e2e` | navegador: login, convite pela UI, aceite, revogação, MFA do superadmin, painel, 360 px, axe |
-| `node tests/e2e/p2.cjs` · `p3.cjs` · `p4.cjs` | navegador por fase (P4: Boi IA com provedor falso e PDF real gerado no teste) |
+| `node tests/e2e/p2.cjs` … `p8.cjs` | navegador por fase (P4: Boi IA com provedor falso e PDF real gerado no teste) |
 
 ## Segurança
 

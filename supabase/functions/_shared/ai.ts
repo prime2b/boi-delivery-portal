@@ -6,7 +6,8 @@ export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: stri
 export type Usage = { input: number; output: number };
 
 export class ProviderError extends Error {
-  constructor(message: string, readonly status = 502) { super(message); }
+  /** status: o que a função devolve ao cliente; upstream: o status HTTP real do provedor, quando houve resposta. */
+  constructor(message: string, readonly status = 502, readonly upstream?: number) { super(message); }
 }
 
 function config() {
@@ -24,7 +25,7 @@ async function failure(res: Response): Promise<ProviderError> {
   try { detail = String(((await res.json()) as { error?: { message?: string } }).error?.message ?? ''); } catch { /* corpo não JSON */ }
   // Mensagem sanitizada: nunca devolve cabeçalhos, chave ou corpo bruto.
   const safe = detail.replace(/sk-[A-Za-z0-9_-]+/g, '[chave]').slice(0, 200);
-  return new ProviderError(`Provedor de IA respondeu ${res.status}${safe ? `: ${safe}` : ''}`, res.status === 429 ? 429 : 502);
+  return new ProviderError(`Provedor de IA respondeu ${res.status}${safe ? `: ${safe}` : ''}`, res.status === 429 ? 429 : 502, res.status);
 }
 
 export async function embed(texts: string[], model: string, signal?: AbortSignal): Promise<{ vectors: number[][]; tokens: number }> {

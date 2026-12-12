@@ -100,3 +100,12 @@ Branch `claude/p6` (commits próprios). Plano: `docs/p7/plano.md`. Resultado: `d
 - [x] Testes: pgTAP 47/47 · API 4/4 · E2E P7 8/8 (7 telas, axe sem violações, 360 px sem rolagem)
 - [x] Homologação: migration, front e roteiro (`docs/p6/validacao-hml.md`)
 - [x] **Aprovado pelo responsável em 12/12/2026.**
+
+## P8 — Automação editorial (autorizada em 12/12/2026)
+Branch `claude/p8`. Plano: `docs/p8/plano.md`. Decisões: ADR-0011. Resultado: `docs/p8/README.md`.
+- [x] Migration `automacao`: configurações por tipo (desligadas por padrão), tarefas com chave única por janela, tentativas, orçamento mensal, aprovação por hash de campanhas geradas, agendador pg_cron + pg_net com segredo no Vault
+- [x] Edge Function `editorial-worker`: claim com lease, reserva de orçamento, JSON estruturado, validação de campos proibidos e similaridade, retentativas limitadas, peças renderizadas a partir de templates oficiais
+- [x] Painel: aba "Automação" no Boi Conecta e no Marketing; revisão humana de campanha gerada (aprovar versão, pedir ajustes, rejeitar, reenviar)
+- [x] Testes: pgTAP 71/71 (482/482 no total) · API 7/7 · unit 21/21 · E2E P8 6/6 (6 telas, axe sem violações, 360 px sem rolagem) — provedor falso
+- [ ] Homologação com a automação desligada (aguarda autorização)
+- [ ] Aprovação do gate

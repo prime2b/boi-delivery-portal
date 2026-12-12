@@ -26,27 +26,51 @@ let lastChat = null; // última requisição de chat recebida, para os testes in
 
 // Automação editorial (JSON com schema). Palavras nas instruções da franqueadora controlam o cenário de teste:
 // FALHA_PROVEDOR => 500; FALHA_CHAVE => 401; PROIBIDO_TESTE => texto com preço (a validação recusa); REPETIDO_TESTE => sempre o mesmo texto.
-let seq = 0;
+let seq = Math.floor(Date.now() / 1000) % 100000;
+// Frases variadas (sorteio determinístico pelo número da chamada) para que rascunhos sucessivos não pareçam repetidos.
+const FRASES = [
+  'Revise o checklist de abertura com a equipe antes do primeiro pedido.', 'Organize a vitrine logo cedo e confira as etiquetas.',
+  'Combine pausas curtas no turno para manter o ritmo no pico.', 'Treine o novo colaborador acompanhando um atendimento completo.',
+  'Separe os pedidos agendados do sábado na sexta à tarde.', 'Mantenha a câmara fria anotada em planilha simples.',
+  'Converse com o entregador sobre rotas que evitam atrasos.', 'Fotografe o balcão arrumado para comparar ao longo do mês.',
+  'Ouça o cliente antes de sugerir o corte para o churrasco.', 'Registre dúvidas frequentes e compartilhe no grupo da loja.',
+  'Planeje a escala do domingo com uma semana de antecedência.', 'Confira embalagens e lacres antes de liberar cada entrega.',
+  'Faça uma reunião rápida às segundas para alinhar prioridades.', 'Valorize quem cumpriu o padrão de atendimento na semana.',
+  'Teste o tempo de preparo dos pedidos mais comuns.', 'Deixe o cardápio impresso legível e atualizado no balcão.',
+  'Anote sugestões dos clientes do bairro num caderno próprio.', 'Cuide da limpeza das facas e tábuas entre os turnos.',
+  'Use o Boi Ensina para revisar procedimentos com a equipe.', 'Prepare a loja para datas comemorativas com antecedência.',
+  'Defina quem responde mensagens em cada horário.', 'Agradeça o cliente pelo nome ao entregar o pedido.',
+  'Revise o estoque de sacolas e insumos toda quinta.', 'Compartilhe boas práticas que funcionaram na sua unidade.',
+];
 const ADJ = ['organizado', 'atento', 'acolhedor', 'cuidadoso', 'pontual', 'caprichado', 'eficiente', 'cordial', 'planejado', 'confiante', 'dedicado', 'prestativo'];
 const NOUN = ['balcão', 'atendimento', 'domingo', 'cliente', 'pedido', 'corte', 'churrasco', 'bairro', 'equipe', 'vitrine', 'entrega', 'cardápio'];
+function sorteio(n, k) {
+  let x = (n * 2654435761 + 97) >>> 0;
+  const idx = [...FRASES.keys()];
+  for (let i = idx.length - 1; i > 0; i--) { x = (x * 1103515245 + 12345) >>> 0; const j = x % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx.slice(0, k).map((i) => FRASES[i]);
+}
 function editorial(body) {
   const user = body.messages.at(-1).content;
   if (user.includes('FALHA_PROVEDOR')) return [500, { 'Content-Type': 'application/json' }, JSON.stringify({ error: { message: 'erro simulado' } })];
   if (user.includes('FALHA_CHAVE')) return [401, { 'Content-Type': 'application/json' }, JSON.stringify({ error: { message: 'Incorrect API key provided: sk-teste123' } })];
   const schema = body.response_format.json_schema.schema;
   const theme = schema.properties.theme.enum[0];
-  const n = user.includes('REPETIDO_TESTE') ? 0 : ++seq;
+  // REPETIDO_TESTE: mesmo texto para as mesmas instruções (o número sai do hash da linha com a palavra-chave).
+  const rep = user.split('\n').find((l) => l.includes('REPETIDO_TESTE'));
+  const n = rep ? [...rep].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 1_000_000 + 1_000_000 : ++seq;
   const a = ADJ[n % ADJ.length], b = NOUN[(n * 5) % NOUN.length], c = NOUN[(n * 7 + 3) % NOUN.length];
   const extra = user.includes('PROIBIDO_TESTE') ? ' Aproveite: kit por R$ 89,90 só nesta semana.' : '';
-  const para = `Um ${b} ${a} faz diferença na rotina da franquia ${n}. Combine com a equipe como deixar o ${c} pronto antes do pico e revise o checklist do dia.`;
+  const f = sorteio(n, 6);
+  const para = `${f[0]} ${f[1]} ${f[2]}`;
   let out;
   if (body.response_format.json_schema.name === 'feed_post') {
-    out = { theme, title: `Rotina ${a}: ${b} e ${c} (${n})`, body: `${para}\n\n${para.replace('faz diferença', 'ajuda')}\n\nCompartilhe a ideia com o time e acompanhe os resultados na semana.${extra}`,
+    out = { theme, title: `Rotina ${a}: ${b} e ${c} (${n})`, body: `${para}\n\n${f[3]} ${f[4]}\n\n${f[5]}${extra}`,
       category: 'boas_praticas', cta_route: '/portal/ensina', cta_label: 'Ver cursos' };
   } else {
-    out = { theme, title: `Campanha ${b} ${a} ${n}`, concept: `O ${b} ${a} como momento de encontro da família.`, objective: `Lembrar o cliente do ${c} da franquia no fim de semana.`,
-      briefing: `Peças com foto de cortes, tom acolhedor, destaque para o ${c}. Sem preços ou promoções.${extra}`,
-      caption: `Seu ${b} merece um ${c} ${a}. Fale com a franquia mais perto de você e planeje o fim de semana.`, cta: 'Peça pelo app', headline: `${b} ${a}`.slice(0, 40),
+    out = { theme, title: `Campanha ${b} ${a} ${n}`, concept: `O ${b} ${a} como momento de encontro. ${f[0]}`, objective: `Lembrar o cliente do ${c} da franquia. ${f[1]}`,
+      briefing: `Peças com foto de cortes, tom acolhedor, destaque para o ${c} e para a mesa em família. ${f[2]}${extra}`,
+      caption: `${f[3]} ${f[4]} Fale com a franquia mais perto de você.`, cta: 'Peça pelo app', headline: `${b} ${a}`.slice(0, 40),
       subheadline: `Planeje o ${c} do fim de semana` };
   }
   const json = JSON.stringify(out);

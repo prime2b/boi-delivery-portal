@@ -1,7 +1,9 @@
 // Automação editorial (PRD §7) — lógica pura, sem Deno: prompts, schemas, validação de saída, similaridade e
 // preenchimento dos campos editáveis de templates oficiais. Testada em tests/unit/editorial.test.ts.
-import type { ChatMessage } from './ai.ts';
 import { type Composition, conformance, type Editable, type TextLayer, wrapText } from './studio/compose.ts';
+
+// Mesmo formato de ChatMessage em ai.ts (que depende de Deno e não entra no typecheck do Node).
+type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
 export const PROMPT_VERSION = 'p8-v1';
 export type Kind = 'feed_post' | 'marketing_campaign';

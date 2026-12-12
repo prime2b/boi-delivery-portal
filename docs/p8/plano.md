@@ -15,7 +15,7 @@ Autorizada pelo responsável em 12/12/2026. Decisões técnicas: ADR-0011. Branc
 - `generation_jobs` (chave única por configuração + janela agendada, estados `queued/running/succeeded/failed/cancelled`, lease, tentativas, backoff, custo, modelo, versão do prompt, saída).
 - `generation_attempts` (uma linha por tentativa: duração, tokens, custo, erro sanitizado).
 - `feed_posts.generation_job_id` e `campaigns.origin/generation_job_id/review_*` (únicos: um rascunho por tarefa).
-- Agendador pg_cron a cada 5 min: cria as tarefas devidas e acorda o worker por pg_net com segredo do Vault.
+- Agendador pg_cron a cada minuto: cria as tarefas devidas e acorda o worker por pg_net com segredo do Vault.
 
 ## Edge Function `editorial-worker`
 - Acionada pelo agendador (segredo compartilhado) ou por "Gerar agora" (JWT com `content.edit`).

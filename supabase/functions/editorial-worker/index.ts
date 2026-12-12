@@ -95,10 +95,12 @@ async function runText(ctx: Ctx, job: Job) {
   } catch (e) {
     const latency = Date.now() - started;
     const err = e as Error;
-    const status = e instanceof ProviderError ? e.status : 0;
     const timeout = err.name === 'TimeoutError' || err.name === 'AbortError';
-    // 429, 5xx, timeout e rede: transitórios. 400/401/403/422 (configuração, chave, recusa): terminal.
-    const transient = timeout || status === 429 || status >= 500 || status === 0;
+    // 429, 5xx do provedor, resposta vazia, timeout e rede: transitórios. 400/401/403 do provedor, recusa (422) e
+    // provedor não configurado (503 local, sem resposta do provedor): terminais.
+    let transient = timeout;
+    if (e instanceof ProviderError) transient ||= e.upstream !== undefined ? e.upstream === 429 || e.upstream >= 500 : e.status === 502;
+    else transient = true;
     await fail(ctx, job, attempt, timeout ? 'Tempo esgotado no provedor de IA' : err.message, transient, { in: usage.input, out: usage.output, cost, latency });
   }
 }

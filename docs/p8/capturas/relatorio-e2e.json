@@ -1,0 +1,67 @@
+{
+ "data": "2026-12-12T19:00:25.231Z",
+ "resultados": [
+  {
+   "name": "marketing vê a automação desligada, sem poder configurar e sem gerar",
+   "ok": true
+  },
+  {
+   "name": "superadmin (MFA) liga a automação do Boi Conecta pela tela",
+   "ok": true
+  },
+  {
+   "name": "marketing gera rascunho agora: tarefa concluída e post em revisão, não publicado",
+   "ok": true
+  },
+  {
+   "name": "marketing gera campanha (sem template): rascunho de IA em revisão; publicar bloqueado",
+   "ok": true
+  },
+  {
+   "name": "superadmin pede ajustes com motivo; marketing anexa peça e reenvia; superadmin aprova e publica",
+   "ok": true
+  },
+  {
+   "name": "mobile 360: aba Automação e campanha gerada",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "automacao-desligada",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "automacao-config",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "automacao-historico",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "campanha-ia-revisao",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "automacao",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "campanha-ia",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}

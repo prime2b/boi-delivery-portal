@@ -64,6 +64,7 @@ export default function Automacao({ kind }: { kind: EditorialKind }) {
   const canConfigure = auth.can('editorial.automate');
   const canGenerate = auth.can('content.edit');
   const [notice, setNotice] = useState('');
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const cfg = useQuery({
     queryKey: ['editorial-config', kind],
     queryFn: async () => { const { data, error } = await supabase.from('editorial_configs').select('*').eq('kind', kind).single(); if (error) throw error; return data as unknown as Config; },
@@ -161,16 +162,17 @@ export default function Automacao({ kind }: { kind: EditorialKind }) {
         </QueryState>
       </section>
 
-      <ConfigForm key={c.updated_at} initial={c} readOnly={!canConfigure} onSaved={async () => { await qc.invalidateQueries({ queryKey: ['editorial-config', kind] }); await refresh(); }} />
+      {/* A chave remonta o formulário com os dados novos; o aviso de salvo fica aqui para não sumir na remontagem. */}
+      <ConfigForm key={c.updated_at} initial={c} readOnly={!canConfigure} saved={savedAt === c.updated_at} onEdit={() => setSavedAt(null)}
+        onSaved={async (at) => { setSavedAt(at); await qc.invalidateQueries({ queryKey: ['editorial-config', kind] }); await refresh(); }} />
     </div>
   );
 }
 
-function ConfigForm({ initial, readOnly, onSaved }: { initial: Config; readOnly: boolean; onSaved: () => Promise<void> }) {
+function ConfigForm({ initial, readOnly, saved, onEdit, onSaved }: { initial: Config; readOnly: boolean; saved: boolean; onEdit: () => void; onSaved: (updatedAt: string) => Promise<void> }) {
   const kind = initial.kind;
   const [s, setS] = useState({ ...initial, themesText: initial.themes.join('\n'), aud: toValue(initial.audience), run: initial.run_time.slice(0, 5) });
-  const [saved, setSaved] = useState(false);
-  const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => { setSaved(false); setS((p) => ({ ...p, [k]: v })); };
+  const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => { onEdit(); setS((p) => ({ ...p, [k]: v })); };
   const templates = useQuery({
     queryKey: ['templates-published'], enabled: kind === 'marketing_campaign',
     queryFn: async () => (await supabase.from('templates').select('id,title').eq('status', 'published').order('title')).data ?? [],
@@ -178,15 +180,16 @@ function ConfigForm({ initial, readOnly, onSaved }: { initial: Config; readOnly:
   const save = useMutation({
     mutationFn: async () => {
       const themes = s.themesText.split('\n').map((t) => t.trim()).filter(Boolean);
-      const { error } = await supabase.from('editorial_configs').update({
+      const { data, error } = await supabase.from('editorial_configs').update({
         enabled: s.enabled, weekdays: [...s.weekdays].sort(), run_time: s.run, weekly_limit: Number(s.weekly_limit), themes,
         tone: s.tone?.trim() || null, instructions: s.instructions?.trim() || null, audience: fromValue(s.aud),
         campaign_audience_type: kind === 'marketing_campaign' ? s.campaign_audience_type : null,
         template_ids: kind === 'marketing_campaign' ? s.template_ids : [], monthly_budget_usd: Number(s.monthly_budget_usd),
-      }).eq('kind', kind);
+      }).eq('kind', kind).select('updated_at').single();
       if (error) throw error;
+      return data.updated_at;
     },
-    onSuccess: async () => { setSaved(true); await onSaved(); },
+    onSuccess: async (at) => { await onSaved(at); },
   });
   return (
     <form className="card card-pad stack" aria-labelledby="auto-cfg" onSubmit={(e) => { e.preventDefault(); if (!readOnly) save.mutate(); }}>
