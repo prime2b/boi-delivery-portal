@@ -19,7 +19,9 @@
 ## Pendências que dependem do responsável (feitas no painel, nunca pelo chat)
 
 1. ~~**SMTP do Auth**~~ configurado pelo responsável no painel em 12/12/2026; conferido pela API (host, porta 465, usuário, remetente e nome iguais aos da homologação, senha definida, sem ser lida). Limite de envio: 30/hora. Falta um envio real (o convite do primeiro superadmin).
-2. **Chaves dos provedores** (Supabase → Edge Functions → Secrets), só quando cada módulo for ligado: `OPENAI_API_KEY` (Boi IA e automação), `GEMINI_API_KEY` (Studio), `GOOGLE_MAPS_API_KEY` (Mapa). Na Netlify, `VITE_GOOGLE_MAPS_BROWSER_KEY` restrita ao domínio de produção.
+2. **Chaves dos provedores:**
+   - `VITE_GOOGLE_MAPS_BROWSER_KEY`: copiada do Netlify da homologação para o de produção em 12/12/2026, com novo deploy. Verificado: a Maps JavaScript API carrega com a origem de produção. Se a chave tiver restrição por site no Google Cloud, ela já aceita os dois domínios; se não tiver, convém restringir aos dois.
+   - `OPENAI_API_KEY`, `GEMINI_API_KEY` e `GOOGLE_MAPS_API_KEY`: **não dá para copiar** da homologação. A API do Supabase devolve só o hash SHA-256 dos secrets, nunca o valor. O responsável cola as mesmas chaves (ou chaves novas de produção) em Edge Functions → Secrets do projeto `khhjhhorzcmjbdzfbjsi`.
 3. **Primeiro superadmin:** e-mail de quem vai administrar a rede, para o convite (`scripts/bootstrap-superadmin.mjs`). O MFA é exigido no primeiro acesso ao painel.
 4. **Deploy contínuo (opcional):** ligar o repositório ao projeto `boi-delivery-portal` na Netlify, numa branch própria de produção. Hoje o deploy é manual, por cópia limpa.
 5. **Domínio próprio (opcional):** se usar um subdomínio de boidelivery.com.br, atualizar `site_url`, redirects, `APP_SITE_URL`/`APP_ALLOWED_ORIGINS` e a restrição da chave do Maps.
