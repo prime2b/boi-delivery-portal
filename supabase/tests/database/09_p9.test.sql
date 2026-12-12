@@ -67,6 +67,11 @@ select throws_ok($$ select platform_status() $$, '42501', null, 'superadmin sem 
 select pg_temp.act_as('00000000-0000-0000-0009-0000000000a1', 'aal2');
 select ok((select platform_status() ?& array['modules', 'jobs', 'vault', 'security']), 'superadmin com MFA vê módulos, agendamentos, Vault e segurança');
 select is((select count(*)::int from jsonb_array_elements(platform_status() -> 'vault') e where jsonb_typeof(e) <> 'string'), 0, 'Vault: só nomes, nunca valores');
+reset role;
+update studio_settings set price_per_image_usd = 0;
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0009-0000000000a1', 'aal2');
+select is((platform_status() #>> '{modules,studio,prices_set}')::boolean, false, 'preço zerado aparece como não informado');
 
 -- ======================================================== registro de downloads
 select pg_temp.act_as('00000000-0000-0000-0009-0000000000b1');

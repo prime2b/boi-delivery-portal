@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { initials } from '../lib/format';
 import GlobalSearch from './GlobalSearch';
+import { LoadingRows } from './ui';
 
 type Item = { to: string; label: string; icon: typeof Home; end?: boolean; soon?: string; show?: boolean };
 type Section = { title?: string; items: Item[] };
@@ -175,7 +176,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
             </div>
           </header>
           <main id="conteudo" className="content" tabIndex={-1}>
-            <Outlet />
+            <Suspense fallback={<LoadingRows rows={3} label="Carregando página" />}><Outlet /></Suspense>
           </main>
         </div>
       </div>

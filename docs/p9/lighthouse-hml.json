@@ -1,0 +1,105 @@
+{
+ "data": "2026-12-12T20:55:16.738Z",
+ "resultados": {
+  "mobile /login": {
+   "final": "/login",
+   "perf": 88,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 3.28,
+   "CLS": 0,
+   "TBT_ms": 41,
+   "FCP_s": 2.64
+  },
+  "mobile /portal": {
+   "final": "/portal",
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 2,
+   "CLS": 0.047,
+   "TBT_ms": 62,
+   "FCP_s": 0.82
+  },
+  "mobile /portal/documentos": {
+   "final": "/portal/documentos",
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 1.91,
+   "CLS": 0.041,
+   "TBT_ms": 23,
+   "FCP_s": 0.82
+  },
+  "mobile /portal/ensina": {
+   "final": "/portal/ensina",
+   "perf": 100,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 1.78,
+   "CLS": 0,
+   "TBT_ms": 31,
+   "FCP_s": 0.83
+  },
+  "mobile /portal/marketing": {
+   "final": "/portal/marketing",
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 2.01,
+   "CLS": 0,
+   "TBT_ms": 21,
+   "FCP_s": 0.81
+  },
+  "desktop /login": {
+   "final": "/login",
+   "perf": 100,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 0.27,
+   "CLS": 0.004,
+   "TBT_ms": 0,
+   "FCP_s": 0.26
+  },
+  "desktop /portal": {
+   "final": "/portal",
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 0.91,
+   "CLS": 0.005,
+   "TBT_ms": 0,
+   "FCP_s": 0.27
+  },
+  "desktop /portal/documentos": {
+   "final": "/portal/documentos",
+   "perf": 100,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 0.79,
+   "CLS": 0.001,
+   "TBT_ms": 0,
+   "FCP_s": 0.27
+  },
+  "desktop /portal/ensina": {
+   "final": "/portal/ensina",
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 0.93,
+   "CLS": 0,
+   "TBT_ms": 0,
+   "FCP_s": 0.26
+  },
+  "desktop /portal/marketing": {
+   "final": "/portal/marketing",
+   "perf": 100,
+   "a11y": 100,
+   "bp": 100,
+   "LCP_s": 0.78,
+   "CLS": 0,
+   "TBT_ms": 0,
+   "FCP_s": 0.26
+  }
+ }
+}

@@ -10,6 +10,7 @@ O gate exige zero Crítico e zero Alto em aberto.
 | D3 | Baixo | Perfil, preferências | A caixa de seleção só mudava depois da resposta do servidor e aparecia marcada enquanto carregava | Corrigido: estado local imediato, desfeito se o servidor recusar; opções aparecem só depois de carregar |
 | D4 | Baixo | Cabeçalho (avatar) | Iniciais pegavam símbolos do nome (ex.: "[P") | Corrigido: só letras e números; teste unitário |
 | D5 | Baixo | Configurações → Agendamentos | Frequência diária aparecia como cron cru ("17 3 * * *") | Corrigido: "Diariamente às 00:17 (Brasília)"; teste unitário |
+| D10 | Médio | Configurações → Módulos | "Preço definido" aparecia como sim com preço 0 (Studio na homologação), mascarando custo não registrado | Corrigido: exige valor > 0 (migration `20261218150000`); teste pgTAP |
 
 ## Observações (não são defeitos do software)
 
@@ -23,3 +24,4 @@ O gate exige zero Crítico e zero Alto em aberto.
 | D7 | Baixo | Estados vazio/erro (todas as telas) | Título do estado era `h3` logo após o `h1` (ordem de títulos) | Corrigido: `h2` com o mesmo visual |
 | D8 | Baixo | Todas as telas | Sonda de `eval` do zod aparecia como violação da CSP no console | Corrigido: `z.config({ jitless: true })` |
 | D9 | Baixo | Login (mobile) | LCP 3,5 s: imagem de 1400 px também no celular | Corrigido: versão de 800 px por `srcset` e prioridade alta; visual inalterado |
+| D11 | Baixo | Login (mobile) | Bundle inicial de 938 KB carregava todas as telas do portal | Corrigido: 20 telas sob demanda (`lazy`); inicial 790 KB (239 KB comprimido); regressão E2E P1–P9 |
