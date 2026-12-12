@@ -547,6 +547,13 @@
       "verify_jwt": false,
       "import_map": "./functions/places/deno.json",
       "entrypoint": "./functions/places/index.ts"
+    },
+    "editorial-worker": {
+      "enabled": true,
+      // Agendador: segredo compartilhado (Vault → x-editorial-secret). Painel: JWT validado na função + RPC com permissão (ADR-0011).
+      "verify_jwt": false,
+      "import_map": "./functions/editorial-worker/deno.json",
+      "entrypoint": "./functions/editorial-worker/index.ts"
     }
   }
 }

@@ -84,6 +84,7 @@ create table public.generation_jobs (
   cancel_requested boolean not null default false,
   requested_by uuid references public.profiles(id) on delete set null,
   config_snapshot jsonb not null,
+  output jsonb,                                                -- saída validada da etapa de texto (usada nas peças)
   prompt_version text,
   model text,
   feed_post_id uuid references public.feed_posts(id) on delete set null,
@@ -446,7 +447,7 @@ begin
   where id = p_attempt and status = 'reserved';
   select * into j from public.generation_jobs where id = p_job for update;
   if not found or j.status <> 'running' or j.phase <> 'text' then raise exception 'Tarefa não está na etapa de texto' using errcode = '22023'; end if;
-  update public.generation_jobs set cost_usd = cost_usd + coalesce(p_cost, 0), model = p_model, prompt_version = p_prompt_version where id = p_job;
+  update public.generation_jobs set cost_usd = cost_usd + coalesce(p_cost, 0), model = p_model, prompt_version = p_prompt_version, output = p_payload where id = p_job;
   if j.cancel_requested then
     update public.generation_jobs set status = 'cancelled', error = 'Cancelada no painel', finished_at = now(), lease_until = null where id = p_job;
     return null;
@@ -489,23 +490,28 @@ begin
   return v_camp;
 end $$;
 
--- Conclusão das peças (render determinístico dos templates; sem custo de IA). Registra os arquivos já gravados no Storage.
-create or replace function public.editorial_complete_pieces(p_job uuid, p_assets jsonb) returns void
+-- Peças (render determinístico dos templates; sem custo de IA). Uma peça por chamada (limite de CPU do render):
+-- registra os arquivos já gravados no Storage; com p_done, conclui; senão a tarefa volta para a fila para a próxima peça.
+create or replace function public.editorial_complete_pieces(p_job uuid, p_assets jsonb, p_done boolean default true) returns void
 language plpgsql security definer set search_path = '' as $$
 declare j public.generation_jobs;
 begin
   select * into j from public.generation_jobs where id = p_job for update;
   if not found or j.status <> 'running' or j.phase <> 'pieces' or j.campaign_id is null then raise exception 'Tarefa não está na etapa de peças' using errcode = '22023'; end if;
+  insert into public.campaign_assets(campaign_id, title, format, storage_path, file_name, mime, size_bytes, position, created_by)
+  select j.campaign_id, left(a->>'title', 120), left(a->>'format', 60), a->>'storage_path', left(a->>'file_name', 200), a->>'mime', (a->>'size_bytes')::bigint,
+    (a->>'position')::int, j.requested_by
+  from jsonb_array_elements(coalesce(p_assets, '[]')) a
+  on conflict (storage_path) do nothing;
   if j.cancel_requested then
     update public.generation_jobs set status = 'cancelled', error = 'Cancelada no painel', finished_at = now(), lease_until = null where id = p_job;
     update public.campaigns set review_status = 'in_review' where id = j.campaign_id and review_status = 'generating';
     return;
   end if;
-  insert into public.campaign_assets(campaign_id, title, format, storage_path, file_name, mime, size_bytes, position, created_by)
-  select j.campaign_id, left(a->>'title', 120), left(a->>'format', 60), a->>'storage_path', left(a->>'file_name', 200), a->>'mime', (a->>'size_bytes')::bigint,
-    (a->>'position')::int, j.requested_by
-  from jsonb_array_elements(p_assets) a
-  on conflict (storage_path) do nothing;
+  if not p_done then
+    update public.generation_jobs set status = 'queued', attempts = 0, next_attempt_at = now(), lease_until = null where id = p_job;
+    return;
+  end if;
   update public.campaigns set review_status = 'in_review' where id = j.campaign_id and review_status = 'generating';
   update public.generation_jobs set status = 'succeeded', finished_at = now(), lease_until = null, error = null where id = p_job;
   perform authz.notify_editorial_reviewers('editorial:' || j.id, 'Campanha gerada para revisar', '/admin/marketing/' || j.campaign_id);
@@ -532,12 +538,12 @@ revoke all on function authz.editorial_enqueue_due(), authz.editorial_tick(), au
   authz.editorial_config_stamp(), authz.campaign_ia_guard() from public, anon, authenticated;
 revoke all on function public.editorial_claim(int), public.editorial_reserve(uuid, numeric, text),
   public.editorial_fail(uuid, uuid, text, boolean, int, int, numeric, int),
-  public.editorial_complete_text(uuid, uuid, jsonb, int, int, numeric, text, int, text, text), public.editorial_complete_pieces(uuid, jsonb),
+  public.editorial_complete_text(uuid, uuid, jsonb, int, int, numeric, text, int, text, text), public.editorial_complete_pieces(uuid, jsonb, boolean),
   public.editorial_request_job(text), public.editorial_cancel_job(uuid), public.editorial_retry_job(uuid), public.editorial_month_spend(text),
   public.review_campaign(uuid, text, text), public.resubmit_campaign(uuid) from public, anon, authenticated;
 grant execute on function public.editorial_claim(int), public.editorial_reserve(uuid, numeric, text),
   public.editorial_fail(uuid, uuid, text, boolean, int, int, numeric, int),
-  public.editorial_complete_text(uuid, uuid, jsonb, int, int, numeric, text, int, text, text), public.editorial_complete_pieces(uuid, jsonb) to service_role;
+  public.editorial_complete_text(uuid, uuid, jsonb, int, int, numeric, text, int, text, text), public.editorial_complete_pieces(uuid, jsonb, boolean) to service_role;
 grant execute on function public.editorial_request_job(text), public.editorial_cancel_job(uuid), public.editorial_retry_job(uuid), public.editorial_month_spend(text),
   public.review_campaign(uuid, text, text), public.resubmit_campaign(uuid) to authenticated;
 

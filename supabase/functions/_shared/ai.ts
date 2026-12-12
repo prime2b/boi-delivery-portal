@@ -74,6 +74,25 @@ export async function* streamChat(messages: ChatMessage[], model: string, signal
   }
 }
 
+// Resposta única em JSON com schema estrito (automação editorial). Devolve o texto JSON bruto, o uso e o ID do provedor.
+export async function completeJson(messages: ChatMessage[], model: string, schemaName: string, schema: Record<string, unknown>, signal: AbortSignal):
+  Promise<{ json: string; usage: Usage; providerId: string | null }> {
+  const { key, base } = config();
+  if (!key) throw new ProviderError('Provedor de IA não configurado', 503);
+  const res = await fetch(`${base}/chat/completions`, {
+    method: 'POST', signal,
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages, max_completion_tokens: 2500,
+      response_format: { type: 'json_schema', json_schema: { name: schemaName, strict: true, schema } } }),
+  });
+  if (!res.ok) throw await failure(res);
+  const data = (await res.json()) as { id?: string; choices?: { message?: { content?: string; refusal?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
+  const msg = data.choices?.[0]?.message;
+  if (msg?.refusal) throw new ProviderError(`O modelo recusou: ${msg.refusal.slice(0, 160)}`, 422);
+  if (!msg?.content) throw new ProviderError('Resposta vazia do provedor');
+  return { json: msg.content, usage: { input: data.usage?.prompt_tokens ?? 0, output: data.usage?.completion_tokens ?? 0 }, providerId: data.id ?? null };
+}
+
 // Divide texto em trechos com sobreposição, preservando a página de origem.
 export function chunkPages(pages: { page: number | null; text: string }[], size = 1200, overlap = 200) {
   const out: { page: number | null; content: string }[] = [];

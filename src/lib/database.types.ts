@@ -277,21 +277,33 @@ isOneToOne: false
                   ]
                 },"campaigns": {
                   Row: {
-                    "audience_type": string,"captions": string | null,"created_at": string,"created_by": string | null,"description": string | null,"ends_at": string | null,"id": string,"instructions": string | null,"objective": string | null,"published_at": string | null,"starts_at": string,"status": string,"title": string,"updated_at": string
+                    "approved_at": string | null,"approved_by": string | null,"approved_hash": string | null,"audience_type": string,"captions": string | null,"created_at": string,"created_by": string | null,"cta_text": string | null,"description": string | null,"ends_at": string | null,"generation_job_id": string | null,"id": string,"instructions": string | null,"objective": string | null,"origin": string,"published_at": string | null,"review_note": string | null,"review_status": string | null,"starts_at": string,"status": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience_type": string,"captions"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string | null,"id"?: string,"instructions"?: string | null,"objective"?: string | null,"published_at"?: string | null,"starts_at"?: string,"status"?: string,"title": string,"updated_at"?: string
+                    "approved_at"?: string | null,"approved_by"?: string | null,"approved_hash"?: string | null,"audience_type": string,"captions"?: string | null,"created_at"?: string,"created_by"?: string | null,"cta_text"?: string | null,"description"?: string | null,"ends_at"?: string | null,"generation_job_id"?: string | null,"id"?: string,"instructions"?: string | null,"objective"?: string | null,"origin"?: string,"published_at"?: string | null,"review_note"?: string | null,"review_status"?: string | null,"starts_at"?: string,"status"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "audience_type"?: string,"captions"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string | null,"id"?: string,"instructions"?: string | null,"objective"?: string | null,"published_at"?: string | null,"starts_at"?: string,"status"?: string,"title"?: string,"updated_at"?: string
+                    "approved_at"?: string | null,"approved_by"?: string | null,"approved_hash"?: string | null,"audience_type"?: string,"captions"?: string | null,"created_at"?: string,"created_by"?: string | null,"cta_text"?: string | null,"description"?: string | null,"ends_at"?: string | null,"generation_job_id"?: string | null,"id"?: string,"instructions"?: string | null,"objective"?: string | null,"origin"?: string,"published_at"?: string | null,"review_note"?: string | null,"review_status"?: string | null,"starts_at"?: string,"status"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "campaigns_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "campaigns_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaigns_generation_job_id_fkey"
+      columns: ["generation_job_id"]
+isOneToOne: true
+      referencedRelation: "generation_jobs"
       referencedColumns: ["id"]
     }
                   ]
@@ -525,6 +537,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"editorial_configs": {
+                  Row: {
+                    "audience": NonNullable<Json>,"campaign_audience_type": string | null,"enabled": boolean,"instructions": string | null,"kind": string,"monthly_budget_usd": number,"run_time": string,"template_ids": (string)[],"themes": (string)[],"tone": string | null,"updated_at": string,"updated_by": string | null,"weekdays": (number)[],"weekly_limit": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience"?: NonNullable<Json>,"campaign_audience_type"?: string | null,"enabled"?: boolean,"instructions"?: string | null,"kind": string,"monthly_budget_usd"?: number,"run_time"?: string,"template_ids"?: (string)[],"themes"?: (string)[],"tone"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"weekdays": (number)[],"weekly_limit": number
+                  }
+                  Update: {
+                    "audience"?: NonNullable<Json>,"campaign_audience_type"?: string | null,"enabled"?: boolean,"instructions"?: string | null,"kind"?: string,"monthly_budget_usd"?: number,"run_time"?: string,"template_ids"?: (string)[],"themes"?: (string)[],"tone"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"weekdays"?: (number)[],"weekly_limit"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "editorial_configs_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"favorites": {
                   Row: {
                     "content_id": string,"content_type": string,"created_at": string,"user_id": string
@@ -573,14 +605,14 @@ isOneToOne: false
                   ]
                 },"feed_posts": {
                   Row: {
-                    "approved_version_id": string | null,"created_at": string,"created_by": string | null,"current_version_id": string | null,"id": string,"origin": string,"pinned": boolean,"publish_at": string | null,"published_at": string | null,"published_version_id": string | null,"review_note": string | null,"status": string,"updated_at": string
+                    "approved_version_id": string | null,"created_at": string,"created_by": string | null,"current_version_id": string | null,"generation_job_id": string | null,"id": string,"origin": string,"pinned": boolean,"publish_at": string | null,"published_at": string | null,"published_version_id": string | null,"review_note": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_version_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"id"?: string,"origin"?: string,"pinned"?: boolean,"publish_at"?: string | null,"published_at"?: string | null,"published_version_id"?: string | null,"review_note"?: string | null,"status"?: string,"updated_at"?: string
+                    "approved_version_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"generation_job_id"?: string | null,"id"?: string,"origin"?: string,"pinned"?: boolean,"publish_at"?: string | null,"published_at"?: string | null,"published_version_id"?: string | null,"review_note"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "approved_version_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"id"?: string,"origin"?: string,"pinned"?: boolean,"publish_at"?: string | null,"published_at"?: string | null,"published_version_id"?: string | null,"review_note"?: string | null,"status"?: string,"updated_at"?: string
+                    "approved_version_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"generation_job_id"?: string | null,"id"?: string,"origin"?: string,"pinned"?: boolean,"publish_at"?: string | null,"published_at"?: string | null,"published_version_id"?: string | null,"review_note"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -600,6 +632,12 @@ isOneToOne: false
       columns: ["current_version_id"]
 isOneToOne: false
       referencedRelation: "feed_post_versions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "feed_posts_generation_job_id_fkey"
+      columns: ["generation_job_id"]
+isOneToOne: true
+      referencedRelation: "generation_jobs"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "feed_posts_published_fk"
@@ -678,6 +716,64 @@ isOneToOne: false
       columns: ["region_id"]
 isOneToOne: false
       referencedRelation: "regions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"generation_attempts": {
+                  Row: {
+                    "attempt": number,"cost_usd": number,"created_at": string,"error": string | null,"estimated_cost_usd": number,"finished_at": string | null,"id": string,"input_tokens": number,"job_id": string,"kind": string,"latency_ms": number | null,"model": string | null,"output_tokens": number,"phase": string,"provider_id": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt": number,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"input_tokens"?: number,"job_id": string,"kind": string,"latency_ms"?: number | null,"model"?: string | null,"output_tokens"?: number,"phase": string,"provider_id"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "attempt"?: number,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"estimated_cost_usd"?: number,"finished_at"?: string | null,"id"?: string,"input_tokens"?: number,"job_id"?: string,"kind"?: string,"latency_ms"?: number | null,"model"?: string | null,"output_tokens"?: number,"phase"?: string,"provider_id"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "generation_attempts_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "generation_jobs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"generation_jobs": {
+                  Row: {
+                    "attempts": number,"campaign_id": string | null,"cancel_requested": boolean,"config_snapshot": NonNullable<Json>,"cost_usd": number,"created_at": string,"error": string | null,"feed_post_id": string | null,"finished_at": string | null,"id": string,"kind": string,"lease_until": string | null,"max_attempts": number,"model": string | null,"next_attempt_at": string,"output": Json | null,"phase": string,"prompt_version": string | null,"requested_by": string | null,"started_at": string | null,"status": string,"trigger": string,"window_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"campaign_id"?: string | null,"cancel_requested"?: boolean,"config_snapshot": NonNullable<Json>,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"feed_post_id"?: string | null,"finished_at"?: string | null,"id"?: string,"kind": string,"lease_until"?: string | null,"max_attempts"?: number,"model"?: string | null,"next_attempt_at"?: string,"output"?: Json | null,"phase"?: string,"prompt_version"?: string | null,"requested_by"?: string | null,"started_at"?: string | null,"status"?: string,"trigger": string,"window_key": string
+                  }
+                  Update: {
+                    "attempts"?: number,"campaign_id"?: string | null,"cancel_requested"?: boolean,"config_snapshot"?: NonNullable<Json>,"cost_usd"?: number,"created_at"?: string,"error"?: string | null,"feed_post_id"?: string | null,"finished_at"?: string | null,"id"?: string,"kind"?: string,"lease_until"?: string | null,"max_attempts"?: number,"model"?: string | null,"next_attempt_at"?: string,"output"?: Json | null,"phase"?: string,"prompt_version"?: string | null,"requested_by"?: string | null,"started_at"?: string | null,"status"?: string,"trigger"?: string,"window_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "generation_jobs_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "generation_jobs_feed_post_id_fkey"
+      columns: ["feed_post_id"]
+isOneToOne: false
+      referencedRelation: "feed_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "generation_jobs_kind_fkey"
+      columns: ["kind"]
+isOneToOne: false
+      referencedRelation: "editorial_configs"
+      referencedColumns: ["kind"]
+    },{
+      foreignKeyName: "generation_jobs_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -2104,6 +2200,62 @@ isOneToOne: false
               "audience": number,"reads": number,"version": number,"version_id": string
             }[]
                            },
+"editorial_cancel_job":
+{ Args: { "p_job": string }; Returns: string
+                           },
+"editorial_claim":
+{ Args: { "p_lease_seconds"?: number }; Returns: {
+              "attempts": number,
+"campaign_id": string | null,
+"cancel_requested": boolean,
+"config_snapshot": NonNullable<Json>,
+"cost_usd": number,
+"created_at": string,
+"error": string | null,
+"feed_post_id": string | null,
+"finished_at": string | null,
+"id": string,
+"kind": string,
+"lease_until": string | null,
+"max_attempts": number,
+"model": string | null,
+"next_attempt_at": string,
+"output": Json | null,
+"phase": string,
+"prompt_version": string | null,
+"requested_by": string | null,
+"started_at": string | null,
+"status": string,
+"trigger": string,
+"window_key": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "generation_jobs"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"editorial_complete_pieces":
+{ Args: { "p_assets": Json,"p_done"?: boolean,"p_job": string }; Returns: undefined
+                           },
+"editorial_complete_text":
+{ Args: { "p_attempt": string,"p_cost": number,"p_in": number,"p_job": string,"p_latency": number,"p_model": string,"p_out": number,"p_payload": Json,"p_prompt_version": string,"p_provider_id": string }; Returns: string
+                           },
+"editorial_fail":
+{ Args: { "p_attempt": string,"p_cost"?: number,"p_error": string,"p_in"?: number,"p_job": string,"p_latency"?: number,"p_out"?: number,"p_transient": boolean }; Returns: string
+                           },
+"editorial_month_spend":
+{ Args: { "p_kind": string }; Returns: number
+                           },
+"editorial_request_job":
+{ Args: { "p_kind": string }; Returns: string
+                           },
+"editorial_reserve":
+{ Args: { "p_estimated": number,"p_job": string,"p_model": string }; Returns: string
+                           },
+"editorial_retry_job":
+{ Args: { "p_job": string }; Returns: undefined
+                           },
 "feed_read_stats":
 { Args: { "p_post": string }; Returns: {
               "audience": number,"reads": number,"version_id": string
@@ -2216,6 +2368,12 @@ isOneToOne: false
                            },
 "reply_ticket":
 { Args: { "p_body": string,"p_internal"?: boolean,"p_ticket": string }; Returns: string
+                           },
+"resubmit_campaign":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"review_campaign":
+{ Args: { "p_campaign": string,"p_decision": string,"p_note"?: string }; Returns: undefined
                            },
 "review_feed_post":
 { Args: { "p_decision": string,"p_note"?: string,"p_post": string }; Returns: undefined
