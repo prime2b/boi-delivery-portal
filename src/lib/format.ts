@@ -8,7 +8,7 @@ export const fmtDate = (v?: string | null) => (!v ? '—' : /^\d{4}-\d{2}-\d{2}$
 // Data de hoje (AAAA-MM-DD) no fuso de São Paulo, para comparar com colunas `date` e preencher <input type="date">.
 export const todaySP = (now: Date = new Date()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(now);
 export const initials = (name?: string | null, fallback = '?') =>
-  (name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || fallback;
+  (name ?? '').split(/\s+/).map((p) => p.match(/[\p{L}\p{N}]/u)?.[0]).filter(Boolean).slice(0, 2).map((c) => c!.toUpperCase()).join('') || fallback;
 // Para <input type="datetime-local"> no fuso de São Paulo.
 export function toLocalInput(v?: string | null) {
   if (!v) return '';

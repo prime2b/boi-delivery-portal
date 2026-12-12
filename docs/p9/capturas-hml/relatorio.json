@@ -1,0 +1,83 @@
+{
+ "data": "2026-12-12T20:29:38.670Z",
+ "resultados": [
+  {
+   "name": "busca global: cada franquia acha só o próprio documento",
+   "ok": true
+  },
+  {
+   "name": "downloads: registra só conteúdo visível e em nome próprio; franqueado não lê o registro",
+   "ok": true
+  },
+  {
+   "name": "relatórios: franqueado recusado; gestor sem custos; superadmin com custos",
+   "ok": true,
+   "info": {
+    "downloads": {
+     "total": 1,
+     "users": 1,
+     "documents": 1,
+     "campaign_assets": 0
+    }
+   }
+  },
+  {
+   "name": "platform-health: 401 sem sessão, 403 para franqueado e gestor, 200 para superadmin sem valores de segredos",
+   "ok": true,
+   "info": {
+    "openai": {
+     "configured": true,
+     "test_provider": false,
+     "probe": "ok 200"
+    },
+    "gemini": {
+     "configured": true,
+     "test_provider": false,
+     "probe": "ok 200"
+    },
+    "google_maps": {
+     "configured": true,
+     "test_provider": false
+    },
+    "editorial_worker": {
+     "configured": true
+    }
+   }
+  },
+  {
+   "name": "notificações: preferência pula campanha; leitura obrigatória e chamado chegam; histórico agregado só para gestão",
+   "ok": true
+  },
+  {
+   "name": "tela · titular busca no cabeçalho e abre o documento pelo teclado",
+   "ok": true
+  },
+  {
+   "name": "tela · superadmin: relatórios, configurações (testar conexões) e notificações",
+   "ok": true
+  },
+  {
+   "name": "site: manifesto, ícones e cabeçalhos de segurança",
+   "ok": true
+  }
+ ],
+ "limpeza": [
+  "✓ downloads (1)",
+  "✓ notificações (2)",
+  "✓ registro de entrega (4)",
+  "✓ preferências (2)",
+  "✓ audiências (2)",
+  "✓ documentos (2)",
+  "✓ memberships (4)",
+  "✓ usuário 33927ddf ",
+  "✓ usuário 2761e392 ",
+  "✓ usuário b37e6fcb ",
+  "✓ usuário 46a8c0d0 ",
+  "✓ franquias (2)"
+ ],
+ "restante": {
+  "franquias": 0,
+  "documentos": 0,
+  "perfis": 0
+ }
+}

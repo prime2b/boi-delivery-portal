@@ -114,5 +114,8 @@ Branch `claude/p8`. Plano: `docs/p8/plano.md`. Decisões: ADR-0011. Resultado: `
 Branch `claude/p9`. Plano: `docs/p9/plano.md`. Defeitos: `docs/p9/defeitos.md`.
 - [x] Bloco A — Relatórios (`/admin/relatorios`, permissão `reports.view`), Configurações (`/admin/configuracoes` + função `platform-health`), registro de downloads, busca global no cabeçalho (`global_search`, RLS do usuário), preferências de notificação no perfil e histórico de entrega (`/admin/notificacoes`), manifesto do PWA (sem service worker)
 - [x] Testes do Bloco A: pgTAP 41/41 (523/523 no total, base zerada) · API 8/8 (vitest 155/155) · E2E P9 8/8 (10 telas, axe sem violações, 360 px sem rolagem)
-- [ ] Bloco B — regressão E2E P1–P8, segurança, acessibilidade, desempenho, custos, backup/restauração, documentação
+- [x] Regressão na base zerada: pgTAP 523/523 · vitest 157/157 · E2E P1–P9 todos ok (92 passos, 88 telas com axe sem violações)
+- [x] Homologação: 5 migrations (inclui 97 índices de FK), função `platform-health`, front, paridade 14/14, roteiro 8/8 (`docs/p9/validacao-hml.md`)
+- [x] Revisão de segurança (`docs/p9/seguranca.md`), mapa LGPD (`docs/p9/lgpd.md`), runbook (`docs/runbook.md`)
+- [ ] Bloco B restante: Lighthouse, acessibilidade em 768/1024 e teclado nos fluxos essenciais, relatório de custos, backup/restauração
 - [ ] Bloco C — depende de autorização do responsável

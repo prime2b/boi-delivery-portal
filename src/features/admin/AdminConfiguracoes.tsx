@@ -59,6 +59,15 @@ function providerRow(name: string, p: Provider, mod: Mod | null, to: string | nu
   );
 }
 
+// Cron do pg_cron (UTC) em texto. Formas não previstas aparecem como estão.
+export function scheduleLabel(cron: string) {
+  if (cron === '* * * * *') return 'A cada minuto';
+  const m = cron.match(/^(\d{1,2}) (\d{1,2}) \* \* \*$/);
+  if (!m) return cron;
+  const d = new Date(Date.UTC(2026, 0, 1, Number(m[2]), Number(m[1])));
+  return `Diariamente às ${new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(d)} (Brasília)`;
+}
+
 export default function AdminConfiguracoes() {
   const auth = useAuth();
   const allowed = auth.can('settings.manage');
@@ -110,7 +119,7 @@ export default function AdminConfiguracoes() {
                     {h.platform.jobs.map((j) => (
                       <tr key={j.name}>
                         <td>{({ 'boi-conecta-publicar-agendados': 'Publicar agendados do Boi Conecta', 'boi-ia-retencao': 'Retenção das conversas do Boi IA', 'editorial-tick': 'Agendador da automação editorial' } as Record<string, string>)[j.name] ?? j.name}</td>
-                        <td className="small">{j.schedule === '* * * * *' ? 'A cada minuto' : j.schedule}</td>
+                        <td className="small">{scheduleLabel(j.schedule)}</td>
                         <td>{j.last_status ? <Status tone={j.last_status === 'succeeded' ? 'ok' : 'bad'}>{j.last_status === 'succeeded' ? 'Concluída' : 'Falhou'}</Status> : <Status tone="off">Ainda não rodou</Status>}
                           <div className="xs muted">{fmtDateTime(j.last_run)}</div></td>
                         <td>{j.failures_24h ? <Status tone="bad">{String(j.failures_24h)}</Status> : 0}</td>

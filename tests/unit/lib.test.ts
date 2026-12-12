@@ -44,3 +44,19 @@ describe('regras de interface', () => {
     expect(passwordRule.test('Abc1')).toBe(false);
   });
 });
+
+describe('P9 · rótulos', () => {
+  it('iniciais ignoram símbolos', async () => {
+    const { initials } = await import('../../src/lib/format');
+    expect(initials('[TESTE P9] super')).toBe('TP');
+    expect(initials('(Ana) — Souza')).toBe('AS');
+    expect(initials('Ana Souza')).toBe('AS');
+    expect(initials('  ')).toBe('?');
+  });
+  it('agendamento diário em horário de Brasília', async () => {
+    const { scheduleLabel } = await import('../../src/features/admin/AdminConfiguracoes');
+    expect(scheduleLabel('17 3 * * *')).toBe('Diariamente às 00:17 (Brasília)');
+    expect(scheduleLabel('* * * * *')).toBe('A cada minuto');
+    expect(scheduleLabel('*/5 * * * *')).toBe('*/5 * * * *');
+  });
+});

@@ -17,3 +17,5 @@ playwright-report/
 
 # Capturas brutas dos E2E (versionamos só as .webp)
 docs/*/capturas/*.png
+tests/hml-p9/
+tests/state-*.json
