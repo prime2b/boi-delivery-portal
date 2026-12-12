@@ -1,0 +1,69 @@
+{
+ "data": "2026-12-12T23:47:41.003Z",
+ "resultados": [
+  {
+   "name": "cada página abre só o seu grupo, destaca só ela e a lista cabe sem rolagem (1366×640)",
+   "ok": true
+  },
+  {
+   "name": "Aprovações Studio não acende o Marketing Studio (só o item mais específico)",
+   "ok": true
+  },
+  {
+   "name": "abrir outro grupo fecha o anterior; itens de grupo fechado saem do foco e do leitor de tela",
+   "ok": true
+  },
+  {
+   "name": "teclado: Enter abre o grupo, Tab percorre só os itens abertos, Esc do menu recolhido volta o foco",
+   "ok": true
+  },
+  {
+   "name": "menu recolhido: ícones dos grupos abrem submenu ao lado, navegam e marcam a página",
+   "ok": true
+  },
+  {
+   "name": "axe no menu com grupo aberto e fechado (1366 e 1920)",
+   "ok": true
+  },
+  {
+   "name": "celular (390 px): o menu abre como gaveta com os mesmos grupos, sem rolagem, e fecha ao navegar",
+   "ok": true
+  },
+  {
+   "name": "portal do titular: menu sem rolagem (1366×640) e sem grupos recolhíveis",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "recolhido-submenu",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "menu-1366",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "menu-1920",
+   "largura": 1920,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "menu-celular",
+   "largura": 390,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal-1366",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}

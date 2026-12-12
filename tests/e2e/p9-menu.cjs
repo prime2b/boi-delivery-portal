@@ -162,7 +162,7 @@ const current = (p) => p.locator('.sidebar [aria-current="page"]').allInnerTexts
       await m.getByRole('button', { name: 'Plataforma', exact: true }).click();
       await m.getByRole('link', { name: 'Auditoria', exact: true }).click();
       await m.waitForURL(`${BASE}/admin/auditoria`);
-      if (await m.locator('.shell.drawer-open').count()) throw new Error('a gaveta não fechou ao navegar');
+      await m.locator('.shell.drawer-open').waitFor({ state: 'detached', timeout: 5000 }).catch(() => { throw new Error('a gaveta não fechou ao navegar'); });
     });
 
     await step('portal do titular: menu sem rolagem (1366×640) e sem grupos recolhíveis', async () => {

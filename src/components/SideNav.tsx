@@ -54,7 +54,7 @@ export default function SideNav({ sections, rail }: { sections: NavSection[]; ra
         const hasActive = activeGroup === s.title;
         if (rail) {
           return (
-            <Menu.Root key={i}>
+            <Menu.Root key={i} modal={false}>
               <Menu.Trigger className={`nav-link nav-group-btn${hasActive ? ' has-active' : ''}`} aria-label={s.title} title={s.title}>
                 <Icon size={18} aria-hidden="true" />
               </Menu.Trigger>
