@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Trash2, Upload } from 'lucide-react';
+import { Bot, Trash2, Upload } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../lib/auth';
 import { friendlyError } from '../../../lib/errors';
-import { fromLocalInput, toLocalInput } from '../../../lib/format';
+import { fmtDateTime, fromLocalInput, toLocalInput } from '../../../lib/format';
 import { fmtSize, uploadPrivate } from '../../../lib/storage';
 import { Alert, LoadingRows, Modal, PageHead, StateBox, StatusBadge } from '../../../components/ui';
 import AudienceEditor, { loadAudience, saveAudience, type AudienceValue } from '../../../components/AudienceEditor';
+import { REVIEW_STATUS } from './AdminMarketing';
 
 const MIMES = ['image/png', 'image/jpeg', 'image/webp', 'video/mp4', 'application/pdf', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'];
 type Asset = { id: string; title: string; format: string | null; storage_path: string; file_name: string; size_bytes: number; position: number };
@@ -19,6 +20,9 @@ export default function AdminCampanha() {
   const qc = useQueryClient();
   const canEdit = auth.can('content.edit');
   const canPublish = auth.can('content.publish');
+  const canApprove = auth.can('content.approve');
+  const [decide, setDecide] = useState<null | 'changes_requested' | 'rejected'>(null);
+  const [note, setNote] = useState('');
   const q = useQuery({
     queryKey: ['admin-campaign', id],
     queryFn: async () => {
@@ -27,7 +31,7 @@ export default function AdminCampanha() {
       return data ? { c: data as unknown as Record<string, string | null> & { campaign_assets: Asset[] }, audience: await loadAudience('campaign', id) } : null;
     },
   });
-  const [f, setF] = useState({ title: '', description: '', audience_type: 'B2C', objective: '', instructions: '', captions: '', starts_at: '', ends_at: '' });
+  const [f, setF] = useState({ title: '', description: '', audience_type: 'B2C', objective: '', instructions: '', captions: '', cta_text: '', starts_at: '', ends_at: '' });
   const [aud, setAud] = useState<AudienceValue>({ kind: 'all', targets: [] });
   const [asset, setAsset] = useState<{ file: File | null; title: string; format: string }>({ file: null, title: '', format: '' });
   const [del, setDel] = useState<Asset | null>(null);
@@ -37,7 +41,7 @@ export default function AdminCampanha() {
   if (q.data && q.data !== synced) {
     setSynced(q.data);
     const c = q.data.c;
-    setF({ title: c.title ?? '', description: c.description ?? '', audience_type: c.audience_type ?? 'B2C', objective: c.objective ?? '', instructions: c.instructions ?? '', captions: c.captions ?? '', starts_at: toLocalInput(c.starts_at), ends_at: toLocalInput(c.ends_at) });
+    setF({ title: c.title ?? '', description: c.description ?? '', audience_type: c.audience_type ?? 'B2C', objective: c.objective ?? '', instructions: c.instructions ?? '', captions: c.captions ?? '', cta_text: c.cta_text ?? '', starts_at: toLocalInput(c.starts_at), ends_at: toLocalInput(c.ends_at) });
     setAud(q.data.audience);
   }
   const inv = async () => { await qc.invalidateQueries({ queryKey: ['admin-campaign', id] }); await qc.invalidateQueries({ queryKey: ['admin-campaigns'] }); };
@@ -46,7 +50,7 @@ export default function AdminCampanha() {
     mutationFn: async () => {
       if (f.ends_at && f.starts_at && f.ends_at <= f.starts_at) throw new Error('O fim da vigência deve ser depois do início.');
       const { error } = await supabase.from('campaigns').update({ title: f.title.trim(), description: f.description.trim() || null, audience_type: f.audience_type,
-        objective: f.objective.trim() || null, instructions: f.instructions.trim() || null, captions: f.captions.trim() || null,
+        objective: f.objective.trim() || null, instructions: f.instructions.trim() || null, captions: f.captions.trim() || null, cta_text: f.cta_text.trim() || null,
         starts_at: fromLocalInput(f.starts_at) ?? new Date().toISOString(), ends_at: fromLocalInput(f.ends_at) }).eq('id', id);
       if (error) throw error;
       await saveAudience('campaign', id, aud);
@@ -74,20 +78,55 @@ export default function AdminCampanha() {
     onSuccess: async () => { setDel(null); await inv(); },
   });
   const publish = useMutation({ mutationFn: async () => { const { error } = await supabase.rpc('publish_campaign', { p_campaign: id }); if (error) throw error; }, onSuccess: async () => { setMsg('Campanha publicada. A audiência foi notificada.'); await inv(); } });
+  const review = useMutation({
+    mutationFn: async (d: 'approved' | 'changes_requested' | 'rejected') => {
+      const { error } = await supabase.rpc('review_campaign', { p_campaign: id, p_decision: d, p_note: d === 'approved' ? undefined : note.trim() });
+      if (error) throw error;
+      return d;
+    },
+    onSuccess: async (d) => { setDecide(null); setNote(''); setMsg(d === 'approved' ? 'Versão aprovada. Agora ela pode ser publicada.' : d === 'rejected' ? 'Campanha rejeitada e arquivada.' : 'Ajustes solicitados.'); await inv(); },
+  });
+  const resubmit = useMutation({ mutationFn: async () => { const { error } = await supabase.rpc('resubmit_campaign', { p_campaign: id }); if (error) throw error; }, onSuccess: async () => { setMsg('Reenviada para revisão.'); await inv(); } });
   const archive = useMutation({ mutationFn: async () => { const { error } = await supabase.rpc('archive_campaign', { p_campaign: id }); if (error) throw error; }, onSuccess: inv });
 
   if (q.isPending) return <div className="card"><LoadingRows /></div>;
   if (!q.data) return <div className="card"><StateBox kind="empty" title="Campanha não encontrada" text="Ela pode ter sido removida." /></div>;
   const c = q.data.c;
-  const err = save.error ?? addAsset.error ?? removeAsset.error ?? publish.error ?? archive.error;
+  const err = save.error ?? addAsset.error ?? removeAsset.error ?? publish.error ?? archive.error ?? review.error ?? resubmit.error;
+  const ia = c.origin === 'ia';
+  const blocked = ia && c.review_status !== 'approved';
+  const [rl, rt] = REVIEW_STATUS[c.review_status ?? ''] ?? [c.review_status ?? '', ''];
   return (
     <>
       <PageHead title={c.title!} crumbs={[{ to: '/admin/marketing', label: 'Marketing' }, { label: c.title! }]}
         actions={<><StatusBadge status={c.status!} />
-          {canPublish && c.status !== 'published' && <button className="btn btn-primary btn-sm" disabled={publish.isPending} onClick={() => { setMsg(''); publish.mutate(); }}>Publicar</button>}
+          {canPublish && c.status !== 'published' && c.status !== 'archived' && <button className="btn btn-primary btn-sm" disabled={publish.isPending || blocked} title={blocked ? 'Aprove a versão antes de publicar' : undefined} onClick={() => { setMsg(''); publish.mutate(); }}>Publicar</button>}
           {canPublish && c.status !== 'archived' && <button className="btn btn-ghost btn-sm" onClick={() => archive.mutate()}>Arquivar</button>}</>} />
       {err && <div style={{ marginBottom: 12 }}><Alert tone="danger">{friendlyError(err)}</Alert></div>}
       {msg && !err && <div style={{ marginBottom: 12 }}><Alert tone="success">{msg}</Alert></div>}
+      {ia && (
+        <section className="card card-pad stack-sm" style={{ marginBottom: 16 }} aria-labelledby="rev-t">
+          <div className="row" style={{ justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
+            <div className="stack-sm">
+              <h2 id="rev-t" style={{ fontSize: 'var(--text-md)' }}><Bot size={18} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: 6 }} />Gerada pela automação editorial <span className={`badge ${rt}`}>{rl}</span></h2>
+              <p className="small" style={{ margin: 0 }}>
+                {c.review_status === 'generating' ? 'As peças ainda estão sendo geradas a partir dos templates oficiais.'
+                  : c.review_status === 'approved' ? `Versão aprovada em ${fmtDateTime(c.approved_at)}. Qualquer edição de texto, vigência, audiência ou peça exige nova aprovação e tira a campanha do ar.`
+                  : 'Rascunho de IA: revise textos, peças e audiência. Confirme que não há preço, promoção, cupom ou informação que não esteja no sistema oficial.'}
+              </p>
+              {c.review_note && <p className="small" style={{ margin: 0 }}><strong>Observação da revisão:</strong> {c.review_note}</p>}
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              {canApprove && c.review_status === 'in_review' && <>
+                <button className="btn btn-primary btn-sm" disabled={review.isPending} onClick={() => { setMsg(''); review.mutate('approved'); }}>Aprovar versão</button>
+                <button className="btn btn-secondary btn-sm" onClick={() => setDecide('changes_requested')}>Pedir ajustes</button>
+                <button className="btn btn-ghost btn-sm" onClick={() => setDecide('rejected')}>Rejeitar</button>
+              </>}
+              {canEdit && c.review_status === 'changes_requested' && <button className="btn btn-primary btn-sm" disabled={resubmit.isPending} onClick={() => { setMsg(''); resubmit.mutate(); }}>Reenviar para revisão</button>}
+            </div>
+          </div>
+        </section>
+      )}
       <div className="layout-split">
         <form className="card card-pad stack" onSubmit={(e) => { e.preventDefault(); setMsg(''); save.mutate(); }}>
           <fieldset disabled={!canEdit} className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -101,6 +140,7 @@ export default function AdminCampanha() {
             <div className="field"><label htmlFor="c-d">Descrição</label><textarea id="c-d" className="textarea" maxLength={2000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
             <div className="field"><label htmlFor="c-o">Objetivo</label><input id="c-o" className="input" maxLength={500} value={f.objective} onChange={(e) => setF({ ...f, objective: e.target.value })} /></div>
             <div className="field"><label htmlFor="c-in">Instruções de uso</label><textarea id="c-in" className="textarea" maxLength={4000} value={f.instructions} onChange={(e) => setF({ ...f, instructions: e.target.value })} /></div>
+            <div className="field"><label htmlFor="c-cta">Chamada para ação (opcional)</label><input id="c-cta" className="input" maxLength={120} value={f.cta_text} onChange={(e) => setF({ ...f, cta_text: e.target.value })} /></div>
             <div className="field"><label htmlFor="c-l">Legendas sugeridas</label><textarea id="c-l" className="textarea" maxLength={4000} value={f.captions} onChange={(e) => setF({ ...f, captions: e.target.value })} /><span className="hint">Não informe preços, descontos ou cupons que não estejam confirmados no sistema oficial.</span></div>
             <AudienceEditor value={aud} onChange={setAud} />
             <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={save.isPending}>Salvar</button>
@@ -131,6 +171,14 @@ export default function AdminCampanha() {
           )}
         </div>
       </div>
+      <Modal open={!!decide} onOpenChange={(o) => !o && setDecide(null)} title={decide === 'rejected' ? 'Rejeitar campanha' : 'Pedir ajustes'}
+        description={decide === 'rejected' ? 'A campanha será arquivada. Informe o motivo para o histórico.' : 'Explique o que precisa mudar. A campanha volta para a equipe de marketing.'}>
+        <form className="stack" onSubmit={(e) => { e.preventDefault(); if (decide && note.trim()) review.mutate(decide); }}>
+          <div className="field"><label htmlFor="rev-n">Motivo</label><textarea id="rev-n" className="textarea" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></div>
+          <div className="row" style={{ justifyContent: 'flex-end' }}><button type="button" className="btn btn-secondary" onClick={() => setDecide(null)}>Cancelar</button>
+            <button className={`btn ${decide === 'rejected' ? 'btn-danger' : 'btn-primary'}`} disabled={!note.trim() || review.isPending}>{decide === 'rejected' ? 'Rejeitar' : 'Pedir ajustes'}</button></div>
+        </form>
+      </Modal>
       <Modal open={!!del} onOpenChange={(o) => !o && setDel(null)} title="Remover peça" description={del ? `${del.title} será removida da campanha e do armazenamento.` : undefined}>
         <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-secondary" onClick={() => setDel(null)}>Cancelar</button><button className="btn btn-danger" disabled={removeAsset.isPending} onClick={() => del && removeAsset.mutate(del)}>Remover</button></div>
       </Modal>

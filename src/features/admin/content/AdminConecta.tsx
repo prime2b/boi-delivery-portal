@@ -6,6 +6,7 @@ import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../lib/auth';
 import { fmtDateTime } from '../../../lib/format';
 import { PageHead, QueryState } from '../../../components/ui';
+import Automacao from './Automacao';
 
 export const FEED_STATUS: Record<string, [string, string]> = {
   draft: ['Rascunho', ''], in_review: ['Em revisão', 'badge-info'], changes_requested: ['Ajustes solicitados', 'badge-warning'], approved: ['Aprovado', 'badge-success'],
@@ -17,7 +18,7 @@ type Row = { id: string; status: string; pinned: boolean; origin: string; update
 
 export default function AdminConecta() {
   const auth = useAuth();
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('fila');
+  const [tab, setTab] = useState<(typeof TABS)[number][0] | 'automacao'>('fila');
   const q = useQuery({
     queryKey: ['admin-feed'],
     queryFn: async () => {
@@ -26,7 +27,7 @@ export default function AdminConecta() {
       return data as unknown as Row[];
     },
   });
-  const statuses = TABS.find((t) => t[0] === tab)![2] as readonly string[];
+  const statuses = (TABS.find((t) => t[0] === tab)?.[2] ?? []) as readonly string[];
   const rows = (q.data ?? []).filter((r) => statuses.includes(r.status) || (tab === 'fila' && r.status === 'published' && r.current_version_id !== r.published_version_id));
   return (
     <>
@@ -34,8 +35,9 @@ export default function AdminConecta() {
         actions={auth.can('content.edit') && <Link to="/admin/conecta/novo" className="btn btn-primary"><Plus size={16} aria-hidden="true" />Nova publicação</Link>} />
       <div className="tabs" role="tablist" aria-label="Situação">
         {TABS.map(([k, l]) => <button key={k} role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        {(auth.can('content.edit') || auth.can('editorial.automate')) && <button role="tab" className="tab" aria-selected={tab === 'automacao'} onClick={() => setTab('automacao')}>Automação</button>}
       </div>
-      <div className="card">
+      {tab === 'automacao' ? <Automacao kind="feed_post" /> : <div className="card">
         <QueryState isPending={q.isPending} error={q.error} onRetry={() => q.refetch()} empty={rows.length === 0} emptyTitle="Nada por aqui" emptyText="Nenhuma publicação nesta situação.">
           <div className="table-wrap" tabIndex={0} role="region" aria-label="Publicações">
             <table>
@@ -56,7 +58,7 @@ export default function AdminConecta() {
             </table>
           </div>
         </QueryState>
-      </div>
+      </div>}
     </>
   );
 }
