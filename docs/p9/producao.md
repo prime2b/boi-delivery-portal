@@ -18,7 +18,7 @@
 
 ## Pendências que dependem do responsável (feitas no painel, nunca pelo chat)
 
-1. **SMTP do Auth** (Supabase → Authentication → Emails → SMTP): host `smtp.hostinger.com`, porta 465, usuário e remetente `nao-responda@boidelivery.com.br`, nome "Portal do Franqueado Boi Delivery" e **a senha da caixa**. Sem isso, convites e recuperação de senha não saem (o e-mail padrão da Supabase só envia para membros da organização, 2 por hora). Depois, subir o limite de envio para 60/hora.
+1. ~~**SMTP do Auth**~~ configurado pelo responsável no painel em 12/12/2026; conferido pela API (host, porta 465, usuário, remetente e nome iguais aos da homologação, senha definida, sem ser lida). Limite de envio: 30/hora. Falta um envio real (o convite do primeiro superadmin).
 2. **Chaves dos provedores** (Supabase → Edge Functions → Secrets), só quando cada módulo for ligado: `OPENAI_API_KEY` (Boi IA e automação), `GEMINI_API_KEY` (Studio), `GOOGLE_MAPS_API_KEY` (Mapa). Na Netlify, `VITE_GOOGLE_MAPS_BROWSER_KEY` restrita ao domínio de produção.
 3. **Primeiro superadmin:** e-mail de quem vai administrar a rede, para o convite (`scripts/bootstrap-superadmin.mjs`). O MFA é exigido no primeiro acesso ao painel.
 4. **Deploy contínuo (opcional):** ligar o repositório ao projeto `boi-delivery-portal` na Netlify, numa branch própria de produção. Hoje o deploy é manual, por cópia limpa.
