@@ -46,7 +46,8 @@ Equivalente em SQL (emergência, pelo SQL Editor): `update ai_settings set enabl
 
 - Supabase Pro faz backup diário (retenção conforme o plano). PITR é opcional e pago (Bloco C).
 - Restaurar: painel do Supabase → Database → Backups → escolher o ponto. Afeta o projeto inteiro.
-- Teste de restauração: ver `docs/p9/backup.md` (pendente: depende de acesso ao banco da homologação).
+- Teste de restauração: ver `docs/p9/backup.md` (feito localmente: dump de dados + migrations, diferença zero; na nuvem, recomendado restaurar num projeto descartável).
+- Fora do dump do banco: segredos do Vault, segredos das Edge Functions e arquivos do Storage. Manter inventário e cópia própria.
 
 ## 6. Agendamentos (pg_cron)
 

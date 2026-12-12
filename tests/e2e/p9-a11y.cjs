@@ -114,18 +114,19 @@ const ADMIN = ['/admin', '/admin/franquias', '/admin/territorios', '/admin/mapa'
       await p.keyboard.type(ti.email); await p.keyboard.press('Tab');
       await p.keyboard.type(PASSWORD); await p.keyboard.press('Enter');
       await p.waitForURL(`${BASE}/portal`);
+      await p.locator('main h1').first().waitFor();
       await p.keyboard.press('Tab');
-      const first = await p.evaluate(() => document.activeElement?.textContent?.trim());
+      const first = await p.evaluate(() => document.activeElement?.textContent?.trim() || document.activeElement?.outerHTML.slice(0, 160));
       if (first !== 'Pular para o conteúdo') throw new Error(`primeiro foco: ${first}`);
       await p.keyboard.press('Enter');
       if (!(await p.evaluate(() => document.activeElement?.id === 'conteudo'))) throw new Error('pular para o conteúdo não moveu o foco');
-      // Até a busca só com Tab, conferindo que cada parada tem foco visível.
+      // Até a busca só com Shift+Tab, conferindo que cada parada tem foco visível.
       let reached = false;
       for (let i = 0; i < 60 && !reached; i++) {
-        await p.keyboard.press(i === 0 ? 'Shift+Tab' : 'Tab');
+        await p.keyboard.press('Shift+Tab'); // do conteúdo volta pelo cabeçalho
         const info = await p.evaluate(() => { const el = document.activeElement; const cs = el ? getComputedStyle(el) : null;
-          return { role: el?.getAttribute('role'), visible: !!cs && (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 || cs.boxShadow !== 'none') }; });
-        if (!info.visible) throw new Error(`parada ${i} sem foco visível`);
+          return { html: el?.outerHTML.slice(0, 200), role: el?.getAttribute("role"), visible: !!cs && (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 || cs.boxShadow !== 'none') }; });
+        if (!info.visible) throw new Error(`parada ${i} sem foco visível: ${info.html}`);
         reached = info.role === 'combobox';
       }
       if (!reached) throw new Error('busca não alcançada pelo teclado');

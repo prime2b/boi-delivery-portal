@@ -117,5 +117,10 @@ Branch `claude/p9`. Plano: `docs/p9/plano.md`. Defeitos: `docs/p9/defeitos.md`.
 - [x] Regressão na base zerada: pgTAP 523/523 · vitest 157/157 · E2E P1–P9 todos ok (92 passos, 88 telas com axe sem violações)
 - [x] Homologação: 5 migrations (inclui 97 índices de FK), função `platform-health`, front, paridade 14/14, roteiro 8/8 (`docs/p9/validacao-hml.md`)
 - [x] Revisão de segurança (`docs/p9/seguranca.md`), mapa LGPD (`docs/p9/lgpd.md`), runbook (`docs/runbook.md`)
-- [ ] Bloco B restante: Lighthouse, acessibilidade em 768/1024 e teclado nos fluxos essenciais, relatório de custos, backup/restauração
+- [x] Lighthouse na homologação (`docs/p9/lighthouse-hml.json`): acessibilidade e boas práticas 100 em todas; desempenho 99–100, login mobile 88 (D6–D9 corrigidos)
+- [x] Telas sob demanda (D11): bundle inicial 938 → 790 KB; regressão E2E P1–P9 completa: 102 passos, 0 problemas de a11y/overflow
+- [x] Preço zerado não conta como definido (D10): migration `20261218150000` aplicada na homologação, paridade 14/14
+- [x] Acessibilidade 768/1024 e teclado (`tests/e2e/p9-a11y.cjs`): 68 telas (portal e painel) sem violações do axe nem rolagem; fluxo só com teclado (login, pular para o conteúdo, busca, documento, preferência) ok após corrigir D12
+- [x] Custos (`docs/p9/custos.md`): consumo real ≈ US$ 1,14 na homologação; projeção e tetos
+- [x] Backup e restauração (`docs/p9/backup.md`): homologação com backup diário (3 concluídos), sem PITR; restauração local com diferença zero (122 tabelas, 2.857 linhas)
 - [ ] Bloco C — depende de autorização do responsável

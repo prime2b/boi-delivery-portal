@@ -30,6 +30,17 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
   const [lastPath, setLastPath] = useState(loc.pathname);
   if (lastPath !== loc.pathname) { setLastPath(loc.pathname); setDrawer(false); }
 
+  // Ao trocar de página, se o foco ficou perdido (elemento removido), leva o leitor de tela e o teclado ao conteúdo.
+  // Na primeira montagem (ex.: logo após o login), o foco volta ao início da página: o próximo Tab é "Pular para o conteúdo".
+  const firstPath = useRef(true);
+  const topRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = document.activeElement;
+    const lost = !el || el === document.body;
+    if (firstPath.current) { firstPath.current = false; if (lost) topRef.current?.focus({ preventScroll: true }); return; }
+    if (lost) document.getElementById('conteudo')?.focus({ preventScroll: true });
+  }, [loc.pathname]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer((d) => { if (d) menuBtn.current?.focus(); return false; }); };
     window.addEventListener('keydown', onKey);
@@ -108,6 +119,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
 
   return (
     <>
+      <span ref={topRef} tabIndex={-1} className="focus-start" />
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <div className={`shell${collapsed ? ' collapsed' : ''}${drawer ? ' drawer-open' : ''}`}>
         <aside className="sidebar" id="menu-principal" aria-label="Menu principal">

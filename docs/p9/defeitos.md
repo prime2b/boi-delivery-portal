@@ -25,3 +25,4 @@ O gate exige zero Crítico e zero Alto em aberto.
 | D8 | Baixo | Todas as telas | Sonda de `eval` do zod aparecia como violação da CSP no console | Corrigido: `z.config({ jitless: true })` |
 | D9 | Baixo | Login (mobile) | LCP 3,5 s: imagem de 1400 px também no celular | Corrigido: versão de 800 px por `srcset` e prioridade alta; visual inalterado |
 | D11 | Baixo | Login (mobile) | Bundle inicial de 938 KB carregava todas as telas do portal | Corrigido: 20 telas sob demanda (`lazy`); inicial 790 KB (239 KB comprimido); regressão E2E P1–P9 |
+| D12 | Médio | Todas as telas (teclado) | Logo após o login, o primeiro Tab pulava "Pular para o conteúdo" e o menu inteiro (o foco ficava onde estava o botão Entrar) | Corrigido: ao montar o layout com o foco perdido, ele volta ao início da página; ao trocar de página com o foco perdido, vai para o conteúdo. Teste `tests/e2e/p9-a11y.cjs` |
