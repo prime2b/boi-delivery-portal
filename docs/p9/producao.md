@@ -22,7 +22,7 @@
 2. **Chaves dos provedores:**
    - `VITE_GOOGLE_MAPS_BROWSER_KEY`: copiada do Netlify da homologação para o de produção em 12/12/2026, com novo deploy. Verificado: a Maps JavaScript API carrega com a origem de produção. Se a chave tiver restrição por site no Google Cloud, ela já aceita os dois domínios; se não tiver, convém restringir aos dois.
    - `OPENAI_API_KEY`, `GEMINI_API_KEY` e `GOOGLE_MAPS_API_KEY`: não dá para copiar da homologação (a API devolve só o hash SHA-256). O responsável cadastrou as três em produção em 12/12/2026. Comparação de hashes, sem ler os valores: Gemini e Google Maps **idênticas** às da homologação (já validadas lá); OpenAI **diferente** (chave nova). Falta testar a conexão da OpenAI com "Testar conexões" em `/admin/configuracoes`, que exige o primeiro superadmin.
-3. **Primeiro superadmin:** e-mail de quem vai administrar a rede, para o convite (`scripts/bootstrap-superadmin.mjs`). O MFA é exigido no primeiro acesso ao painel.
+3. ~~**Primeiro superadmin**~~: convite enviado em 12/12/2026 para o e-mail indicado pelo responsável (`scripts/bootstrap-superadmin.mjs`), aceito pelo Auth via SMTP da Hostinger (primeiro envio real em produção). Vínculo de superadmin **pendente** até o aceite; o convite expira em 19/12/2026. O MFA é exigido no primeiro acesso ao painel. Depois disso, usar "Testar conexões" em `/admin/configuracoes` para validar a chave nova da OpenAI.
 4. **Deploy contínuo (opcional):** ligar o repositório ao projeto `boi-delivery-portal` na Netlify, numa branch própria de produção. Hoje o deploy é manual, por cópia limpa.
 5. **Domínio próprio (opcional):** se usar um subdomínio de boidelivery.com.br, atualizar `site_url`, redirects, `APP_SITE_URL`/`APP_ALLOWED_ORIGINS` e a restrição da chave do Maps.
 
