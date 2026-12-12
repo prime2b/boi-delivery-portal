@@ -88,7 +88,7 @@ Branch `claude/p6`. Plano: `docs/p6/plano.md`. Decisões: ADR-0010. Resultado: `
 - [x] Edge Function `places` (adaptador Google Places API (New) sem SDK): busca, ficha e roteiro de abordagem pelo Boi IA; escopo conferido com o JWT antes de qualquer custo
 - [x] Portal `/portal/oportunidades` e painel (`/admin/mapa`, área em `/admin/territorios`)
 - [x] Testes: pgTAP 62/62 · API 8/8 · unit 3/3 · E2E P6 9/9 (9 telas, axe sem violações, 360 px sem rolagem) — provedores falsos
-- [ ] **Autorização de custo do Google** (projeto com faturamento, chaves) e validação com dados reais na homologação
+- [x] Custo do Google autorizado (o responsável criou o projeto com faturamento e as chaves). Validação real na homologação: **7/7** depois de corrigir a CSP (`0e06d0d`); cerca de US$ 0,13 por execução; mapa deixado desligado
 - [x] Homologação com o mapa desligado: migrations, função `places`, front, paridade 14/14 e roteiro 13/13 (`docs/p6/validacao-hml.md`)
 - [ ] **Aprovação do responsável**
 

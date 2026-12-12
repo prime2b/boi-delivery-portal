@@ -31,6 +31,25 @@ Publicação autorizada pelo responsável em 12/12/2026 ("prossiga"). O **uso pa
 ## Achado e correção
 No login com MFA pela automação, o Supabase recusou a verificação com "Challenge and verify IP addresses mismatch.": o proxy deste ambiente de testes troca o IP de saída entre requisições. Um usuário real só veria isso se trocasse de rede no meio da verificação (por exemplo, Wi-Fi → 4G), mas a mensagem aparecia em inglês. Agora aparece "Sua conexão mudou durante a verificação. Digite o código atual e tente de novo." (cada envio cria um desafio novo, então tentar de novo resolve). Coberto por teste unitário. O roteiro passou a repetir a verificação quando isso acontece.
 
+## Validação com o Google real (12/12/2026)
+O responsável criou o projeto no Google Cloud com faturamento e cadastrou as duas chaves: `GOOGLE_MAPS_API_KEY` nos Secrets do Supabase e `VITE_GOOGLE_MAPS_BROWSER_KEY` na Netlify, restrita ao domínio. O mapa foi ligado só durante o roteiro, com preços de US$ 0,035 por busca e US$ 0,02 por ficha.
+
+**Achado e correção.** Na primeira execução (6/8), a CSP (`script-src 'self'`) bloqueou o script do Google Maps no navegador. O `netlify.toml` passou a liberar só os domínios do Google Maps (`*.googleapis.com`, `maps.gstatic.com`, `*.ggpht.com` e as imagens e conexões necessárias), sem `'unsafe-eval'` (commit `0e06d0d`). Conferi a CSP nova no cabeçalho publicado.
+
+**Execução final: 7/7**
+| Passo | Resultado |
+|---|---|
+| Segredo do servidor e chave de navegador presentes (a chave aparece no JS publicado, como é esperado de uma chave de navegador) | ok |
+| Busca "açougues", centro de Campinas, raio de 3 km | 16 a 17 resultados no raio; os que caíram fora foram descartados |
+| Ficha com telefone, horário e status | ok |
+| O banco guardou só os IDs dos lugares, sem nome, endereço nem avaliação | ok |
+| Custo registrado: US$ 0,035 por busca e US$ 0,02 por ficha | ok |
+| Navegador: o mapa carregou com os marcadores e o círculo do território; a ficha mostrou a fonte, o horário da consulta e "Parceria: desconhecida" | ok |
+| Roteiro de abordagem do Boi IA, marcado como rascunho para revisar e sem preços inventados | ok |
+
+Custo interno registrado: cerca de US$ 0,13 por execução (duas execuções), a preço cheio. Deve cair na cota gratuita mensal do Google. **Ao final, o mapa voltou a ficar desligado**, com preços 0, orçamento de US$ 50 e limite diário de 100. Os dados `[TESTE P6]` foram removidos; o histórico de uso foi mantido. Capturas ficam fora do git porque mostram dados do Google.
+
 ## Pendente
-- Autorização do uso pago do Google e cadastro das chaves (ver `README.md`, "Para o gate"); depois, ligar o mapa com orçamento baixo e validar uma busca real.
 - Aprovação dos gates P6 e P7 pelo responsável.
+- Decidir se o mapa fica ligado na homologação, e com qual orçamento.
+- Recomendado: alerta de orçamento e cota diária no Google Cloud; Map ID próprio (`VITE_GOOGLE_MAPS_MAP_ID`; hoje usa `DEMO_MAP_ID`); incluir o domínio de produção na restrição da chave de navegador quando houver produção.
