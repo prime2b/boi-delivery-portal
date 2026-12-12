@@ -49,7 +49,10 @@ O responsável criou o projeto no Google Cloud com faturamento e cadastrou as du
 
 Custo interno registrado: cerca de US$ 0,13 por execução (duas execuções), a preço cheio. Deve cair na cota gratuita mensal do Google. **Ao final, o mapa voltou a ficar desligado**, com preços 0, orçamento de US$ 50 e limite diário de 100. Os dados `[TESTE P6]` foram removidos; o histórico de uso foi mantido. Capturas ficam fora do git porque mostram dados do Google.
 
-## Pendente
-- Aprovação dos gates P6 e P7 pelo responsável.
-- Decidir se o mapa fica ligado na homologação, e com qual orçamento.
+## Gate e mapa ligado (12/12/2026)
+- P6 e P7 aprovadas pelo responsável.
+- O responsável pediu orçamento de US$ 2 por dia. Como o portal só tinha teto mensal, entrou o **orçamento diário da rede** (`daily_budget_usd`, horário de Brasília; em branco = sem teto diário), conferido na reserva atômica junto com o mensal e o limite por usuário. Mensagem ao atingir: "Orçamento diário do mapa atingido. Tente amanhã."
+- Homologação: mapa ligado com US$ 0,035 por busca, US$ 0,02 por ficha, teto diário de US$ 2 (cerca de 57 buscas por dia), teto mensal de US$ 62 e limite de 100 consultas por usuário por dia.
+
+## Recomendado
 - Recomendado: alerta de orçamento e cota diária no Google Cloud; Map ID próprio (`VITE_GOOGLE_MAPS_MAP_ID`; hoje usa `DEMO_MAP_ID`); incluir o domínio de produção na restrição da chave de navegador quando houver produção.

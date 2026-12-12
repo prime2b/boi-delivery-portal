@@ -885,14 +885,14 @@ isOneToOne: false
                   ]
                 },"map_settings": {
                   Row: {
-                    "details_price_usd": number,"enabled": boolean,"id": boolean,"monthly_budget_usd": number,"overlap_mode": string,"provider": string,"search_price_usd": number,"updated_at": string,"updated_by": string | null,"user_daily_requests": number
+                    "daily_budget_usd": number | null,"details_price_usd": number,"enabled": boolean,"id": boolean,"monthly_budget_usd": number,"overlap_mode": string,"provider": string,"search_price_usd": number,"updated_at": string,"updated_by": string | null,"user_daily_requests": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "details_price_usd"?: number,"enabled"?: boolean,"id"?: boolean,"monthly_budget_usd"?: number,"overlap_mode"?: string,"provider"?: string,"search_price_usd"?: number,"updated_at"?: string,"updated_by"?: string | null,"user_daily_requests"?: number
+                    "daily_budget_usd"?: number | null,"details_price_usd"?: number,"enabled"?: boolean,"id"?: boolean,"monthly_budget_usd"?: number,"overlap_mode"?: string,"provider"?: string,"search_price_usd"?: number,"updated_at"?: string,"updated_by"?: string | null,"user_daily_requests"?: number
                   }
                   Update: {
-                    "details_price_usd"?: number,"enabled"?: boolean,"id"?: boolean,"monthly_budget_usd"?: number,"overlap_mode"?: string,"provider"?: string,"search_price_usd"?: number,"updated_at"?: string,"updated_by"?: string | null,"user_daily_requests"?: number
+                    "daily_budget_usd"?: number | null,"details_price_usd"?: number,"enabled"?: boolean,"id"?: boolean,"monthly_budget_usd"?: number,"overlap_mode"?: string,"provider"?: string,"search_price_usd"?: number,"updated_at"?: string,"updated_by"?: string | null,"user_daily_requests"?: number
                   }
                   Relationships: [
                     {

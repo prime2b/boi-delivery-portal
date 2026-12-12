@@ -90,7 +90,8 @@ Branch `claude/p6`. Plano: `docs/p6/plano.md`. Decisões: ADR-0010. Resultado: `
 - [x] Testes: pgTAP 62/62 · API 8/8 · unit 3/3 · E2E P6 9/9 (9 telas, axe sem violações, 360 px sem rolagem) — provedores falsos
 - [x] Custo do Google autorizado (o responsável criou o projeto com faturamento e as chaves). Validação real na homologação: **7/7** depois de corrigir a CSP (`0e06d0d`); cerca de US$ 0,13 por execução; mapa deixado desligado
 - [x] Homologação com o mapa desligado: migrations, função `places`, front, paridade 14/14 e roteiro 13/13 (`docs/p6/validacao-hml.md`)
-- [ ] **Aprovação do responsável**
+- [x] **Aprovado pelo responsável em 12/12/2026.**
+- [x] Orçamento diário da rede (pedido do responsável: US$ 2 por dia): migration `mapa_orcamento_diario`, campo no painel, pgTAP 411/411. Mapa ligado na homologação com teto diário de US$ 2
 
 ## P7 — Sugestões (autorizada em 11/12/2026, em paralelo à P6)
 Branch `claude/p6` (commits próprios). Plano: `docs/p7/plano.md`. Resultado: `docs/p7/README.md`.
@@ -98,4 +99,4 @@ Branch `claude/p6` (commits próprios). Plano: `docs/p7/plano.md`. Resultado: `d
 - [x] Portal `/portal/sugestoes` (enviar, acompanhar, complementar) e painel `/admin/sugestoes` (fila, triagem, status com justificativa, categorias)
 - [x] Testes: pgTAP 47/47 · API 4/4 · E2E P7 8/8 (7 telas, axe sem violações, 360 px sem rolagem)
 - [x] Homologação: migration, front e roteiro (`docs/p6/validacao-hml.md`)
-- [ ] **Aprovação do responsável**
+- [x] **Aprovado pelo responsável em 12/12/2026.**

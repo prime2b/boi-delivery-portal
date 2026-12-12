@@ -31,7 +31,7 @@ export default function AdminMapa() {
   );
 }
 
-type Settings = { enabled: boolean; search_price_usd: number; details_price_usd: number; monthly_budget_usd: number; user_daily_requests: number;
+type Settings = { enabled: boolean; search_price_usd: number; details_price_usd: number; monthly_budget_usd: number; daily_budget_usd: number | string | null; user_daily_requests: number;
   overlap_mode: 'independent' | 'flag_shared'; updated_at: string };
 
 function Config() {
@@ -50,15 +50,16 @@ function ConfigForm({ initial, saved, onChange, onSaved }: { initial: Settings; 
   const save = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from('map_settings').update({ enabled: s.enabled, search_price_usd: Number(s.search_price_usd), details_price_usd: Number(s.details_price_usd),
-        monthly_budget_usd: Number(s.monthly_budget_usd), user_daily_requests: Number(s.user_daily_requests), overlap_mode: s.overlap_mode }).eq('id', true);
+        monthly_budget_usd: Number(s.monthly_budget_usd),
+        daily_budget_usd: s.daily_budget_usd === null || String(s.daily_budget_usd).trim() === '' ? null : Number(s.daily_budget_usd), user_daily_requests: Number(s.user_daily_requests), overlap_mode: s.overlap_mode }).eq('id', true);
       if (error) throw error;
     },
     onSuccess: onSaved,
   });
-  const num = (k: 'search_price_usd' | 'details_price_usd' | 'monthly_budget_usd' | 'user_daily_requests', label: string, props: { min: number; max?: number; step?: number }, hint?: string) => (
+  const num = (k: 'search_price_usd' | 'details_price_usd' | 'monthly_budget_usd' | 'daily_budget_usd' | 'user_daily_requests', label: string, props: { min: number; max?: number; step?: number }, hint?: string) => (
     <div className="field">
       <label htmlFor={`mp-${k}`}>{label}</label>
-      <input id={`mp-${k}`} type="number" className="input" {...props} value={String(s[k])} onChange={(e) => set(k, e.target.value as never)} aria-describedby={hint ? `mp-${k}-h` : undefined} />
+      <input id={`mp-${k}`} type="number" className="input" {...props} value={s[k] === null ? '' : String(s[k])} onChange={(e) => set(k, e.target.value as never)} aria-describedby={hint ? `mp-${k}-h` : undefined} />
       {hint && <span id={`mp-${k}-h`} className="hint">{hint}</span>}
     </div>
   );
@@ -75,6 +76,7 @@ function ConfigForm({ initial, saved, onChange, onSaved }: { initial: Settings; 
         {num('search_price_usd', 'Preço por busca (US$)', { min: 0, step: 0.0001 }, 'Text Search Enterprise: US$ 35 por 1.000 = 0,035. Confira a tabela oficial do Google.')}
         {num('details_price_usd', 'Preço por ficha (US$)', { min: 0, step: 0.0001 }, 'Place Details Enterprise: US$ 20 por 1.000 = 0,02.')}
         {num('monthly_budget_usd', 'Orçamento mensal (US$)', { min: 0, step: 0.01 }, 'Ao atingir, novas consultas são recusadas até o mês seguinte. Conta o preço cheio, sem descontar a cota gratuita.')}
+        {num('daily_budget_usd', 'Orçamento diário da rede (US$)', { min: 0, step: 0.01 }, 'Teto de gasto por dia (horário de Brasília). Deixe em branco para não ter teto diário.')}
         {num('user_daily_requests', 'Consultas por usuário por dia', { min: 1, max: 2000 })}
       </div>
 

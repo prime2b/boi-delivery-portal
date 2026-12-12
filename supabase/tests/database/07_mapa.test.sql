@@ -79,10 +79,10 @@ select is((select count(*)::int from map_categories where active), 3, 'franquead
 
 select pg_temp.act_as('00000000-0000-0000-0006-0000000000a1', 'aal2');
 select throws_ok($$ update map_settings set enabled = true $$, '22023', null, 'não liga o mapa sem informar os preços');
-select lives_ok($$ update map_settings set search_price_usd = 0.035, details_price_usd = 0.02, monthly_budget_usd = 0.06, user_daily_requests = 2, enabled = true $$,
+select lives_ok($$ update map_settings set search_price_usd = 0.035, details_price_usd = 0.02, monthly_budget_usd = 0.06, daily_budget_usd = 2, user_daily_requests = 2, enabled = true $$,
   'superadmin liga o mapa com preços, orçamento e limite');
 reset role;
-update map_settings set monthly_budget_usd = 1000;
+update map_settings set monthly_budget_usd = 1000, daily_budget_usd = null;
 set local role authenticated;
 select pg_temp.act_as('00000000-0000-0000-0006-0000000000a1', 'aal2');
 select is((select updated_by from map_settings), '00000000-0000-0000-0006-0000000000a1'::uuid, 'quem alterou fica registrado');
@@ -103,6 +103,12 @@ select is((select cost_usd from map_usage_events where id = (select id from ev w
 select throws_ok($$ select map_reserve('00000000-0000-0000-0006-0000000000b2', 'search', null, null, 'c3') $$, 'P0001', 'Orçamento mensal do mapa atingido',
   'orçamento mensal barra a próxima busca (0,035 + 0,035 > 0,06)');
 update map_settings set monthly_budget_usd = 50;
+-- Teto diário relativo ao gasto já existente hoje.
+update map_settings set daily_budget_usd = 0.01 + (select coalesce(sum(case when status = 'reserved' then estimated_cost_usd else cost_usd end), 0) from map_usage_events
+  where created_at >= (date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo'));
+select throws_ok($$ select map_reserve('00000000-0000-0000-0006-0000000000b2', 'search', null, null, 'c3d') $$, 'P0001', 'Orçamento diário do mapa atingido. Tente amanhã.',
+  'orçamento diário barra a busca que passaria do teto (gasto do dia + 0,035 > teto)');
+update map_settings set daily_budget_usd = null;
 insert into ev values ('r3', map_reserve('00000000-0000-0000-0006-0000000000b2', 'details', null, null, 'c4'));
 select throws_ok($$ select map_reserve('00000000-0000-0000-0006-0000000000b2', 'details', null, null, 'c5') $$, 'P0001', 'Limite diário de consultas ao mapa atingido',
   'limite diário por usuário (falhas não contam; reservas abertas contam)');
