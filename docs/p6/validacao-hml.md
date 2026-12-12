@@ -55,4 +55,4 @@ Custo interno registrado: cerca de US$ 0,13 por execução (duas execuções), a
 - Homologação: mapa ligado com US$ 0,035 por busca, US$ 0,02 por ficha, teto diário de US$ 2 (cerca de 57 buscas por dia), teto mensal de US$ 62 e limite de 100 consultas por usuário por dia.
 
 ## Recomendado
-- Recomendado: alerta de orçamento e cota diária no Google Cloud; Map ID próprio (`VITE_GOOGLE_MAPS_MAP_ID`; hoje usa `DEMO_MAP_ID`); incluir o domínio de produção na restrição da chave de navegador quando houver produção.
+- Alerta de orçamento e cota diária no Google Cloud; Map ID próprio (`VITE_GOOGLE_MAPS_MAP_ID`; hoje usa `DEMO_MAP_ID`); incluir o domínio de produção na restrição da chave de navegador quando houver produção.
