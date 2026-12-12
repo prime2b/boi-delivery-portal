@@ -1,0 +1,38 @@
+# Produção (autorizada em 12/12/2026: itens 1 a 3 do Bloco C)
+
+| Item | Valor |
+|---|---|
+| Supabase | projeto `boi-delivery-portal-prod`, ref `khhjhhorzcmjbdzfbjsi`, sa-east-1 (São Paulo), organização Prime2B (Pro), compute Micro (≈ US$ 10/mês) |
+| Front | Netlify, equipe "Prime2B Dev.", projeto `boi-delivery-portal`: https://boi-delivery-portal.netlify.app |
+| Código publicado | commit `5c9978a` (branch `claude/p9`), enviado por cópia limpa (`git archive`, sem arquivos locais ignorados) |
+| Senha do banco | gerada aleatoriamente, não registrada no repositório; redefinir no painel se for necessária |
+
+## Feito e verificado
+
+- **Banco:** 29 migrations aplicadas (`scripts/cloud-migrate.mjs`); paridade de segurança local × produção **14/14**. Só dados de referência das migrations, sem seed nem dados de teste: 0 usuários, 0 franquias.
+- **Módulos pagos desligados:** Boi IA, Studio, Mapa e a automação editorial (Conecta e Marketing) com `enabled = false`. Agendamentos ativos (publicar agendados, retenção do Boi IA e `editorial-tick`, que não faz nada enquanto a automação estiver desligada).
+- **Auth:** cadastro público desligado; senha ≥ 10 com maiúscula, minúscula e número; MFA TOTP; modelos de convite e recuperação em pt-BR; `site_url` e redirects **só** para o domínio de produção (sem localhost).
+- **Edge Functions:** as 9 funções publicadas; todas respondem 401 sem login. Secrets: `APP_SITE_URL`, `APP_ALLOWED_ORIGINS` e `EDITORIAL_WORKER_SECRET` (gerado na sessão, sem passar pelo chat); Vault com `editorial_worker_url` e `editorial_worker_secret`.
+- **Front:** `/login`, `/portal` e `/convite` respondem 200; manifesto `application/manifest+json`; CSP, HSTS, X-Frame-Options DENY, nosniff, noindex. O bundle aponta só para o projeto de produção, sem chave secreta (a única ocorrência de `sb_secret_` é o código da biblioteca que reconhece o prefixo).
+- **Negativas:** anônimo lendo `franchises` → permissão negada; cadastro público → 422.
+
+## Pendências que dependem do responsável (feitas no painel, nunca pelo chat)
+
+1. **SMTP do Auth** (Supabase → Authentication → Emails → SMTP): host `smtp.hostinger.com`, porta 465, usuário e remetente `nao-responda@boidelivery.com.br`, nome "Portal do Franqueado Boi Delivery" e **a senha da caixa**. Sem isso, convites e recuperação de senha não saem (o e-mail padrão da Supabase só envia para membros da organização, 2 por hora). Depois, subir o limite de envio para 60/hora.
+2. **Chaves dos provedores** (Supabase → Edge Functions → Secrets), só quando cada módulo for ligado: `OPENAI_API_KEY` (Boi IA e automação), `GEMINI_API_KEY` (Studio), `GOOGLE_MAPS_API_KEY` (Mapa). Na Netlify, `VITE_GOOGLE_MAPS_BROWSER_KEY` restrita ao domínio de produção.
+3. **Primeiro superadmin:** e-mail de quem vai administrar a rede, para o convite (`scripts/bootstrap-superadmin.mjs`). O MFA é exigido no primeiro acesso ao painel.
+4. **Deploy contínuo (opcional):** ligar o repositório ao projeto `boi-delivery-portal` na Netlify, numa branch própria de produção. Hoje o deploy é manual, por cópia limpa.
+5. **Domínio próprio (opcional):** se usar um subdomínio de boidelivery.com.br, atualizar `site_url`, redirects, `APP_SITE_URL`/`APP_ALLOWED_ORIGINS` e a restrição da chave do Maps.
+
+## Backup em produção
+
+- Backup diário físico incluído no plano. **PITR:** US$ 100/mês (7 dias), US$ 200 (14) ou US$ 400 (28), e exige compute Small (US$ 15/mês, em vez de US$ 10). Aguarda confirmação do valor.
+- **Arquivos do Storage:** `scripts/storage-backup.mjs` copia todos os buckets de forma incremental, com manifesto. Testado localmente: 2 objetos em pastas aninhadas, segunda execução pulou os já copiados, conteúdo idêntico. Falta definir **onde** a cópia fica e **quem** a agenda (ex.: tarefa diária num servidor ou CI, com a chave secreta no cofre dele).
+- **Teste de restauração na nuvem** (projeto descartável): ver `docs/p9/backup.md`.
+
+## Rollback
+
+- Front: Netlify → Deploys → publicar o deploy anterior (sem build).
+- Funções: `supabase functions deploy <nome>` a partir do commit anterior.
+- Banco: as migrations são aditivas. Em desastre, restaurar o backup diário (afeta o projeto inteiro).
+- Módulos: desligar em `/admin/configuracoes` ou por SQL (ver `docs/runbook.md`).

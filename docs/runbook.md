@@ -48,6 +48,7 @@ Equivalente em SQL (emergência, pelo SQL Editor): `update ai_settings set enabl
 - Restaurar: painel do Supabase → Database → Backups → escolher o ponto. Afeta o projeto inteiro.
 - Teste de restauração: ver `docs/p9/backup.md` (feito localmente: dump de dados + migrations, diferença zero; na nuvem, recomendado restaurar num projeto descartável).
 - Fora do dump do banco: segredos do Vault, segredos das Edge Functions e arquivos do Storage. Manter inventário e cópia própria.
+- Cópia dos arquivos do Storage: `SUPABASE_URL=... SUPABASE_SECRET_KEY=... node scripts/storage-backup.mjs <destino>` (incremental, com `manifest.json`). Restaurar: reenviar os arquivos com o mesmo caminho em cada bucket.
 
 ## 6. Agendamentos (pg_cron)
 
