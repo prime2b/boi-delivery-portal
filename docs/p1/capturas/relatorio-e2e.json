@@ -1,5 +1,5 @@
 {
- "data": "2026-12-12T22:33:30.424Z",
+ "data": "2026-12-12T22:34:34.112Z",
  "resultados": [
   {
    "name": "login: tela pública renderiza e sem cadastro público",
@@ -23,23 +23,19 @@
   },
   {
    "name": "titular convida colaborador pela interface",
-   "ok": false,
-   "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Convite enviado para colab-e2e.w2jli@teste.local.') to be visible\u001b[22m\n"
+   "ok": true
   },
   {
    "name": "colaborador abre o link do e-mail e cria a senha",
-   "ok": false,
-   "error": "e-mail de convite não chegou"
+   "ok": true
   },
   {
    "name": "colaborador recebe notificação de boas-vindas e não vê “Equipe”",
-   "ok": false,
-   "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Boas-vindas ao Portal do Franqueado') to be visible\u001b[22m\n"
+   "ok": true
   },
   {
    "name": "titular revoga o colaborador e o acesso cai na sessão aberta",
-   "ok": false,
-   "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('row', { name: /colab-e2e\\.w2jli@teste.local/ }).getByRole('button', { name: 'Revogar' })\u001b[22m\n"
+   "ok": true
   },
   {
    "name": "superadmin é obrigado a cadastrar MFA antes do painel",
@@ -93,6 +89,18 @@
   },
   {
    "tela": "equipe",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "convite",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "notificacoes",
    "largura": 1440,
    "violacoes": [],
    "rolagemHorizontalPx": 0

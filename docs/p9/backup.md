@@ -23,7 +23,7 @@ Objetivo: provar que um dump lógico dos dados, aplicado sobre a estrutura recri
 3. `supabase db reset`: base apagada e recriada só pelas migrations.
 4. `truncate` de todas as tabelas, seguido de `pg_restore --data-only --disable-triggers` (usuário `supabase_admin`; as FKs circulares documentos↔versões, posts↔versões e outras exigem `--disable-triggers`).
 5. Nova contagem: **122 tabelas, 2.857 linhas; diferença zero** em relação ao passo 1.
-6. Segredos do Vault recriados (não fazem parte do dump, de propósito) e E2E P1 e P9 rodados sobre a base restaurada (resultado em `docs/progress.md`).
+6. Segredos do Vault recriados (não fazem parte do dump, de propósito) e E2E rodados sobre a base restaurada: **P1 18/18 e P9 8/8**.
 
 Lições:
 - Um dump só de `public` não restaura: as funções dependem de `authz`, e as políticas, de `auth` e `storage`. Sempre incluir os quatro schemas.

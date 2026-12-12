@@ -122,5 +122,6 @@ Branch `claude/p9`. Plano: `docs/p9/plano.md`. Defeitos: `docs/p9/defeitos.md`.
 - [x] Preço zerado não conta como definido (D10): migration `20261218150000` aplicada na homologação, paridade 14/14
 - [x] Acessibilidade 768/1024 e teclado (`tests/e2e/p9-a11y.cjs`): 68 telas (portal e painel) sem violações do axe nem rolagem; fluxo só com teclado (login, pular para o conteúdo, busca, documento, preferência) ok após corrigir D12
 - [x] Custos (`docs/p9/custos.md`): consumo real ≈ US$ 1,14 na homologação; projeção e tetos
-- [x] Backup e restauração (`docs/p9/backup.md`): homologação com backup diário (3 concluídos), sem PITR; restauração local com diferença zero (122 tabelas, 2.857 linhas)
+- [x] Backup e restauração (`docs/p9/backup.md`): homologação com backup diário (3 concluídos), sem PITR; restauração local com diferença zero (122 tabelas, 2.857 linhas), E2E P1 e P9 ok sobre a base restaurada
+- [x] Base zerada de novo: pgTAP 524/524 · unit 59/59 · lint e typecheck limpos
 - [ ] Bloco C — depende de autorização do responsável
