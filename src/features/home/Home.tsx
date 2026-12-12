@@ -64,7 +64,8 @@ export default function Home() {
         <p className="muted">{franchise?.franchise_name ?? 'Franqueadora'} · {franchise?.role_name ?? auth.active[0]?.role_name}</p>
       </div>
 
-      {banners.isPending ? <div className="card"><LoadingRows rows={2} label="Carregando destaques" /></div>
+      {/* Sem espaço reservado durante o carregamento: a rede pode não ter banner, e o cartão de carregamento sumindo empurrava a página (CLS). */}
+      {banners.isPending ? null
         : banners.error ? <div className="card"><StateBox kind="error" title="Destaques indisponíveis" text="Não foi possível carregar os destaques agora." action={<button className="btn btn-secondary" onClick={() => banners.refetch()}>Tentar novamente</button>} /></div>
         : hero ? <BannerHero b={hero} /> : null}
 

@@ -14,3 +14,12 @@ O gate exige zero Crítico e zero Alto em aberto.
 ## Observações (não são defeitos do software)
 
 - **Brand Kit sem versão publicada na homologação.** Exportações do Studio e campanhas da automação dependem de um Brand Kit publicado. Precisa de decisão de conteúdo (Bloco C).
+
+## Desempenho e acessibilidade (Lighthouse na homologação)
+
+| # | Severidade | Onde | Defeito | Situação |
+|---|---|---|---|---|
+| D6 | Médio | Home (mobile) | CLS 0,16: o cartão "Carregando destaques" sumia quando a rede não tem banner e a página subia | Corrigido: sem espaço reservado durante o carregamento |
+| D7 | Baixo | Estados vazio/erro (todas as telas) | Título do estado era `h3` logo após o `h1` (ordem de títulos) | Corrigido: `h2` com o mesmo visual |
+| D8 | Baixo | Todas as telas | Sonda de `eval` do zod aparecia como violação da CSP no console | Corrigido: `z.config({ jitless: true })` |
+| D9 | Baixo | Login (mobile) | LCP 3,5 s: imagem de 1400 px também no celular | Corrigido: versão de 800 px por `srcset` e prioridade alta; visual inalterado |

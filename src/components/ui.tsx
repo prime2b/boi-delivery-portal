@@ -39,7 +39,7 @@ export function StateBox({ kind, title, text, action }: { kind: 'empty' | 'error
   return (
     <div className="state" role={kind === 'error' ? 'alert' : undefined}>
       <div className="state-icon"><Icon size={26} aria-hidden="true" /></div>
-      <h3>{title}</h3>
+      <h2 className="state-title">{title}</h2>
       <p className="muted small" style={{ maxWidth: 440 }}>{text}</p>
       {action}
     </div>

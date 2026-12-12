@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import logoBranco from '../../assets/logo-branco.webp';
 import logoVermelho from '../../assets/logo-vermelho.webp';
 import hero from '../../assets/login-hero.webp';
+import heroSmall from '../../assets/login-hero-800.webp';
 import '../../styles/login.css';
 
 function Star({ className }: { className: string }) {
@@ -17,7 +18,7 @@ export default function AuthLayout({ title, subtitle, children, footer }: { titl
   return (
     <div className="lg">
       <section className="lg-visual" aria-label="Boi Delivery">
-        <img className="lg-visual__img" src={hero} alt="Mascote do Boi Delivery acenando em uma moto de entrega" />
+        <img className="lg-visual__img" src={hero} srcSet={`${heroSmall} 800w, ${hero} 1400w`} sizes="(max-width: 1023px) 100vw, 50vw" width={1400} height={1235} fetchPriority="high" alt="Mascote do Boi Delivery acenando em uma moto de entrega" />
         <Star className="lg-star lg-star--1" /><Star className="lg-star lg-star--2" /><Star className="lg-star lg-star--3" />
         <div className="lg-top lg-in">
           <img src={logoBranco} alt="Boi Delivery" />
