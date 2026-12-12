@@ -34,7 +34,7 @@ export default function DocumentoDetalhe() {
     mutationFn: async () => { const { error } = await supabase.rpc('confirm_document_read', { p_version: doc.data!.version!.id }); if (error) throw error; },
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['doc-read'] }); await qc.invalidateQueries({ queryKey: ['my-document-reads'] }); },
   });
-  const dl = useMutation({ mutationFn: () => downloadPrivate('documents', doc.data!.version!.storage_path, doc.data!.version!.file_name) });
+  const dl = useMutation({ mutationFn: () => downloadPrivate('documents', doc.data!.version!.storage_path, doc.data!.version!.file_name, { type: 'document_version', id: doc.data!.version!.id }) });
 
   if (doc.isPending) return <div className="card"><LoadingRows /></div>;
   if (doc.error) return <div className="card"><StateBox kind="error" title="Não foi possível carregar" text="Tente novamente em instantes." /></div>;

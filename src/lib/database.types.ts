@@ -537,6 +537,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"download_events": {
+                  Row: {
+                    "content_id": string,"content_type": string,"created_at": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_id": string,"content_type": string,"created_at"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "content_id"?: string,"content_type"?: string,"created_at"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "download_events_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"editorial_configs": {
                   Row: {
                     "audience": NonNullable<Json>,"campaign_audience_type": string | null,"enabled": boolean,"instructions": string | null,"kind": string,"monthly_budget_usd": number,"run_time": string,"template_ids": (string)[],"themes": (string)[],"tone": string | null,"updated_at": string,"updated_by": string | null,"weekdays": (number)[],"weekly_limit": number
@@ -1069,6 +1089,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "memberships_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_deliveries": {
+                  Row: {
+                    "category": string,"channel": string,"created_at": string,"detail": string | null,"event_key": string,"id": number,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"channel"?: string,"created_at"?: string,"detail"?: string | null,"event_key": string,"id"?: never,"status": string,"user_id": string
+                  }
+                  Update: {
+                    "category"?: string,"channel"?: string,"created_at"?: string,"detail"?: string | null,"event_key"?: string,"id"?: never,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_deliveries_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_preferences": {
+                  Row: {
+                    "category": string,"inbox_enabled": boolean,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"inbox_enabled"?: boolean,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "category"?: string,"inbox_enabled"?: boolean,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_preferences_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -2101,6 +2161,11 @@ isOneToOne: false
 "add_ticket_attachment":
 { Args: { "p_file_name": string,"p_internal"?: boolean,"p_mime": string,"p_path": string,"p_size": number,"p_ticket": string }; Returns: string
                            },
+"admin_notification_history":
+{ Args: { "p_days"?: number }; Returns: {
+              "category": string,"delivered": number,"event_key": string,"first_at": string,"read": number,"skipped": number,"title": string
+            }[]
+                           },
 "admin_suggestion_internal":
 { Args: { "p_suggestion": string }; Returns: {
               "assignee_id": string,"priority": string
@@ -2110,6 +2175,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "assignee_id": string,"assignee_name": string,"author_id": string,"author_name": string,"category_id": string,"created_at": string,"franchise_id": string,"franchise_name": string,"id": string,"number": number,"priority": string,"status": string,"status_changed_at": string,"title": string,"updated_at": string
             }[]
+                           },
+"admin_usage_report":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "ai_feedback_summary":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -2264,6 +2332,11 @@ isOneToOne: false
 "find_user_id_by_email":
 { Args: { "p_email": string }; Returns: string
                            },
+"global_search":
+{ Args: { "p_area"?: string,"p_q": string }; Returns: {
+              "id": string,"kind": string,"link": string,"snippet": string,"title": string
+            }[]
+                           },
 "list_members":
 { Args: { "p_franchise"?: string }; Returns: {
               "activated_at": string,"can_manage": boolean,"created_at": string,"email": string,"franchise_id": string,"franchise_name": string,"full_name": string,"invitation_expires_at": string,"invitation_status": string,"membership_id": string,"role_key": string,"role_name": string,"role_scope": string,"status": string,"user_id": string
@@ -2332,6 +2405,9 @@ isOneToOne: false
               "franchise_id": string,"franchise_name": string,"membership_id": string,"permissions": (string)[],"region_id": string,"role_key": string,"role_name": string,"role_scope": string,"status": string
             }[]
                            },
+"notification_category":
+{ Args: { "p_event_key": string }; Returns: string
+                           },
 "onboarding_assignments_summary":
 { Args: Record<PropertyKey, never>; Returns: {
               "assignment_id": string,"awaiting_validation": number,"franchise_id": string,"franchise_name": string,"overdue": number,"required_done": number,"required_total": number,"start_date": string,"status": string,"template_name": string,"version": number
@@ -2341,6 +2417,9 @@ isOneToOne: false
 { Args: { "p_assignment": string }; Returns: {
               "completed_at": string,"description": string,"due_date": string,"evidence_name": string,"link_id": string,"link_type": string,"needs_evidence": boolean,"note": string,"phase": string,"required": boolean,"review_note": string,"status": string,"step_id": string,"step_position": number,"title": string
             }[]
+                           },
+"platform_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "publish_brand_kit":
 { Args: { "p_id": string }; Returns: number
@@ -2389,6 +2468,9 @@ isOneToOne: false
                            },
 "save_lesson_progress":
 { Args: { "p_completed"?: boolean,"p_lesson": string,"p_seconds": number }; Returns: undefined
+                           },
+"search_norm":
+{ Args: { "t": string }; Returns: string
                            },
 "set_course_status":
 { Args: { "p_course": string,"p_status": string }; Returns: undefined

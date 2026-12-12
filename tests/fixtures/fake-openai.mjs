@@ -85,6 +85,7 @@ const server = http.createServer(async (req, res) => {
   const body = raw ? JSON.parse(raw) : {};
   if (req.url === '/__ultima-requisicao') { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(lastChat)); return; }
   if (!String(req.headers.authorization ?? '').startsWith('Bearer ')) { res.writeHead(401).end(); return; }
+  if (req.method === 'GET' && req.url === '/v1/models') { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ object: 'list', data: [{ id: 'modelo-falso', object: 'model' }] })); return; }
   if (req.url === '/v1/embeddings') {
     const input = Array.isArray(body.input) ? body.input : [body.input];
     const data = input.map((t, index) => ({ index, embedding: embedText(String(t)) }));

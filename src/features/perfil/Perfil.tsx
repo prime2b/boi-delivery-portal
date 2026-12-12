@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
 import { friendlyError } from '../../lib/errors';
 import { Alert, FieldError, PageHead, StatusBadge } from '../../components/ui';
+import PreferenciasNotificacao from './PreferenciasNotificacao';
 
 const schema = z.object({
   full_name: z.string().trim().min(2, 'Informe seu nome.').max(120),
@@ -64,6 +65,7 @@ export default function Perfil() {
               : <p className="small muted">Não configurada.{auth.isNetwork ? ' Obrigatória para a equipe da franqueadora.' : ' Opcional para franqueados.'}</p>}
             {(!factors.data || factors.data.length === 0) && <Link to="/mfa" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }}>Configurar agora</Link>}
           </section>
+          <PreferenciasNotificacao uid={uid} />
         </div>
       </div>
     </>

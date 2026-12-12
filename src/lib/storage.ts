@@ -15,10 +15,13 @@ export async function uploadPrivate(bucket: string, prefix: string, file: File) 
 }
 
 // Download por URL assinada de curta duração (60 s). Nunca expõe URL pública.
-export async function downloadPrivate(bucket: string, path: string, fileName?: string) {
+// `track` registra o download para os relatórios (só aceita conteúdo que o próprio usuário vê); falha no registro
+// não impede o download.
+export async function downloadPrivate(bucket: string, path: string, fileName?: string, track?: { type: 'document_version' | 'campaign_asset'; id: string }) {
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 60, fileName ? { download: fileName } : undefined);
   if (error) throw error;
   window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+  if (track) await supabase.from('download_events').insert({ content_type: track.type, content_id: track.id }).then(() => undefined, () => undefined);
 }
 
 export const fmtSize = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`);

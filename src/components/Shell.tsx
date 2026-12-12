@@ -12,6 +12,7 @@ import icone from '../assets/icone.webp';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { initials } from '../lib/format';
+import GlobalSearch from './GlobalSearch';
 
 type Item = { to: string; label: string; icon: typeof Home; end?: boolean; soon?: string; show?: boolean };
 type Section = { title?: string; items: Item[] };
@@ -90,9 +91,10 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, show: auth.can('tickets.manage') },
       { to: '/admin/sugestoes', label: 'Sugestões', icon: Lightbulb, show: auth.can('suggestions.manage') },
       { to: '/admin/ia', label: 'Boi IA', icon: Sparkles, show: auth.can('ai.configure') },
-      { to: '/admin/em-breve/relatorios', label: 'Relatórios', icon: BarChart3, soon: 'P9' },
+      { to: '/admin/relatorios', label: 'Relatórios', icon: BarChart3, show: auth.can('reports.view') },
+      { to: '/admin/notificacoes', label: 'Notificações', icon: Bell, show: auth.can('audit.read') },
       { to: '/admin/auditoria', label: 'Auditoria', icon: ScrollText, show: auth.can('audit.read') },
-      { to: '/admin/em-breve/configuracoes', label: 'Configurações', icon: Settings, soon: 'P1+' },
+      { to: '/admin/configuracoes', label: 'Configurações', icon: Settings, show: auth.can('settings.manage') },
     ] },
   ];
   const sections = (area === 'admin' ? adminNav : portalNav)
@@ -145,9 +147,10 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
         <div className="main">
           <header className="header">
             <button ref={menuBtn} className="icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Abrir menu" aria-expanded={drawer} aria-controls="menu-principal"><MenuIcon size={22} aria-hidden="true" /></button>
-            <div className="grow small muted" style={{ fontWeight: 600 }}>
+            <div className="small muted header-area" style={{ fontWeight: 600 }}>
               {area === 'admin' ? 'Painel da franqueadora' : primary?.franchise_name ?? 'Portal do Franqueado'}
             </div>
+            <GlobalSearch area={area} />
             <div className="header-right">
               <Link to="/portal/notificacoes" className="icon-btn" aria-label={`Notificações, ${count} não lidas`}>
                 <Bell size={20} aria-hidden="true" />

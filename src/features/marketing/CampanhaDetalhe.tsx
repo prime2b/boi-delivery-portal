@@ -15,7 +15,7 @@ type Asset = { id: string; title: string; format: string | null; storage_path: s
 
 function AssetCard({ a }: { a: Asset }) {
   const preview = useSignedUrl('campaigns', a.mime.startsWith('image/') ? a.storage_path : null);
-  const dl = useMutation({ mutationFn: () => downloadPrivate('campaigns', a.storage_path, a.file_name) });
+  const dl = useMutation({ mutationFn: () => downloadPrivate('campaigns', a.storage_path, a.file_name, { type: 'campaign_asset', id: a.id }) });
   return (
     <article className="card media-card">
       {a.mime.startsWith('image/') ? (preview.data ? <img className="thumb" src={preview.data} alt={`Prévia: ${a.title}`} loading="lazy" /> : <div className="thumb" />)

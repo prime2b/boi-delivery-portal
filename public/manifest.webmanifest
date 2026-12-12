@@ -1,0 +1,17 @@
+{
+  "name": "Portal do Franqueado Boi Delivery",
+  "short_name": "Boi Franqueado",
+  "description": "Comunicação, conteúdo, treinamento e suporte da rede Boi Delivery.",
+  "lang": "pt-BR",
+  "id": "/portal",
+  "start_url": "/portal",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#781215",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

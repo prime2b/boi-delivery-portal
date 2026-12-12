@@ -109,3 +109,10 @@ Branch `claude/p8`. Plano: `docs/p8/plano.md`. Decisões: ADR-0011. Resultado: `
 - [x] Testes: pgTAP 71/71 (482/482 no total) · API 7/7 · unit 21/21 · E2E P8 6/6 (6 telas, axe sem violações, 360 px sem rolagem) — provedor falso
 - [x] Homologação com a automação desligada (autorizada em 12/12/2026): migration, segredo no Vault e nos Secrets, função `editorial-worker`, front e paridade 14/14
 - [x] **Aprovado pelo responsável em 12/12/2026.**
+
+## P9 — Homologação final e release (autorizada em 12/12/2026)
+Branch `claude/p9`. Plano: `docs/p9/plano.md`. Defeitos: `docs/p9/defeitos.md`.
+- [x] Bloco A — Relatórios (`/admin/relatorios`, permissão `reports.view`), Configurações (`/admin/configuracoes` + função `platform-health`), registro de downloads, busca global no cabeçalho (`global_search`, RLS do usuário), preferências de notificação no perfil e histórico de entrega (`/admin/notificacoes`), manifesto do PWA (sem service worker)
+- [x] Testes do Bloco A: pgTAP 41/41 (523/523 no total, base zerada) · API 8/8 (vitest 155/155) · E2E P9 8/8 (10 telas, axe sem violações, 360 px sem rolagem)
+- [ ] Bloco B — regressão E2E P1–P8, segurança, acessibilidade, desempenho, custos, backup/restauração, documentação
+- [ ] Bloco C — depende de autorização do responsável

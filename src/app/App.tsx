@@ -13,10 +13,13 @@ import Perfil from '../features/perfil/Perfil';
 import Equipe from '../features/members/Equipe';
 const Usuarios = lazy(() => import('../features/members/Usuarios'));
 const AdminDashboard = lazy(() => import('../features/admin/AdminDashboard'));
+const AdminRelatorios = lazy(() => import('../features/admin/AdminRelatorios'));
+const AdminConfiguracoes = lazy(() => import('../features/admin/AdminConfiguracoes'));
 const Franquias = lazy(() => import('../features/admin/Franquias'));
 const Territorios = lazy(() => import('../features/admin/Territorios'));
 const Banners = lazy(() => import('../features/admin/Banners'));
 const Auditoria = lazy(() => import('../features/admin/Auditoria'));
+const AdminNotificacoes = lazy(() => import('../features/admin/AdminNotificacoes'));
 const AdminDocumentos = lazy(() => import('../features/admin/content/AdminDocumentos'));
 const AdminDocumento = lazy(() => import('../features/admin/content/AdminDocumento'));
 const AdminMarketing = lazy(() => import('../features/admin/content/AdminMarketing'));
@@ -149,6 +152,9 @@ export default function App() {
                 <Route path="/admin/usuarios" element={<Usuarios />} />
                 <Route path="/admin/home" element={<Banners />} />
                 <Route path="/admin/auditoria" element={<Auditoria />} />
+                <Route path="/admin/notificacoes" element={<AdminNotificacoes />} />
+                <Route path="/admin/relatorios" element={<AdminRelatorios />} />
+                <Route path="/admin/configuracoes" element={<AdminConfiguracoes />} />
                 <Route path="/admin/documentos" element={<AdminDocumentos />} />
                 <Route path="/admin/documentos/:id" element={<AdminDocumento />} />
                 <Route path="/admin/marketing" element={<AdminMarketing />} />

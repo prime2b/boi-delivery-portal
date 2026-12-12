@@ -1,0 +1,99 @@
+{
+ "data": "2026-12-12T20:18:52.890Z",
+ "resultados": [
+  {
+   "name": "superadmin abre Relatórios com dados reais do período",
+   "ok": true
+  },
+  {
+   "name": "Configurações mostra integrações e testa a conexão sem expor chaves",
+   "ok": true
+  },
+  {
+   "name": "painel de notificações mostra canais e histórico",
+   "ok": true
+  },
+  {
+   "name": "titular busca pelo cabeçalho e abre o documento só com o teclado",
+   "ok": true
+  },
+  {
+   "name": "busca sem resultado informa claramente",
+   "ok": true
+  },
+  {
+   "name": "titular desliga campanhas no perfil e a preferência é gravada",
+   "ok": true
+  },
+  {
+   "name": "manifesto do PWA e ícones respondem",
+   "ok": true
+  },
+  {
+   "name": "360 px: busca, perfil, relatórios e configurações",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "relatorios",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "configuracoes",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-notificacoes",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "busca",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "perfil-notificacoes",
+   "largura": 1440,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "busca",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "perfil-notificacoes",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "relatorios",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "configuracoes",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin-notificacoes",
+   "largura": 360,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}

@@ -49,6 +49,8 @@ S=$(grep '^EDITORIAL_WORKER_SECRET=' supabase/functions/.env | cut -d= -f2-); pr
 
 Palavras nas instruções da configuração controlam o provedor falso: `FALHA_PROVEDOR` (500), `FALHA_CHAVE` (401), `PROIBIDO_TESTE` (texto com preço) e `REPETIDO_TESTE` (mesmo texto). O pgTAP espera a base zerada: rode `npx supabase db reset` antes de `npx supabase test db` quando a base tiver dados das suítes de API ou E2E. Na nuvem, o segredo fica em Edge Functions > Secrets (`EDITORIAL_WORKER_SECRET`) e no Vault (`editorial_worker_url`, `editorial_worker_secret`).
 
+Função nova em `supabase/functions` (ex.: `platform-health`, P9): o runtime local só lista as funções na subida do stack. Rode `npx supabase stop && npm run db:start` (os dados ficam no volume); reiniciar só o container não basta.
+
 ## Verificações
 
 | Comando | O que valida |

@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
 import { Alert, PageHead } from '../../components/ui';
@@ -48,21 +47,15 @@ export default function AdminDashboard() {
             </div>
           ))}
         </div>
-        <section className="card" aria-labelledby="saude">
-          <div className="card-head"><h2 id="saude" style={{ fontSize: 'var(--text-md)' }}>Integrações</h2></div>
-          <div className="card-body table-wrap" tabIndex={0} role="region" aria-label="Status das integrações">
-            <table>
-              <caption className="sr-only">Status das integrações</caption>
-              <thead><tr><th scope="col">Serviço</th><th scope="col">Status</th></tr></thead>
-              <tbody>
-                <tr><td>Autenticação, banco e storage (Supabase)</td><td><span className="badge badge-success">Conectado</span></td></tr>
-                {['IA de texto (P4)', 'IA visual — Nano Banana 3 (P5)', 'Mapas (P6)', 'Vídeo (P3)', 'E-mail transacional de produção'].map((n) => (
-                  <tr key={n}><td>{n}</td><td><span className="badge badge-warning"><AlertTriangle size={12} aria-hidden="true" />Não configurado</span></td></tr>
-                ))}
-              </tbody>
-            </table>
+        {/* Estado real das integrações e agendamentos fica em Configurações (consulta ao servidor, sem segredos). */}
+        {(auth.can('reports.view') || auth.can('settings.manage')) && <section className="card card-pad row-between" aria-labelledby="saude">
+          <div><h2 id="saude" style={{ fontSize: 'var(--text-md)' }}>Integrações e relatórios</h2>
+            <p className="small muted">Uso da rede, custos de IA e estado de cada integração consultados no servidor.</p></div>
+          <div className="row">
+            {auth.can('reports.view') && <Link className="btn btn-secondary btn-sm" to="/admin/relatorios">Ver relatórios</Link>}
+            {auth.can('settings.manage') && <Link className="btn btn-secondary btn-sm" to="/admin/configuracoes">Ver integrações</Link>}
           </div>
-        </section>
+        </section>}
       </div>
     </>
   );
