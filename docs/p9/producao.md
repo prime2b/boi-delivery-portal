@@ -26,7 +26,8 @@
 
 ## Backup em produção
 
-- Backup diário físico incluído no plano. **PITR:** US$ 100/mês (7 dias), US$ 200 (14) ou US$ 400 (28), e exige compute Small (US$ 15/mês, em vez de US$ 10). Aguarda confirmação do valor.
+- Backup diário físico incluído no plano. **PITR não contratado** (decisão do responsável, 12/12/2026; custaria US$ 100/mês ou mais, mais compute Small): perda máxima de até 24 horas.
+- Restaurar backup é feito **pelo painel** (Database → Backups): a API de restauração não está disponível nesta organização.
 - **Arquivos do Storage:** `scripts/storage-backup.mjs` copia todos os buckets de forma incremental, com manifesto. Testado localmente: 2 objetos em pastas aninhadas, segunda execução pulou os já copiados, conteúdo idêntico. Falta definir **onde** a cópia fica e **quem** a agenda (ex.: tarefa diária num servidor ou CI, com a chave secreta no cofre dele).
 - **Teste de restauração na nuvem** (projeto descartável): ver `docs/p9/backup.md`.
 

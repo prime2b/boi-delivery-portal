@@ -125,4 +125,5 @@ Branch `claude/p9`. Plano: `docs/p9/plano.md`. Defeitos: `docs/p9/defeitos.md`.
 - [x] Backup e restauração (`docs/p9/backup.md`): homologação com backup diário (3 concluídos), sem PITR; restauração local com diferença zero (122 tabelas, 2.857 linhas), E2E P1 e P9 ok sobre a base restaurada
 - [x] Base zerada de novo: pgTAP 524/524 · unit 59/59 · lint e typecheck limpos
 - [x] Bloco C, itens 1 a 3 autorizados em 12/12/2026: produção criada e publicada (`docs/p9/producao.md`): Supabase `khhjhhorzcmjbdzfbjsi` (29 migrations, paridade 14/14, módulos desligados, 9 funções) e https://boi-delivery-portal.netlify.app; script de cópia do Storage
-- [ ] Pendente: SMTP e chaves de provedores no painel, primeiro superadmin, valor do PITR, teste de restauração em projeto descartável, decisões 4 a 8
+- [x] PITR: não contratar (decisão do responsável)
+- [ ] Pendente: SMTP e chaves de provedores no painel, primeiro superadmin, restauração no projeto descartável (aguarda o backup diário; restauração só pelo painel), decisões 4 a 8

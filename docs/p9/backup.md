@@ -12,7 +12,7 @@ Consulta pela API de gerenciamento do Supabase (`GET /v1/projects/{ref}/database
 
 Sem PITR, a perda máxima de dados é de até 24 horas (o intervalo entre backups diários).
 
-Não fizemos restauração na homologação: ela substitui o banco inteiro e apagaria a validação em curso. Também não há acesso direto ao banco a partir do ambiente de desenvolvimento (só HTTPS). Para testar a restauração de verdade na nuvem, a recomendação é **restaurar o backup num projeto novo e descartável** (recurso pago e externo, que depende de autorização).
+Não fizemos restauração na homologação: ela substitui o banco inteiro e apagaria a validação em curso. **PITR: não contratado** (decisão do responsável em 12/12/2026); produção fica com o backup diário, perda máxima de até 24 horas. Também não há acesso direto ao banco a partir do ambiente de desenvolvimento (só HTTPS). Para testar a restauração de verdade na nuvem, a recomendação é **restaurar o backup num projeto novo e descartável** (recurso pago e externo, que depende de autorização).
 
 ## Teste de restauração executado (ambiente local, 12/12/2026)
 
@@ -36,3 +36,14 @@ Lições:
 - **Desastre:** painel do Supabase → Database → Backups → restaurar (afeta o projeto inteiro) ou restaurar para um projeto novo e apontar o front para ele (variáveis do Netlify).
 - **Erro pontual de dados:** restaurar num projeto novo e copiar só as linhas afetadas.
 - **Ensaio:** repetir este teste a cada trimestre, num projeto descartável.
+
+## Teste de restauração na nuvem (projeto descartável, em andamento)
+
+Projeto `boi-delivery-restore-teste` (ref `whjpkzjgzxgjhzdlmmjm`, sa-east-1, Micro ≈ US$ 0,32/dia), autorizado em 12/12/2026 e **apagado ao final do teste**.
+
+1. ✔ 29 migrations aplicadas e 25 franquias marcadoras criadas. Assinatura: `md5(string_agg(id||name order by id)) = be2aa233f5fbd33f3adb31aadd4cf52f`.
+2. ✘ Pela API: ponto de restauração e restauração de backup físico respondem "This endpoint is unavailable at the moment"; o horário do backup só é ajustável no plano Enterprise. **Na organização atual, restaurar backup é uma operação de painel.** Isso vale também para a produção e está no runbook.
+3. ⏳ Aguardar o próximo backup diário (até 24 h), que conterá os marcadores.
+4. Apagar as franquias marcadoras e restaurar no painel: Database → Backups → backup mais recente → Restore.
+5. Conferir que voltaram 25 franquias com a mesma assinatura, e as 29 migrations.
+6. Apagar o projeto descartável.
