@@ -131,4 +131,5 @@ Branch `claude/p9`. Plano: `docs/p9/plano.md`. Defeitos: `docs/p9/defeitos.md`.
 - [x] Dados de demonstração [DEMO] em Catanduva (produção), pedidos pelo responsável: todos os módulos sem serviço pago; remoção por `scripts/demo-catanduva.mjs --remove` (`docs/p9/producao.md`)
 - [x] Mapa e Boi IA ligados em produção, com os preços e tetos da homologação (autorizado em 13/12/2026); Studio e automação seguem desligados
 - [x] Base do Boi IA: 3 artigos com os manuais e a documentação oficial de boidelivery.com.br (falta clicar em "Indexar pendentes" em `/admin/ia`); site de captação de franquias não importado (`docs/p9/producao.md`)
+- [x] Todos os serviços do portal ligados em produção (Mapa, Boi IA, Studio e a automação editorial do Conecta e do Marketing), com tetos que somam US$ 132/mês (autorizado em 13/12/2026)
 - [ ] Pendente: SMTP e chaves de provedores no painel, primeiro superadmin, restauração no projeto descartável (aguarda o backup diário; restauração só pelo painel), decisões 4 a 8

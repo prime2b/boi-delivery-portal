@@ -125,3 +125,21 @@ A pedido do responsável, os textos públicos de https://boidelivery.com.br/manu
 ### https://franquia.boidelivery.com.br/ (não importado)
 
 É a **página de captação de novos franqueados** (formulário "Consultar minha região"), não o conteúdo operacional das franquias. O `robots.txt` do site diz "HOMOLOGAÇÃO", ou seja, ainda não foi lançado. Traz material comercial: investimento (R$ 49.900), royalties, fundo de marketing, faturamento projetado e prazo de retorno de 12 a 18 meses "segundo a COF". **Não foi cadastrado no Boi IA**: são números de venda, sujeitos à Circular de Oferta de Franquia e ao contrato, que o assistente poderia repetir a franqueados como fatos. O que existe e vale usar (COF, contrato, manuais operacionais, treinamento) não está nesse endereço.
+
+## Todos os serviços ligados em produção (13/12/2026, autorizado pelo responsável)
+
+| Serviço | Estado | Teto de gasto |
+|---|---|---|
+| Mapa de Oportunidades | Ligado | US$ 2/dia e US$ 62/mês |
+| Boi IA | Ligado | US$ 30/mês |
+| Marketing Studio | **Ligado** (US$ 0,062 por imagem; 20 imagens por pessoa por dia) | US$ 30/mês |
+| Automação do Boi Conecta | **Ligada** (seg, qua e sex às 09:00 de Brasília; até 3 rascunhos por semana) | US$ 5/mês |
+| Automação do Marketing | **Ligada** (ter e qui às 09:00; até 2 rascunhos por semana; público B2C) | US$ 5/mês |
+
+Máximo pelos tetos: **US$ 132/mês** (62 + 30 + 30 + 5 + 5). Conferido por `platform_status()` como a conta do responsável.
+
+**Como a automação se comporta:** só gera **rascunhos**, que ficam em revisão e exigem aprovação humana antes de qualquer publicação (sem autopublicação). A audiência padrão dos rascunhos é "toda a rede" e o revisor pode ajustá-la. A primeira execução é na **segunda-feira 14/12 às 09:00** (Boi Conecta) e na **terça 15/12 às 09:00** (Marketing); falhas aparecem na aba de automação de cada módulo, e há o botão "Gerar agora" para testar antes. As campanhas saem só com texto enquanto não houver templates oficiais publicados (que dependem do Brand Kit).
+
+**Marketing Studio sem Brand Kit:** o serviço está ligado, mas só funciona de verdade quando houver uma versão **publicada** do Brand Kit (hoje há 1 versão em rascunho, 0 publicadas).
+
+**Ponto de atenção:** a varredura de malware dos arquivos enviados continua `not_configured` (arquivos não são verificados por antivírus).
