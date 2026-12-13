@@ -43,6 +43,6 @@ Antivírus de arquivos não configurado · sem teste de restauração em nuvem �
 - **Custos:** cada módulo pago tem teto e chave de desligar em `/admin/configuracoes`.
 
 ## 7. Aprovação
-- [x] **"Aprovo a fase 9 e autorizo o lançamento"** — declaração escrita do responsável na conversa de desenvolvimento, em 13/12/2026 (confirmada por escolha explícita e por mensagem própria).
+- [x] **"Aprovo a fase 9 e autorizo o lançamento em produção"** — declaração escrita do responsável na conversa de desenvolvimento, em 13/12/2026 (dada três vezes: por escolha explícita, por mensagem própria e reafirmada com "em produção").
 - Ressalvas informadas pelo responsável: nenhuma. As pendências da seção 4 continuam abertas e não foram dispensadas: domínio oficial, ficha e convite da franquia de Catanduva (o convite só sai por decisão e comando do responsável), contratos com OpenAI e Google, conteúdo real e o pacote `Materiais_Franquias`.
 - Esta aprovação não executa nenhuma ação: não envia convites, não muda o domínio e não altera configurações de produção. Cada uma dessas ações continua exigindo pedido próprio.
