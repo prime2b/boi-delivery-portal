@@ -158,7 +158,7 @@ function PlacesMap({ territory, places, onOpen }: { territory: MapTerritory; pla
         if (cancelled || !el.current) return;
         const center = { lat: territory.center_lat, lng: territory.center_lng };
         const map = new Map(el.current, { center, zoom: 13, mapId, clickableIcons: false, streetViewControl: false });
-        const circle = new Circle({ map, center, radius: territory.radius_m, strokeColor: '#781215', strokeWeight: 2, fillOpacity: 0.04, clickable: false });
+        const circle = new Circle({ map, center, radius: territory.radius_m, strokeColor: '#791215', strokeWeight: 2, fillOpacity: 0.04, clickable: false });
         map.fitBounds(circle.getBounds());
         for (const p of places) {
           if (p.lat == null || p.lng == null) continue;

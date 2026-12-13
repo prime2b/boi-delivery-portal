@@ -131,7 +131,7 @@ function BrandKitTab() {
     mutationFn: async () => {
       const last = (q.data ?? []).find((k) => k.status === 'published');
       const { error } = await supabase.from('brand_kit_versions').insert({
-        colors: (last?.colors ?? ['#781215', '#FFD03C', '#E03535', '#FFE0AA', '#26130F', '#FFFFFF']) as never, logos: (last?.logos ?? []) as never,
+        colors: (last?.colors ?? ['#791215', '#FED03C', '#E03535', '#FFE0AA', '#26130F', '#FFFFFF']) as never, logos: (last?.logos ?? []) as never,
         mandatory_text: last?.mandatory_text ?? null, notes: last?.notes ?? null,
       });
       if (error) throw error;
@@ -179,7 +179,7 @@ function DraftKit({ kit, canPublish, onPublished }: { kit: BrandKit; canPublish:
   const [logos, setLogos] = useState<BrandLogo[]>(kit.logos);
   const [mandatory, setMandatory] = useState(kit.mandatory_text ?? '');
   const [notes, setNotes] = useState(kit.notes ?? '');
-  const [newColor, setNewColor] = useState('#781215');
+  const [newColor, setNewColor] = useState('#791215');
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const save = useMutation({

@@ -1,21 +1,24 @@
 /*
  * Tokens de design PROVISÓRIOS — P0 (ver docs/decisions/ADR-0002-tokens-provisorios.md).
  * Componentes devem usar apenas estas variáveis; nunca HEX fixo.
- * Valores de marca medidos nos PNG originais; derivados marcados "aprovar".
+ * Valores de marca confirmados pelo Brand Book 1.1 (references/brand-book); derivados marcados "aprovar".
  */
 :root {
   /* Marca */
-  --brand-primary: #781215;
+  --brand-primary: #791215; /* Vermelho Boi — Brand Book 1.1 */
   --brand-primary-hover: #5f0e11; /* derivado — aprovar */
   --brand-on-primary: #ffffff;
   --brand-on-primary-muted: #e9cfcf;
-  --brand-accent: #ffd03c;
+  --brand-accent: #fed03c; /* Amarelo Boi — Brand Book 1.1 */
   --brand-on-accent: #211b19;
   --brand-red-ui: #c23631;
 
   /* Campanha (não usar para estados semânticos) */
   --campaign-red: #e03535;
   --campaign-cream: #ffe0aa;
+  --campaign-red-vivid: #fe3232; /* Brand Book 1.1 (publicitária) */
+  --campaign-yellow: #f8c942;    /* Brand Book 1.1 (publicitária) */
+  --campaign-cream-deep: #fadfab; /* Brand Book 1.1 (publicitária) */
   --campaign-dark: #26130f;
   --cream: #f8e9da;
 

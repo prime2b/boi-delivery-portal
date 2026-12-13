@@ -34,3 +34,12 @@ Tokens semânticos em CSS custom properties. Os componentes não usam HEX fixo. 
 
 ## Consequências e rollback
 Toda a cor passa pelos tokens, então mudar a paleta após aprovação é alterar um arquivo. Os três valores derivados ficam pendentes de aprovação explícita.
+
+## Atualização — Brand Book 1.1 (13/12/2026)
+O responsável enviou o **Brand Book Boi Delivery, edição 1.1** (`references/brand-book/Boi_Delivery_Brand_Book_v1.1.pdf`). Ele confirma como oficiais:
+- **Vermelho Boi `#791215`** e **Amarelo Boi `#FED03C`**: os tokens estavam em `#781215` e `#ffd03c` (medição de pixels); alinhados ao documento (diferença de 1 nível, imperceptível; contrastes inalterados).
+- **Tipografia:** Nunito (títulos, Black/Bold) e Inter (textos, Regular/SemiBold) — definição oficial confirmada; já era a usada.
+- Paleta publicitária: `#E03535`, `#FE3232`, `#F8C942`, `#FADFAB`, `#FFE0AA` (os três novos entraram como `--campaign-red-vivid`, `--campaign-yellow`, `--campaign-cream-deep`, sem uso na interface; o documento pede validar em editáveis e CMYK em prova de impressão).
+- Regras de uso do logo: área de proteção de ¼ da largura, versões Light/Dark/Ícone, nunca redesenhar, esticar, inclinar ou recolorir. O portal já usa o arquivo oficial sem alterações.
+- Mascote: uma só personagem (traços inegociáveis), uso em áreas editoriais; fotografia realista; voz direta e brasileira, preços só quando aprovados.
+`--cream` (`#f8e9da`) e `--brand-primary-hover` continuam derivados da interface (não constam no Brand Book).

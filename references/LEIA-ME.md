@@ -10,3 +10,5 @@ PNG originais (RGBA) recebidos do responsável em 10/12/2026, renomeados: `icone
 - `catalogo-73-imagens`: contact sheet não está mais no repositório (as pré-visualizações do chat foram removidas após receber os originais).
 
 Não publicar esta pasta no site.
+
+- `brand-book/Boi_Delivery_Brand_Book_v1.1.pdf` — Brand Book oficial, edição 1.1 (dez/2026): logos, cores, tipografia, mascote, campanhas, voz e governança de IA. Fonte de verdade de identidade.

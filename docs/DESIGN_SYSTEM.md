@@ -1,7 +1,7 @@
 # Direcionamento visual e Brand Kit — Boi Delivery
 
 **Revisão:** complemento visual A do PRD 1.4 | 10/12/2026  
-**Status:** proposta para P0; não constitui aprovação de redesign nem manual oficial.  
+**Status:** proposta para P0; **atualizado em 13/12/2026 com o Brand Book 1.1 oficial** (`references/brand-book/`), que confirma cores e fontes (ver ADR-0002, atualização). Onde houver divergência, vale o Brand Book.  
 **Escopo:** somente identidade e referências, sem alteração dos 12 módulos, regras editoriais ou arquitetura aprovada.
 
 ## 1. Fontes e hierarquia
