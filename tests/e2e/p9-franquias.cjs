@@ -272,6 +272,23 @@ async function inviteMail(mailpit, email) {
       await snap(p, 'lista-depois', 1366);
     });
 
+    await step('contrato com texto: ao anexar, o sistema lê o PDF e preenche o cadastro (sem sobrescrever o que já foi digitado)', async () => {
+      await p.goto(`${BASE}/admin/franquias/nova`); await p.evaluate(() => sessionStorage.clear()); await p.reload();
+      await p.getByRole('heading', { name: 'Quem é a franquia' }).waitFor();
+      await p.getByLabel(/Telefone/).fill('11999990000');   // já digitado: deve ser mantido
+      await p.getByLabel('Arquivo do contrato').setInputFiles(path.join(root, 'tests/fixtures/contrato-franquia-teste.pdf'));
+      await p.getByText('Li o contrato e preenchi o cadastro.').waitFor({ timeout: 30000 });
+      const val = async (l) => p.getByLabel(l).first().inputValue();
+      const got = { nome: await val(/Nome da franquia/), razao: await val(/Razão social/), cnpj: await val(/CNPJ/), email: await val(/E-mail de contato/), tel: await val(/Telefone/), data: await val('Contrato assinado em') };
+      const want = { nome: 'Boi Delivery | Marilia', razao: 'Leitura Automatica Comercio de Carnes LTDA', cnpj: '45.723.174/0001-10', email: 'contato@leituraautomatica.com.br', tel: '(11) 99999-0000', data: '2026-12-15' };
+      for (const k of Object.keys(want)) if (got[k] !== want[k]) throw new Error(`campo ${k}: esperado ${want[k]}, veio ${got[k]}`);
+      await p.getByRole('button', { name: /Continuar/ }).click(); await p.getByRole('heading', { name: 'Onde a franquia atua' }).waitFor();
+      if ((await p.getByLabel('CEP').inputValue()) !== '17500-000') throw new Error('CEP não preenchido');
+      if (!/Marilia/.test(await p.locator('#f-cidade').inputValue())) throw new Error('cidade não preenchida');
+      await snap(p, 'contrato-lido', 1366);
+      await p.evaluate(() => sessionStorage.clear());
+    });
+
     await step('quem não é da rede não abre o cadastro nem a ficha', async () => {
       const t = await (await browser.newContext({ viewport: { width: 1366, height: 800 } })).newPage();
       await login(t, ti.email);

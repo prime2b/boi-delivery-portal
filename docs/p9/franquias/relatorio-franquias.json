@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T23:09:16.238Z",
+ "data": "2026-12-13T23:23:11.525Z",
  "resultados": [
   {
    "name": "lista: indicadores, busca, filtros e franquia sem titular sinalizada",
@@ -51,6 +51,10 @@
   },
   {
    "name": "lista depois do cadastro: titular em convite pendente, 3 territórios e filtros",
+   "ok": true
+  },
+  {
+   "name": "contrato com texto: ao anexar, o sistema lê o PDF e preenche o cadastro (sem sobrescrever o que já foi digitado)",
    "ok": true
   },
   {
@@ -113,6 +117,12 @@
   },
   {
    "tela": "lista-depois",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "contrato-lido",
    "largura": 1366,
    "violacoes": [],
    "rolagemHorizontalPx": 0

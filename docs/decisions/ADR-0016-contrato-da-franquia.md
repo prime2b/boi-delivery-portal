@@ -11,3 +11,7 @@ Data: 13/12/2026 · Status: aceita (pedido do responsável) · Escopo: assistent
 
 ## Testes
 pgTAP `13_franchise_contracts.test.sql` (permissões, caminho, tipo, versões, titular sem acesso, auditoria) e E2E `p9-franquias.cjs` (tipo inválido recusado, upload no cadastro, download conferido byte a byte, bucket não público, nova versão na ficha).
+
+## Leitura automática do contrato (adendo)
+Ao anexar o contrato, o navegador lê o texto (PDF com texto selecionável ou Word .docx; `pdfjs-dist` e `@zip.js/zip.js`) e preenche **só os campos ainda vazios**: razão social, CNPJ (ignora o da franqueadora e valida os dígitos), e-mail, telefone, CEP, endereço, cidade/UF, data do contrato, nome do titular e o nome sugerido "Boi Delivery | Cidade". Regras simples e conferíveis, **sem IA e sem serviço externo**: o arquivo não sai da máquina para ser lido. Imagem digitalizada não tem OCR: o cadastro é preenchido à mão.
+A franquia **não é criada sem a revisão humana**: a leitura pode errar, então o responsável confere nas etapas e confirma em "Criar franquia". Teste: `tests/unit/contrato-franquia.test.ts` e E2E com PDF fictício `tests/fixtures/contrato-franquia-teste.pdf`. Calibrar as regras com o contrato real (modelo oficial) é um passo pendente.
