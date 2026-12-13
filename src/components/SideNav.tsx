@@ -7,9 +7,10 @@ import type { LucideIcon } from 'lucide-react';
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; soon?: string };
 /**
  * Sem `title`: links diretos, sempre visíveis.
- * Com `title`: seção com rótulo fixo (portal) ou, com `collapsible` (+ `icon`), grupo que abre e fecha (painel).
+ * Com `title`: seção com rótulo fixo ou, com `collapsible` (+ `icon`), grupo que abre e fecha. `defaultOpen`: grupo aberto
+ * quando a página atual não pertence a nenhum grupo (ex.: o início do portal).
  */
-export type NavSection = { title?: string; icon?: LucideIcon; collapsible?: boolean; items: NavItem[] };
+export type NavSection = { title?: string; icon?: LucideIcon; collapsible?: boolean; defaultOpen?: boolean; items: NavItem[] };
 
 const matches = (it: NavItem, pathname: string) => (it.end ? pathname === it.to : pathname === it.to || pathname.startsWith(`${it.to}/`));
 
@@ -25,7 +26,7 @@ export default function SideNav({ sections, rail }: { sections: NavSection[]; ra
   const activeTo = sections.flatMap((s) => s.items).filter((i) => matches(i, pathname)).sort((a, b) => b.to.length - a.to.length)[0]?.to;
   const activeGroup = sections.find((s) => s.collapsible && s.items.some((i) => i.to === activeTo))?.title ?? null;
 
-  const [open, setOpen] = useState<string | null>(activeGroup);
+  const [open, setOpen] = useState<string | null>(activeGroup ?? sections.find((s) => s.collapsible && s.defaultOpen)?.title ?? null);
   const [seen, setSeen] = useState<string | null>(activeGroup);
   if (seen !== activeGroup) { setSeen(activeGroup); if (activeGroup) setOpen(activeGroup); }
 

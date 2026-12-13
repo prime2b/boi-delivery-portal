@@ -1,5 +1,5 @@
 {
- "data": "2026-12-12T23:47:41.003Z",
+ "data": "2026-12-13T01:30:20.305Z",
  "resultados": [
   {
    "name": "cada página abre só o seu grupo, destaca só ela e a lista cabe sem rolagem (1366×640)",
@@ -30,7 +30,7 @@
    "ok": true
   },
   {
-   "name": "portal do titular: menu sem rolagem (1366×640) e sem grupos recolhíveis",
+   "name": "portal do titular: mesmo menu em grupos, \"Recursos\" aberto no início, sem rolagem (1366×640)",
    "ok": true
   }
  ],

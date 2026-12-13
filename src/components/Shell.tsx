@@ -4,8 +4,8 @@ import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
 import {
   BarChart3, Bell, BookOpen, Bot, Building2, ChevronsLeft, ChevronsRight, ClipboardCheck, FileText, Handshake, Home, Layers,
-  LayoutDashboard, LifeBuoy, Lightbulb, LogOut, Map, MapPinned, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText,
-  Settings, Settings2, Shield, Sparkles, UserCircle, Users, Wand2, X,
+  LayoutDashboard, LayoutGrid, LifeBuoy, Lightbulb, LogOut, Map, MapPinned, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText,
+  Settings, Settings2, Shield, Sparkles, Store, UserCircle, Users, Wand2, X,
 } from 'lucide-react';
 import logoBranco from '../assets/logo-branco.webp';
 import icone from '../assets/icone.webp';
@@ -71,7 +71,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/portal/conecta', label: 'Boi Conecta', icon: Rss },
       { to: '/portal/jornada', label: 'Minha jornada', icon: Route },
     ] },
-    { title: 'Recursos', items: [
+    { title: 'Recursos', icon: LayoutGrid, collapsible: true, defaultOpen: true, items: [
       { to: '/portal/oportunidades', label: 'Oportunidades', icon: Map, show: canMap },
       { to: '/portal/documentos', label: 'Documentos', icon: FileText },
       { to: '/portal/marketing', label: 'Marketing', icon: Megaphone },
@@ -79,7 +79,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/portal/ensina', label: 'Boi Ensina', icon: BookOpen },
       { to: '/portal/ia', label: 'Boi IA', icon: Bot },
     ] },
-    { title: 'Minha franquia', items: [
+    { title: 'Minha franquia', icon: Store, collapsible: true, items: [
       { to: '/portal/equipe', label: 'Equipe', icon: Users, show: canTeam },
       { to: '/portal/atendimento', label: 'Atendimento', icon: LifeBuoy },
       { to: '/portal/sugestoes', label: 'Sugestões', icon: Lightbulb },

@@ -208,6 +208,7 @@ async function snap(page, name, width) {
       await pm.getByRole('heading', { name: /Olá/ }).waitFor();
       await snap(pm, 'home', 360);
       await pm.getByRole('button', { name: 'Abrir menu' }).click();
+      await pm.getByRole('button', { name: 'Minha franquia', exact: true }).click(); // o menu agrupa os itens
       await pm.getByRole('link', { name: 'Equipe', exact: true }).click();
       await pm.getByRole('heading', { name: 'Equipe da franquia' }).waitFor();
       await snap(pm, 'equipe', 360);

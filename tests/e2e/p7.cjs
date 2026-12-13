@@ -94,6 +94,7 @@ async function login(page, email, mfaSecret) {
 
     await step('colaboradora vê o estado vazio e envia sugestão com anexo pelo menu', async () => {
       await login(cp, col.email);
+      await cp.getByRole('button', { name: 'Minha franquia', exact: true }).click(); // o menu agrupa os itens
       await cp.getByRole('link', { name: 'Sugestões' }).click();
       await cp.getByText('Nenhuma sugestão enviada').waitFor();
       await snap(cp, 'sugestoes-vazio', 1440);

@@ -1,4 +1,4 @@
-// P9 · Menu lateral: sem barra de rolagem (1366×640), grupo da página aberto sozinho, um grupo por vez, teclado,
+// P9 · Menu lateral (painel e portal): sem barra de rolagem (1366×640), grupo da página aberto sozinho, um grupo por vez, teclado,
 // menu recolhido com submenu, celular e axe. Uso: node tests/e2e/p9-menu.cjs   (requer `npm run db:start`)
 const { chromium } = require('playwright');
 const { authenticator } = require('otplib');
@@ -165,11 +165,20 @@ const current = (p) => p.locator('.sidebar [aria-current="page"]').allInnerTexts
       await m.locator('.shell.drawer-open').waitFor({ state: 'detached', timeout: 5000 }).catch(() => { throw new Error('a gaveta não fechou ao navegar'); });
     });
 
-    await step('portal do titular: menu sem rolagem (1366×640) e sem grupos recolhíveis', async () => {
+    await step('portal do titular: mesmo menu em grupos, "Recursos" aberto no início, sem rolagem (1366×640)', async () => {
       const t = await (await browser.newContext({ viewport: { width: 1366, height: 640 } })).newPage();
       await login(t, ti.email); await t.locator('main h1').first().waitFor();
       if (await noScroll(t) > 0) throw new Error('rolagem no menu do portal');
-      if (await t.locator('.nav-group').count()) throw new Error('portal com grupos recolhíveis');
+      if ((await openGroups(t)).join() !== 'Recursos') throw new Error(`grupo aberto no início: ${await openGroups(t)}`);
+      await t.getByRole('link', { name: 'Documentos', exact: true }).waitFor();
+      await t.getByRole('button', { name: 'Minha franquia', exact: true }).click(); await t.waitForTimeout(250);
+      if ((await openGroups(t)).join() !== 'Minha franquia') throw new Error('abrir "Minha franquia" não fechou "Recursos"');
+      await t.getByRole('link', { name: 'Atendimento', exact: true }).click(); await t.waitForURL(`${BASE}/portal/atendimento`);
+      await t.locator('.sidebar a[aria-current="page"]', { hasText: 'Atendimento' }).waitFor({ timeout: 5000 });
+      if ((await openGroups(t)).join() !== 'Minha franquia' || (await current(t)).join() !== 'Atendimento') throw new Error('grupo/página atuais errados em Atendimento');
+      await t.goto(BASE + '/portal/documentos'); await t.locator('main h1').first().waitFor();
+      if ((await openGroups(t)).join() !== 'Recursos') throw new Error('Documentos não abriu "Recursos"');
+      if (await noScroll(t) > 0) throw new Error('rolagem no menu do portal');
       await snap(t, 'portal-1366', 1366);
     });
     if (errors.length) results.push({ name: 'sem erros de JavaScript', ok: false, error: errors.join(' | ').slice(0, 300) });

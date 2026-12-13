@@ -1,4 +1,4 @@
-# ADR-0012 — Menu lateral do painel em grupos, sem barra de rolagem
+# ADR-0012 — Menu lateral em grupos, sem barra de rolagem (painel e portal)
 
 Data: 12/12/2026 · Status: aceita (pedido do responsável) · Escopo: apresentação; sem mudança de permissões, rotas, logo ou paleta.
 
@@ -12,7 +12,7 @@ O painel da franqueadora tinha 17 itens em lista única, em 3 seções. Em tela 
 4. **Menu recolhido (só ícones):** cada grupo vira um ícone que abre um submenu ao lado (Radix `DropdownMenu`: setas, Esc, foco devolvido). Menu recolhido existe só no desktop; no celular a gaveta é sempre completa.
 5. **Teclado e leitor de tela:** cabeçalho é um botão com `aria-expanded`/`aria-controls`; o conteúdo de um grupo fechado fica `inert` (fora da ordem de Tab e da leitura). Animação respeita `prefers-reduced-motion`.
 6. **Saída de emergência:** a lista só rola se a janela for muito baixa ou com zoom muito alto (exigência de reflow da WCAG), e então sem exibir barra.
-7. **Portal do franqueado:** mantém as seções sempre abertas (12 itens cabem em 640 px); só ganhou densidade menor e o mesmo componente.
+7. **Portal do franqueado (13/12/2026, a pedido do responsável):** mesmo componente e mesmo comportamento. Início, Boi Conecta e Minha jornada ficam sempre visíveis; **Recursos** (Oportunidades, Documentos, Marketing, Marketing Studio, Boi Ensina, Boi IA) e **Minha franquia** (Equipe, Atendimento, Sugestões) são grupos. Como os módulos de uso diário estão em Recursos, esse grupo abre por padrão quando a página atual não pertence a nenhum grupo (ex.: o início). Na primeira versão o portal mantinha as seções sempre abertas, e o responsável apontou a inconsistência com o painel.
 
 ## Alternativas descartadas
 - *Trilho de ícones + painel secundário fixo:* gasta ~290 px de largura o tempo todo; ruim a 1024 px.
