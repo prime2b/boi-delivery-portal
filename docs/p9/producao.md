@@ -47,8 +47,8 @@
 | 4 | Preço do Studio: **US$ 0,062 por imagem** | Gravado em produção (`studio_settings.price_per_image_usd`), com teto de US$ 30/mês. Studio **continua desligado** |
 | 5 | Brand Kit: o responsável está criando e sobe depois | Pendente do responsável. Enquanto não houver versão publicada, o Studio (exportações) e as campanhas da automação ficam desligados |
 | 6 | LGPD: decidida pela equipe técnica; encarregado: Administração Franquia Boi Delivery, adm@boidelivery.com.br | `docs/p9/lgpd.md` e página pública `/privacidade` (link no login). Revisão jurídica recomendada |
-| 7 | Piloto: franquia de **Catanduva/SP** (já vendida) | Falta cadastrar a franquia e convidar o titular (precisa de nome e e-mail dele) |
-| 8 | Lançamento em **franqueado.boidelivery.com.br** | Passos abaixo; o DNS do domínio está no Cloudflare e o registro ainda não existe |
+| 7 | Piloto: franquia **Boi Delivery \| Catanduva** (Catanduva/SP, já vendida); titular: **Rodrigo Bertucci** | Franquia cadastrada em produção em 13/12/2026 (sem titular, sem convite). **Não enviar convite por ora** (decisão do responsável); o e-mail do titular será necessário só nessa hora |
+| 8 | Lançamento em **franqueado.boidelivery.com.br** | **Última etapa** (decisão do responsável): publicar no domínio oficial só depois de tudo mais pronto. Passos abaixo; o DNS está no Cloudflare e o registro ainda não existe |
 
 ### Colocar o portal em franqueado.boidelivery.com.br
 
@@ -61,9 +61,10 @@ O endereço será **https** (o http redireciona; o certificado é emitido pela N
 5. **Responsável:** no Google Cloud, adicionar `https://franqueado.boidelivery.com.br/*` às restrições de site da chave do mapa no navegador.
 6. Conferir: login, convite, recuperação de senha e e-mail com o link no novo endereço.
 
-### Antes de convidar o titular de Catanduva
+### Ordem combinada (13/12/2026)
 
-- Superadmin aceitou o convite, cadastrou o MFA e rodou "Testar conexões".
-- Domínio no ar (acima) e e-mail de convite chegando com o link do domínio novo.
-- Franquia "Catanduva/SP" cadastrada, território definido e titular convidado.
-- Decidir quais módulos ligar no piloto (hoje todos desligados: Boi IA, Studio, Mapa e automação editorial).
+1. Superadmin aceita o convite, cadastra o MFA e roda "Testar conexões" (valida a chave nova da OpenAI).
+2. Brand Kit publicado pelo responsável.
+3. Revisão jurídica do aviso de privacidade; contratos da OpenAI e do Google.
+4. Território de Catanduva definido e decisão de quais módulos ligar no piloto (hoje todos desligados: Boi IA, Studio, Mapa, automação editorial).
+5. **Última etapa:** publicar no domínio oficial (passos acima), conferir login, convite e recuperação de senha no endereço novo e só então convidar o titular (Rodrigo Bertucci, precisa do e-mail).
