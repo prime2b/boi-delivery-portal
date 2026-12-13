@@ -55,12 +55,9 @@ export function PortalQuickLinks() {
   );
 }
 
-/** Atalhos da visão geral do painel, agrupados como no menu e filtrados por permissão. */
-export function AdminQuickLinks() {
-  const auth = useAuth();
-  const c = auth.can;
+function adminGroups(c: (k: string) => boolean): { title: string; tiles: Tile[] }[] {
   const edit = c('content.edit') || c('content.publish');
-  const groups: { title: string; tiles: Tile[] }[] = [
+  return [
     { title: 'Rede', tiles: [
       { to: '/admin/franquias', label: 'Franquias', desc: 'Cadastro, titulares e contratos', icon: Building2, show: c('network.manage') },
       { to: '/admin/territorios', label: 'Territórios', desc: 'Exclusividade e áreas atendidas', icon: Map, show: c('territories.manage') },
@@ -88,12 +85,26 @@ export function AdminQuickLinks() {
       { to: '/admin/configuracoes', label: 'Configurações', desc: 'Integrações e limites', icon: Settings, show: c('settings.manage') },
     ] },
   ];
+}
+
+/** Lista compacta de módulos (visão geral do painel): só links, agrupados como no menu e filtrados por permissão. */
+export function AdminLauncher() {
+  const auth = useAuth();
+  const groups = adminGroups(auth.can).map((g) => ({ ...g, tiles: g.tiles.filter((t) => t.show !== false) })).filter((g) => g.tiles.length);
   return (
-    <div className="stack" style={{ gap: 'var(--sp-5)' }}>
-      {groups.map((g, i) => g.tiles.some((t) => t.show !== false) && (
-        <section key={g.title} aria-labelledby={`qg-${i}`}>
-          <h2 id={`qg-${i}`} className="section-title">{g.title}</h2>
-          <Tiles tiles={g.tiles} />
+    <div className="launch">
+      {groups.map((g, i) => (
+        <section key={g.title} aria-labelledby={`lg-${i}`}>
+          <h3 id={`lg-${i}`} className="launch-title">{g.title}</h3>
+          <ul className="launch-list">
+            {g.tiles.map((t) => (
+              <li key={t.to}>
+                {t.soon
+                  ? <span className="launch-link is-soon" role="group" aria-label={`${t.label}, em breve`}><t.icon size={16} aria-hidden /><span>{t.label}</span><span className="badge badge-accent">Em breve</span></span>
+                  : <Link to={t.to} className="launch-link" title={t.desc}><t.icon size={16} aria-hidden /><span>{t.label}</span></Link>}
+              </li>
+            ))}
+          </ul>
         </section>
       ))}
     </div>

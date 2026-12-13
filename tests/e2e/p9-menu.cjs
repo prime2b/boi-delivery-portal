@@ -114,7 +114,7 @@ const current = (p) => p.locator('.sidebar [aria-current="page"]').allInnerTexts
         if ((await openGroups(p)).join() !== g) throw new Error(`após abrir ${g}: ${await openGroups(p)}`);
         if (await noScroll(p) > 0) throw new Error(`${g} aberto gera rolagem`);
       }
-      if (await p.getByRole('link', { name: 'Franquias', exact: true }).isVisible()) throw new Error('item de grupo fechado visível');
+      if (await p.locator('.sidebar').getByRole('link', { name: 'Franquias', exact: true }).isVisible()) throw new Error('item de grupo fechado visível');
       await p.getByRole('button', { name: 'Plataforma', exact: true }).click(); await p.waitForTimeout(250);
       if ((await openGroups(p)).length) throw new Error('clicar no grupo aberto não fechou');
     });

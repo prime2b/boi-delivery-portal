@@ -170,7 +170,7 @@ async function snap(page, name, width) {
       await p3.getByLabel('Código de 6 dígitos').fill(authenticator.generate(secret));
       await p3.getByRole('button', { name: /Verificar e continuar/ }).click();
       await p3.waitForURL(`${BASE}/admin`);
-      await p3.getByRole('heading', { name: 'Visão geral da rede' }).waitFor();
+      await p3.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite)/ }).waitFor();
       await snap(p3, 'admin-visao-geral', 1440);
     });
     for (const [route, heading, name] of [['/admin/franquias', 'Franquias', 'admin-franquias'], ['/admin/usuarios', 'Usuários e convites', 'admin-usuarios'], ['/admin/territorios', 'Territórios', 'admin-territorios'], ['/admin/home', 'Home e banners', 'admin-banners'], ['/admin/auditoria', 'Auditoria', 'admin-auditoria']]) {
