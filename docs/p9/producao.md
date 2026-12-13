@@ -180,3 +180,11 @@ O texto gerado saía formal porque, sem "Tom" configurado, o worker usa o padrã
 Teste (US$ 0,006): o rascunho do Conecta passou de "…identificar gargalos recorrentes e registrar aprendizados para apoiar os próximos ciclos" para "Fim de ano sem correria na operação… Pequenos cuidados agora poupam dor de cabeça depois"; a legenda da campanha passou a falar como gente ("Bora deixar a ceia, o almoço ou o churrasco prontos…"). A descrição interna da campanha ainda pode trazer deslizes de português: a revisão humana existe para isso.
 
 Há 4 rascunhos de teste nas filas de revisão: 2 do primeiro teste (formais, podem ser rejeitados) e 2 deste (com o tom novo).
+
+## Dados de demonstração removidos (13/12/2026, a pedido do responsável)
+
+`scripts/demo-catanduva.mjs --remove --confirm` executado em produção. Conferido em seguida, no banco e no Storage:
+
+- **Removidos:** 3 documentos, 2 campanhas, 3 publicações, 1 banner, 1 curso (com aulas, avaliação e o certificado), 1 jornada de onboarding, 3 chamados, 2 sugestões, o território provisório, 52 notificações, os 3 usuários demo (e as conversas de teste deles) e o vínculo temporário de titular do responsável. Arquivos dos buckets `documents`, `campaigns` e `banners`: 0 restantes. Nenhuma audiência órfã.
+- **Mantido:** a franquia **Boi Delivery | Catanduva** (sem titular, sem território); o vínculo de superadmin do responsável (único usuário); os 3 artigos dos manuais e os 27 trechos indexados do Boi IA; o histórico de custo (20 registros do Boi IA, 6 do Mapa e as 4 tarefas da automação, que usam "SET NULL" e não dependem dos usuários demo); a trilha de auditoria; os **4 rascunhos de teste das automações** (2 no Boi Conecta e 2 no Marketing, nas filas de revisão), que não eram dados de demonstração e podem ser rejeitados no painel.
+- **Efeito:** o responsável deixou de ter acesso ao portal da franquia (não tem mais vínculo com ela). O território de Catanduva precisa ser definido de novo (centro e raio reais) em `/admin/territorios` e vinculado à franquia antes de usar o Mapa.
