@@ -36,6 +36,8 @@ const AdminDashboard = lazy(() => import('../features/admin/AdminDashboard'));
 const AdminRelatorios = lazy(() => import('../features/admin/AdminRelatorios'));
 const AdminConfiguracoes = lazy(() => import('../features/admin/AdminConfiguracoes'));
 const Franquias = lazy(() => import('../features/admin/Franquias'));
+const FranquiaWizard = lazy(() => import('../features/admin/franquias/FranquiaWizard'));
+const FranquiaFicha = lazy(() => import('../features/admin/franquias/FranquiaFicha'));
 const Territorios = lazy(() => import('../features/admin/Territorios'));
 const Banners = lazy(() => import('../features/admin/Banners'));
 const Auditoria = lazy(() => import('../features/admin/Auditoria'));
@@ -152,6 +154,8 @@ export default function App() {
               <Route element={<Suspense fallback={<Splash />}><Shell area="admin" /></Suspense>}>
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/franquias" element={<Franquias />} />
+                <Route path="/admin/franquias/nova" element={<FranquiaWizard />} />
+                <Route path="/admin/franquias/:id" element={<FranquiaFicha />} />
                 <Route path="/admin/territorios" element={<Territorios />} />
                 <Route path="/admin/mapa" element={<AdminMapa />} />
                 <Route path="/admin/usuarios" element={<Usuarios />} />

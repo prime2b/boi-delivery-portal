@@ -11,6 +11,7 @@ Todos os dados ficam no projeto Supabase (Postgres e Storage privado) da região
 | Usuário (franqueado, equipe, franqueadora) | E-mail, senha (hash, no Auth), fatores MFA, último acesso | `auth.users`, `auth.mfa_factors` | Autenticação | Próprio usuário; serviço de autenticação |
 | Usuário | Nome, telefone | `profiles` | Identificação no portal | Próprio; gestão da rede |
 | Usuário | Vínculos (franquia, papel, status), convites | `memberships`, `invitations`, `staff_departments` | Autorização e escopo | Próprio; titular da franquia (equipe); gestão da rede |
+| Franquia (empresa; CNPJ de empresário individual pode ser dado pessoal) | Razão social, CNPJ, e-mail e telefone de contato, CEP, endereço, data do contrato | `franchises` | Cadastro da franquia e contato oficial | Gestão da rede; membros da **própria** franquia (nenhuma outra franquia) |
 | Usuário | Leituras, downloads, favoritos, progresso, tentativas de avaliação, certificados | `document_reads`, `feed_reads`, `download_events`, `favorites`, `lesson_progress`, `assessment_attempts`, `certificates` | Leitura obrigatória, relatórios de uso, trilhas de treinamento | Próprio; gestão/treinamento conforme permissão; relatórios agregados |
 | Usuário | Chamados, mensagens e anexos | `tickets`, `ticket_messages`, `ticket_attachments`, bucket `tickets` | Atendimento | Solicitante e sua franquia; atendimento |
 | Usuário | Sugestões, mensagens e anexos | `suggestions`, `suggestion_messages`, `suggestion_attachments`, bucket `suggestions` | Canal de sugestões | Autor; gestão da rede |

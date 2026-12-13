@@ -721,14 +721,14 @@ isOneToOne: false
                   ]
                 },"franchises": {
                   Row: {
-                    "activated_on": string | null,"city": string | null,"created_at": string,"id": string,"name": string,"region_id": string | null,"state": string | null,"status": string,"updated_at": string
+                    "activated_on": string | null,"address": string | null,"city": string | null,"cnpj": string | null,"contact_email": string | null,"contact_phone": string | null,"contract_signed_on": string | null,"created_at": string,"id": string,"legal_name": string | null,"name": string,"postal_code": string | null,"region_id": string | null,"state": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activated_on"?: string | null,"city"?: string | null,"created_at"?: string,"id"?: string,"name": string,"region_id"?: string | null,"state"?: string | null,"status"?: string,"updated_at"?: string
+                    "activated_on"?: string | null,"address"?: string | null,"city"?: string | null,"cnpj"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"contract_signed_on"?: string | null,"created_at"?: string,"id"?: string,"legal_name"?: string | null,"name": string,"postal_code"?: string | null,"region_id"?: string | null,"state"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "activated_on"?: string | null,"city"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"region_id"?: string | null,"state"?: string | null,"status"?: string,"updated_at"?: string
+                    "activated_on"?: string | null,"address"?: string | null,"city"?: string | null,"cnpj"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"contract_signed_on"?: string | null,"created_at"?: string,"id"?: string,"legal_name"?: string | null,"name"?: string,"postal_code"?: string | null,"region_id"?: string | null,"state"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2256,6 +2256,9 @@ isOneToOne: false
 { Args: { "p_course": string }; Returns: {
               "attempts": number,"best_score": number,"certificate_code": string,"certified_at": string,"franchise_name": string,"full_name": string,"lessons_done": number,"lessons_total": number,"user_id": string
             }[]
+                           },
+"create_franchise":
+{ Args: { "p_data": Json,"p_territories"?: Json }; Returns: string
                            },
 "create_invitation":
 { Args: { "p_email": string,"p_franchise": string,"p_role_key": string,"p_user": string }; Returns: string

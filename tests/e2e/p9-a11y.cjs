@@ -60,7 +60,7 @@ async function login(page, email, mfaSecret) {
 }
 const PORTAL = ['/portal', '/portal/notificacoes', '/portal/perfil', '/portal/equipe', '/portal/documentos', '/portal/marketing', '/portal/conecta',
   '/portal/atendimento', '/portal/oportunidades', '/portal/sugestoes', '/portal/ensina', '/portal/jornada', '/portal/ia', '/portal/studio'];
-const ADMIN = ['/admin', '/admin/franquias', '/admin/territorios', '/admin/mapa', '/admin/usuarios', '/admin/home', '/admin/auditoria', '/admin/notificacoes',
+const ADMIN = ['/admin', '/admin/franquias', '/admin/franquias/nova', '/admin/territorios', '/admin/mapa', '/admin/usuarios', '/admin/home', '/admin/auditoria', '/admin/notificacoes',
   '/admin/relatorios', '/admin/configuracoes', '/admin/documentos', '/admin/marketing', '/admin/conecta', '/admin/atendimento', '/admin/sugestoes',
   '/admin/ensina', '/admin/onboarding', '/admin/ia', '/admin/studio', '/admin/studio/aprovacoes'];
 

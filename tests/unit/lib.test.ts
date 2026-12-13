@@ -60,3 +60,14 @@ describe('P9 · rótulos', () => {
     expect(scheduleLabel('*/5 * * * *')).toBe('*/5 * * * *');
   });
 });
+
+describe('friendlyError: mensagens do banco para o usuário', () => {
+  it('mantém a mensagem escrita para o usuário em violação de unicidade', async () => {
+    const { friendlyError } = await import('../../src/lib/errors');
+    expect(friendlyError({ code: '23505', message: 'Já existe uma franquia cadastrada com este CNPJ.' })).toBe('Já existe uma franquia cadastrada com este CNPJ.');
+  });
+  it('esconde o texto técnico do Postgres', async () => {
+    const { friendlyError } = await import('../../src/lib/errors');
+    expect(friendlyError({ code: '23505', message: 'duplicate key value violates unique constraint "franchises_cnpj_key"' })).toBe('Já existe um registro com esses dados.');
+  });
+});

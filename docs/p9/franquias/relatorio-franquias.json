@@ -1,0 +1,129 @@
+{
+ "data": "2026-12-13T03:13:25.694Z",
+ "resultados": [
+  {
+   "name": "lista: indicadores, busca, filtros e franquia sem titular sinalizada",
+   "ok": true
+  },
+  {
+   "name": "assistente: valida nome, CNPJ e nome repetido antes de avançar; máscaras enquanto digita",
+   "ok": true
+  },
+  {
+   "name": "etapa 1 válida; cidade sugerida a partir do nome; ficha viva acompanha o que se digita",
+   "ok": true
+  },
+  {
+   "name": "etapa 2: estado, região nova, território livre, ocupado (vira compartilhado) e criado na hora",
+   "ok": true
+  },
+  {
+   "name": "rascunho sobrevive a recarregar a página; volta direto para a etapa em que estava",
+   "ok": true
+  },
+  {
+   "name": "etapa 3: titular exige e-mail válido; jornada indisponível sem modelo publicado",
+   "ok": true
+  },
+  {
+   "name": "revisão mostra tudo, avisa do convite e do território compartilhado e permite voltar para editar",
+   "ok": true
+  },
+  {
+   "name": "criação atômica: franquia, 3 territórios (o ocupado vira compartilhado), convite e e-mail enviado",
+   "ok": true
+  },
+  {
+   "name": "ficha: dados completos, equipe com convite pendente, territórios e jornada",
+   "ok": true
+  },
+  {
+   "name": "ficha: edita dados (com máscara e validação), recusa nome de outra franquia e salva",
+   "ok": true
+  },
+  {
+   "name": "ficha: suspender pede confirmação, bloqueia e reativar devolve; encerrar fica separado",
+   "ok": true
+  },
+  {
+   "name": "lista depois do cadastro: titular em convite pendente, 3 territórios e filtros",
+   "ok": true
+  },
+  {
+   "name": "quem não é da rede não abre o cadastro nem a ficha",
+   "ok": true
+  },
+  {
+   "name": "celular (390 px): lista, assistente e ficha sem rolagem horizontal e sem violações",
+   "ok": true
+  }
+ ],
+ "acessibilidade": [
+  {
+   "tela": "lista",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "etapa1-erros",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "etapa2",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "etapa3",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "revisao",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "sucesso",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "ficha",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "lista-depois",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "lista-390",
+   "largura": 390,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "assistente-390",
+   "largura": 390,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "ficha-390",
+   "largura": 390,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  }
+ ]
+}
