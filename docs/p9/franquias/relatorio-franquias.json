@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T03:58:46.344Z",
+ "data": "2026-12-13T23:09:16.238Z",
  "resultados": [
   {
    "name": "lista: indicadores, busca, filtros e franquia sem titular sinalizada",
@@ -35,6 +35,10 @@
   },
   {
    "name": "ficha: dados completos, equipe com convite pendente, territórios e jornada",
+   "ok": true
+  },
+  {
+   "name": "ficha: contrato listado, baixa por URL assinada e aceita nova versão",
    "ok": true
   },
   {
@@ -97,6 +101,12 @@
   },
   {
    "tela": "ficha",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "ficha-contrato",
    "largura": 1366,
    "violacoes": [],
    "rolagemHorizontalPx": 0

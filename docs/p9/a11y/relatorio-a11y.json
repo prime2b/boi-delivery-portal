@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T03:52:58.978Z",
+ "data": "2026-12-13T23:18:20.019Z",
  "resultados": [
   {
    "name": "portal (titular) a 768 e 1024 px",
@@ -100,6 +100,30 @@
    "rolagemHorizontalPx": 0
   },
   {
+   "tela": "portal_brand-kit",
+   "largura": 768,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal_galeria",
+   "largura": 768,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal_solicitacoes",
+   "largura": 768,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal_solicitacoes_nova",
+   "largura": 768,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
    "tela": "portal",
    "largura": 1024,
    "violacoes": [],
@@ -184,6 +208,30 @@
    "rolagemHorizontalPx": 0
   },
   {
+   "tela": "portal_brand-kit",
+   "largura": 1024,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal_galeria",
+   "largura": 1024,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal_solicitacoes",
+   "largura": 1024,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "portal_solicitacoes_nova",
+   "largura": 1024,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
    "tela": "admin",
    "largura": 768,
    "violacoes": [],
@@ -304,7 +352,19 @@
    "rolagemHorizontalPx": 0
   },
   {
-   "tela": "admin_studio_aprovacoes",
+   "tela": "admin_brand-kit",
+   "largura": 768,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin_galeria",
+   "largura": 768,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin_solicitacoes",
    "largura": 768,
    "violacoes": [],
    "rolagemHorizontalPx": 0
@@ -430,7 +490,19 @@
    "rolagemHorizontalPx": 0
   },
   {
-   "tela": "admin_studio_aprovacoes",
+   "tela": "admin_brand-kit",
+   "largura": 1024,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin_galeria",
+   "largura": 1024,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin_solicitacoes",
    "largura": 1024,
    "violacoes": [],
    "rolagemHorizontalPx": 0

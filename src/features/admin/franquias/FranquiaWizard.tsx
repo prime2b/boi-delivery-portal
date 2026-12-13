@@ -3,15 +3,17 @@ import { Link } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, Loader2, MailCheck, MapPinned, Pencil, Rocket, Route, UserPlus, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, FileText, Loader2, MailCheck, MapPinned, Pencil, Rocket, Route, UserPlus, XCircle } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { friendlyError } from '../../../lib/errors';
 import { useAuth } from '../../../lib/auth';
 import { fmtDate } from '../../../lib/format';
+import { fmtSize } from '../../../lib/storage';
 import { Alert, FieldError, PageHead, StateBox } from '../../../components/ui';
 import { inviteMember } from '../../members/api';
 import { EMPTY, franchiseSchema, maskCnpj, maskPhone, onlyDigits, STEPS, toPayload, UFS, type FranchiseForm } from './fields';
 import { IdentitySection, LocationSection } from './sections';
+import { attachContract } from './contracts';
 import { FranchisePreview, Mono, Stepper, StarMark, Switch, TerritoryPicker, terrPayload, type TerrChoice } from './parts';
 
 const DRAFT_KEY = 'boi:franquia:rascunho:v1';
@@ -42,6 +44,8 @@ export default function FranquiaWizard() {
   const [created, setCreated] = useState<{ id: string; name: string; city: string } | null>(null);
   const [invite, setInvite] = useState<{ s: PostState; msg?: string }>({ s: 'skip' });
   const [onb, setOnb] = useState<{ s: PostState; msg?: string }>({ s: 'skip' });
+  const [contractFile, setContractFile] = useState<File | null>(null);   // não vai para o rascunho (arquivo não cabe no sessionStorage)
+  const [contractUp, setContractUp] = useState<{ s: PostState; msg?: string }>({ s: 'skip' });
   const headRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const values = useWatch({ control }) as FranchiseForm;
@@ -98,6 +102,12 @@ export default function FranquiaWizard() {
     setOnb(error ? { s: 'error', msg: friendlyError(error) } : { s: 'ok', msg: 'Jornada de implantação atribuída.' });
   }
 
+  async function runContract(id: string, file: File) {
+    setContractUp({ s: 'running' });
+    try { const v = await attachContract(id, file); setContractUp({ s: 'ok', msg: `${file.name} guardado como versão ${v}.` }); void qc.invalidateQueries({ queryKey: ['franchise-contracts', id] }); }
+    catch (e) { setContractUp({ s: 'error', msg: `${friendlyError(e)} Você pode enviar de novo aqui ou na ficha da franquia.` }); }
+  }
+
   async function submit() {
     for (let i = 0; i < 3; i++) { if (!(await trigger(stepFields(i)))) { setStep(i); return; } }
     const v = getValues();
@@ -107,13 +117,14 @@ export default function FranquiaWizard() {
     const id = data as string;
     clearDraft();
     setCreated({ id, name: v.name.trim(), city: [v.city.trim(), v.state].join('/') });
-    setInvite({ s: v.invite_titular ? 'running' : 'skip' }); setOnb({ s: v.assign_onboarding ? 'running' : 'skip' });
+    setInvite({ s: v.invite_titular ? 'running' : 'skip' }); setOnb({ s: v.assign_onboarding ? 'running' : 'skip' }); setContractUp({ s: contractFile ? 'running' : 'skip' });
     setPhase('done');
     void qc.invalidateQueries({ queryKey: ['franchises'] }); void qc.invalidateQueries({ queryKey: ['territories-picker'] }); void qc.invalidateQueries({ queryKey: ['territories'] });
     if (v.invite_titular) void runInvite(id, v);
     if (v.assign_onboarding) void runOnboarding(id, v);
+    if (contractFile) void runContract(id, contractFile);
   }
-  function again() { clearDraft(); form.reset(EMPTY); setTerr([]); setStep(0); setReached(0); setCreated(null); setInvite({ s: 'skip' }); setOnb({ s: 'skip' }); setRunError(null); setPhase('form'); }
+  function again() { clearDraft(); form.reset(EMPTY); setTerr([]); setStep(0); setReached(0); setCreated(null); setInvite({ s: 'skip' }); setOnb({ s: 'skip' }); setContractFile(null); setContractUp({ s: 'skip' }); setRunError(null); setPhase('form'); }
 
   const crumbs = [{ to: '/admin', label: 'Administração' }, { to: '/admin/franquias', label: 'Franquias' }, { label: 'Nova franquia' }];
   const place = [values.city.trim(), values.state].filter(Boolean).join('/');
@@ -121,8 +132,8 @@ export default function FranquiaWizard() {
 
   // ------------------------------------------------------------------ Sucesso / execução
   if (phase !== 'form' && created) {
-    const pending = invite.s === 'running' || onb.s === 'running';
-    const failed = invite.s === 'error' || onb.s === 'error';
+    const pending = invite.s === 'running' || onb.s === 'running' || contractUp.s === 'running';
+    const failed = invite.s === 'error' || onb.s === 'error' || contractUp.s === 'error';
     const item = (icon: React.ReactNode, title: string, s: PostState, msg: string | undefined, retry?: () => void) => s === 'skip' ? null : (
       <li data-s={s === 'running' ? 'run' : s}>
         <span className="st">{s === 'running' ? <Loader2 size={18} className="spin" aria-hidden="true" /> : s === 'ok' ? <CheckCircle2 size={18} aria-hidden="true" /> : <XCircle size={18} aria-hidden="true" />}</span>
@@ -143,6 +154,7 @@ export default function FranquiaWizard() {
             </div>
             <ul className="fw-run" aria-label="Resultado do cadastro">
               <li data-s="ok"><span className="st"><CheckCircle2 size={18} aria-hidden="true" /></span><span><b className="small">Franquia cadastrada</b><small>{terr.length ? `${terr.length} território${terr.length > 1 ? 's' : ''} vinculado${terr.length > 1 ? 's' : ''}${newTerr ? ` (${newTerr} novo${newTerr > 1 ? 's' : ''})` : ''}.` : 'Sem território por enquanto: atribua em Territórios.'}</small></span><Building2 size={18} aria-hidden="true" /></li>
+              {item(<FileText size={18} />, 'Contrato', contractUp.s, contractUp.msg, contractFile ? () => void runContract(created.id, contractFile) : undefined)}
               {item(<MailCheck size={18} />, 'Convite ao titular', invite.s, invite.msg, () => void runInvite(created.id, getValues()))}
               {item(<Route size={18} />, 'Jornada de implantação', onb.s, onb.msg, () => void runOnboarding(created.id, getValues()))}
             </ul>
@@ -181,7 +193,7 @@ export default function FranquiaWizard() {
           <div className="fw-pane" key={step}>
             {runError && <Alert tone="danger" title="Não foi possível criar a franquia.">{runError} Nada foi gravado.</Alert>}
 
-            {step === 0 && <IdentitySection form={form} takenNames={takenNames} />}
+            {step === 0 && <IdentitySection form={form} takenNames={takenNames} contract={{ file: contractFile, onFile: setContractFile }} />}
 
             {step === 1 && (
               <>
@@ -255,7 +267,7 @@ export default function FranquiaWizard() {
             {step === 3 && (
               <>
                 <div className="rv-grid">
-                  {reviewCard('Identificação', 0, [['Nome', values.name.trim()], ['Razão social', values.legal_name.trim() || null], ['CNPJ', onlyDigits(values.cnpj) ? maskCnpj(values.cnpj) : null], ['E-mail', values.contact_email.trim() || null], ['Telefone', onlyDigits(values.contact_phone) ? maskPhone(values.contact_phone) : null], ['Contrato', values.contract_signed_on ? fmtDate(values.contract_signed_on) : null]])}
+                  {reviewCard('Identificação', 0, [['Nome', values.name.trim()], ['Razão social', values.legal_name.trim() || null], ['CNPJ', onlyDigits(values.cnpj) ? maskCnpj(values.cnpj) : null], ['E-mail', values.contact_email.trim() || null], ['Telefone', onlyDigits(values.contact_phone) ? maskPhone(values.contact_phone) : null], ['Contrato assinado em', values.contract_signed_on ? fmtDate(values.contract_signed_on) : null], ['Arquivo do contrato', contractFile ? `${contractFile.name} (${fmtSize(contractFile.size)})` : null]])}
                   {reviewCard('Localização', 1, [['Cidade', place || null], ['Estado', UFS.find(([c]) => c === values.state)?.[1] ?? null], ['Região', regionName ?? null], ['Endereço', [values.address.trim(), values.postal_code].filter(Boolean).join(' · ') || null], ['Territórios', terr.length ? terr.map((t) => `${t.name}${t.kind === 'new' ? ' (novo)' : t.shared ? ' (compartilhado)' : ''}`).join(', ') : null]])}
                   {reviewCard('Ativação', 2, [['Status', values.status === 'active' ? 'Ativa' : 'Suspensa'], ['Ativação', values.activated_on ? fmtDate(values.activated_on) : null], ['Titular', values.invite_titular ? (values.titular_name.trim() ? `${values.titular_name.trim()} · ${values.titular_email.trim()}` : values.titular_email.trim()) : 'convidar depois'], ['Jornada', values.assign_onboarding ? (templates.data ?? []).find((t) => t.id === values.onboarding_version)?.label ?? null : 'atribuir depois']])}
                   <section className="rv-card" aria-label="O que vai acontecer">
@@ -264,6 +276,7 @@ export default function FranquiaWizard() {
                       <li><span className="ic"><Building2 size={16} aria-hidden="true" /></span><span>Cadastrar <b>{values.name.trim() || 'a franquia'}</b><small>Tudo numa só operação: se algo falhar, nada fica gravado.</small></span></li>
                       <li><span className="ic"><MapPinned size={16} aria-hidden="true" /></span><span>{terr.length ? `Vincular ${terr.length} território${terr.length > 1 ? 's' : ''}${newTerr ? `, criando ${newTerr}` : ''}` : 'Sem território agora'}<small>{terr.length ? terr.map((t) => t.name).join(', ') : 'Atribua depois em Territórios.'}</small></span></li>
                       <li><span className="ic"><UserPlus size={16} aria-hidden="true" /></span><span>{values.invite_titular ? <>Enviar convite para <b>{values.titular_email.trim()}</b></> : 'Nenhum convite agora'}<small>{values.invite_titular ? 'Um e-mail real será enviado ao titular.' : 'Convide o titular quando quiser, pela ficha.'}</small></span></li>
+                      {contractFile && <li><span className="ic"><FileText size={16} aria-hidden="true" /></span><span>Guardar o contrato <b>{contractFile.name}</b><small>Enviado em área privada logo após criar a franquia. Se o envio falhar, a franquia continua criada e você tenta de novo.</small></span></li>}
                       {values.assign_onboarding && <li><span className="ic"><Route size={16} aria-hidden="true" /></span><span>Atribuir a jornada de implantação<small>Com prazos a partir de {values.activated_on ? fmtDate(values.activated_on) : 'hoje'}.</small></span></li>}
                     </ul>
                   </section>

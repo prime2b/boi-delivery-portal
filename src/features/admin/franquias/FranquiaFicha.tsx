@@ -12,6 +12,7 @@ import { Alert, Modal, PageHead, QueryState, StateBox, StatusBadge } from '../..
 import { listMembers } from '../../members/api';
 import InviteDialog, { type RoleOption } from '../../members/InviteDialog';
 import { completeness, EMPTY, franchiseSchema, maskCep, maskCnpj, maskPhone, toPayload, UFS, type FranchiseForm } from './fields';
+import { ContractSection } from './contracts';
 import { IdentitySection, LocationSection } from './sections';
 import { Mono, StarMark } from './parts';
 
@@ -118,6 +119,7 @@ export default function FranquiaFicha() {
               ))}</ul>
             </QueryState>
           </section>
+          <ContractSection franchiseId={id} canEdit={canEdit} />
         </div>
 
         <div className="ff-stack">

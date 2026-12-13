@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "ai_conversations": {
                   Row: {
@@ -810,6 +792,32 @@ isOneToOne: false
     },{
       foreignKeyName: "feed_reads_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"franchise_contracts": {
+                  Row: {
+                    "created_at": string,"file_name": string,"franchise_id": string,"id": string,"mime": string,"size_bytes": number,"storage_path": string,"uploaded_by": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"file_name": string,"franchise_id": string,"id"?: string,"mime": string,"size_bytes": number,"storage_path": string,"uploaded_by"?: string | null,"version": number
+                  }
+                  Update: {
+                    "created_at"?: string,"file_name"?: string,"franchise_id"?: string,"id"?: string,"mime"?: string,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "franchise_contracts_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "franchise_contracts_uploaded_by_fkey"
+      columns: ["uploaded_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -2375,6 +2383,9 @@ isOneToOne: false
 "add_document_version":
 { Args: { "p_document": string,"p_file_name": string,"p_mime": string,"p_notes"?: string,"p_path": string,"p_requires_read"?: boolean,"p_size": number,"p_valid_from"?: string }; Returns: string
                            },
+"add_franchise_contract":
+{ Args: { "p_file_name": string,"p_franchise": string,"p_mime": string,"p_path": string,"p_size": number }; Returns: number
+                           },
 "add_material_request_file":
 { Args: { "p_file_name": string,"p_mime": string,"p_path": string,"p_request": string,"p_role": string,"p_size": number }; Returns: string
                            },
@@ -2949,11 +2960,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             
           }

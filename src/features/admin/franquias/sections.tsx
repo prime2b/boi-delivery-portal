@@ -5,12 +5,13 @@ import { Building2, CalendarDays, FileText, Hash, Mail, MapPinned, Phone, Plus }
 import { supabase } from '../../../lib/supabase';
 import { friendlyError } from '../../../lib/errors';
 import { Alert, FieldError } from '../../../components/ui';
+import { ContractPicker } from './contracts';
 import { maskCep, maskCnpj, maskPhone, UFS, type FranchiseForm } from './fields';
 
 type F = UseFormReturn<FranchiseForm>;
 
 /** Identificação: nome, razão social, CNPJ, contato e contrato. Usada no cadastro e na edição da ficha. */
-export function IdentitySection({ form, takenNames = [] }: { form: F; takenNames?: string[] }) {
+export function IdentitySection({ form, takenNames = [], contract }: { form: F; takenNames?: string[]; contract?: { file: File | null; onFile: (f: File | null) => void } }) {
   const { register, setValue, control, formState: { errors } } = form;
   const name = (useWatch({ control, name: 'name' }) ?? '').trim().toLowerCase();
   const dup = name.length >= 2 && takenNames.includes(name);
@@ -60,6 +61,7 @@ export function IdentitySection({ form, takenNames = [] }: { form: F; takenNames
             <label htmlFor="f-contrato">Contrato assinado em</label>
             <div className="input-icon"><CalendarDays size={18} aria-hidden="true" /><input id="f-contrato" type="date" className="input" {...register('contract_signed_on')} /></div>
           </div>
+          {contract && <ContractPicker file={contract.file} onFile={contract.onFile} />}
         </div>
       </div>
     </>

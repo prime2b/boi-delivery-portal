@@ -180,8 +180,14 @@ async function inviteMail(mailpit, email) {
       await p.getByText(`Enviar convite para`).waitFor(); await p.getByText('Um e-mail real será enviado ao titular.').waitFor();
       await p.getByText(/dono atual passa a dividir o território/).first().waitFor();
       await p.getByRole('button', { name: 'Editar Identificação' }).click(); await p.getByRole('heading', { name: 'Quem é a franquia' }).waitFor();
+      // Contrato: tipo inválido é recusado; PDF válido é anexado e aparece na revisão.
+      await p.getByLabel('Arquivo do contrato').setInputFiles({ name: 'virus.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('x') });
+      await p.getByText('Use um arquivo PDF, Word (.docx) ou imagem (PNG/JPG).').waitFor();
+      await p.getByLabel('Arquivo do contrato').setInputFiles({ name: 'Contrato Catanduva.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% contrato de teste ' + run + '\n%%EOF') });
+      await p.getByTestId('contract-chosen').getByText(/Contrato Catanduva\.pdf/).waitFor();
       for (let i = 0; i < 3; i++) { await p.getByRole('button', { name: /Continuar/ }).click(); await p.waitForTimeout(150); }
       await p.getByRole('heading', { name: 'Revise antes de criar' }).waitFor();
+      await p.getByText('Guardar o contrato').waitFor(); await p.getByText(/Contrato Catanduva\.pdf \(/).waitFor();
       await snap(p, 'revisao', 1366);
     });
 
@@ -192,6 +198,7 @@ async function inviteMail(mailpit, email) {
       if (await bad.count()) throw new Error(`erro ao criar: ${await bad.first().innerText()}`);
       await ok.waitFor({ timeout: 5000 });
       await p.getByText('Convite enviado para').waitFor({ timeout: 30000 });
+      await p.getByText(/Contrato Catanduva\.pdf guardado como versão 1/).waitFor({ timeout: 30000 });
       await snap(p, 'sucesso', 1366);
       const row = (await must(admin.from('franchises').select('*').eq('name', newName)))[0];
       newId = row.id;
@@ -203,6 +210,9 @@ async function inviteMail(mailpit, email) {
       const inv = await must(admin.from('invitations').select('email, status').eq('franchise_id', newId));
       if (!inv.length || inv[0].email !== titularEmail) throw new Error('convite do titular não foi criado');
       const mail = await inviteMail(env.MAILPIT_URL, titularEmail); if (!mail) throw new Error('e-mail do convite não chegou');
+      const ct = await must(admin.from('franchise_contracts').select('version, file_name, mime, size_bytes, storage_path').eq('franchise_id', newId));
+      if (ct.length !== 1 || ct[0].version !== 1 || ct[0].mime !== 'application/pdf' || !ct[0].storage_path.startsWith(`${newId}/`)) throw new Error(`contrato não registrado: ${JSON.stringify(ct)}`);
+      const pub = await fetch(`${env.API_URL}/storage/v1/object/public/franchise-contracts/${ct[0].storage_path}`); if (pub.ok) throw new Error('contrato acessível publicamente');
       if ((await must(admin.from('audit_logs').select('id').eq('entity', 'franchises').eq('entity_id', newId))).length < 1) throw new Error('sem trilha de auditoria');
     });
 
@@ -215,6 +225,18 @@ async function inviteMail(mailpit, email) {
       await p.getByText(`Zona Norte ${run}`).waitFor(); await p.getByText('Compartilhado').first().waitFor();
       await p.getByText('Nenhuma jornada atribuída.').waitFor();
       await snap(p, 'ficha', 1366);
+    });
+
+    await step('ficha: contrato listado, baixa por URL assinada e aceita nova versão', async () => {
+      const sec = p.getByRole('region', { name: 'Contrato' });
+      await sec.getByText('Contrato Catanduva.pdf').waitFor(); await sec.getByText(/Versão 1 \(atual\)/).waitFor();
+      const [resp] = await Promise.all([p.waitForResponse((r) => /\/object\/sign\/franchise-contracts\//.test(r.url()) && r.request().method() === 'POST'), sec.getByRole('button', { name: /Baixar Contrato Catanduva\.pdf, versão 1/ }).click()]);
+      const signed = (await resp.json()).signedURL; if (!signed) throw new Error('sem URL assinada');
+      const file = await fetch(`${env.API_URL}/storage/v1${signed}`); const txt = await file.text();
+      if (!file.ok || !txt.includes(`contrato de teste ${run}`)) throw new Error(`arquivo baixado não confere (${file.status})`);
+      await sec.getByTestId('contract-upload').setInputFiles({ name: 'Contrato v2.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('PK\x03\x04 teste ' + run) });
+      await sec.getByText(/Versão 2 \(atual\)/).waitFor({ timeout: 20000 }); await sec.getByText('Contrato v2.docx').waitFor();
+      await snap(p, 'ficha-contrato', 1366);
     });
 
     await step('ficha: edita dados (com máscara e validação), recusa nome de outra franquia e salva', async () => {
