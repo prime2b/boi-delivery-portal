@@ -33,7 +33,7 @@ export default function AssetCard({ a, thumb, onOpen, categoryName, selected, on
           <span className="bk-actions">
             {onSelect && !ph && <label className="bk-check"><input type="checkbox" checked={!!selected} onChange={(e) => onSelect(e.target.checked)} /><span className="sr-only">Selecionar {a.title}</span></label>}
             <button className="icon-btn" onClick={onOpen} aria-label={`Ver ${a.title}`}><Eye size={16} aria-hidden="true" /></button>
-            {!ph && <button className="icon-btn" disabled={busy} onClick={dl} aria-label={`Baixar ${a.title}`}><Download size={16} aria-hidden="true" /></button>}
+            {!ph && <button className="btn btn-secondary btn-sm bk-dl" disabled={busy} onClick={dl} aria-label={`Baixar ${a.title}`}><Download size={14} aria-hidden="true" /><span aria-hidden="true">{busy ? 'Baixando…' : 'Baixar'}</span></button>}
           </span>
         </div>
       </div>

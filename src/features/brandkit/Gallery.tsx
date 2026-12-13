@@ -8,6 +8,7 @@ import { useThumbs } from './queries';
 import { downloadZip, type BkAsset } from './shared';
 
 const PAGE = 36;
+const ZIP_MAX_FILES = 80, ZIP_MAX_BYTES = 200 * 1024 * 1024; // o ZIP é montado no navegador: limite para não travar a aba
 
 /** Grade/lista de ativos com carregamento incremental, visualizador com navegação e (opcional) seleção múltipla. */
 export default function Gallery({ items, catName, selectable, viewToggle, picker, empty, zipName = 'brand-kit-selecao.zip' }: {
@@ -23,6 +24,10 @@ export default function Gallery({ items, catName, selectable, viewToggle, picker
   const shown = items.slice(0, limit);
   const thumbs = useThumbs(shown.map((a) => a.thumbnail_path ?? (a.mime_type?.startsWith('image/') && a.file_size && a.file_size < 400_000 ? a.storage_path : null)));
   const picked = useMemo(() => items.filter((a) => sel.has(a.id)), [items, sel]);
+  const downloadable = useMemo(() => items.filter((a) => a.storage_path), [items]);
+  const allBytes = downloadable.reduce((n, a) => n + (a.file_size ?? 0), 0);
+  const tooBig = downloadable.length > ZIP_MAX_FILES || allBytes > ZIP_MAX_BYTES;
+  const runZip = (list: BkAsset[]) => { setErr(''); setZip({ done: 0, total: list.length }); downloadZip(list, zipName, (done, total) => setZip({ done, total })).catch((e) => setErr(friendlyError(e))).finally(() => setZip(null)); };
   const toggle = (id: string, on: boolean) => setSel((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
   if (items.length === 0) return <>{empty}</>;
   return (
@@ -31,9 +36,15 @@ export default function Gallery({ items, catName, selectable, viewToggle, picker
         <span className="small muted" role="status">{items.length} {items.length === 1 ? 'item' : 'itens'}</span>
         {picker && <BackgroundPicker value={bg} onChange={setBg} />}
         <span className="bk-spacer" />
+        {downloadable.length > 1 && picked.length === 0 && (
+          <button className="btn btn-secondary btn-sm" disabled={!!zip || tooBig} onClick={() => runZip(downloadable)}
+            title={tooBig ? `Muitos arquivos para um único ZIP (limite de ${ZIP_MAX_FILES} arquivos ou ${Math.round(ZIP_MAX_BYTES / 1048576)} MB). Use a seleção ou os filtros.` : undefined}>
+            <Download size={14} aria-hidden="true" />{zip ? `Baixando ${zip.done}/${zip.total}…` : `Baixar todos (${downloadable.length})`}</button>
+        )}
+        {downloadable.length > 1 && tooBig && picked.length === 0 && <span className="xs muted">Muitos arquivos para um ZIP só: filtre ou selecione.</span>}
         {selectable && (picked.length > 0
           ? <><span className="small">{picked.length} selecionado(s)</span>
-              <button className="btn btn-primary btn-sm" disabled={!!zip} onClick={() => { setErr(''); setZip({ done: 0, total: picked.length }); downloadZip(picked, zipName, (done, total) => setZip({ done, total })).catch((e) => setErr(friendlyError(e))).finally(() => setZip(null)); }}><Download size={14} aria-hidden="true" />{zip ? `Baixando ${zip.done}/${zip.total}…` : 'Baixar selecionados'}</button>
+              <button className="btn btn-primary btn-sm" disabled={!!zip} onClick={() => runZip(picked)}><Download size={14} aria-hidden="true" />{zip ? `Baixando ${zip.done}/${zip.total}…` : 'Baixar selecionados'}</button>
               <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set())}>Limpar</button></>
           : <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set(shown.filter((a) => a.storage_path).map((a) => a.id)))}>Selecionar os exibidos</button>)}
         {viewToggle && (

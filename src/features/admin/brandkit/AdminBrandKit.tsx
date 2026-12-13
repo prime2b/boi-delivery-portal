@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Bot, FileUp, History, Pencil, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { Archive, Bot, Download, FileUp, History, Pencil, RefreshCw, RotateCcw, Search, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../lib/auth';
 import { friendlyError } from '../../../lib/errors';
@@ -9,7 +9,7 @@ import { fmtDateTime } from '../../../lib/format';
 import { safeFileName } from '../../../lib/storage';
 import { Alert, Modal, PageHead, Progress, QueryState } from '../../../components/ui';
 import { useBkAssets, useBkCategories, useThumbs } from '../../brandkit/queries';
-import { STATUS, VISIBILITY, fmtBytes, meta, type BkAsset } from '../../brandkit/shared';
+import { STATUS, VISIBILITY, downloadAsset, fmtBytes, meta, type BkAsset } from '../../brandkit/shared';
 import { buildPlan, readCatalog, runImport, sha256Of, type Plan, type ReportRow } from './importer';
 import '../../../styles/brandkit.css';
 
@@ -196,6 +196,7 @@ function Assets() {
                   <td className="small">{catName(a.category_id)}</td><td><span className={`badge ${tone}`}>{st}</span></td><td className="small">{VISIBILITY[a.visibility]?.split(' (')[0]}</td><td className="small">{a.version}</td>
                   <td>{a.ai_reference_enabled ? <Bot size={16} aria-label="Referência de IA ativada" /> : <span className="muted">—</span>}</td>
                   <td><span className="row" style={{ gap: 0, flexWrap: 'nowrap' }}>
+                    {a.storage_path && <button className="icon-btn" aria-label={`Baixar ${a.title}`} title="Baixar o arquivo original" onClick={() => { downloadAsset(a).catch((e) => setMsg({ tone: 'danger', text: friendlyError(e) })); }}><Download size={16} aria-hidden="true" /></button>}
                     <button className="icon-btn" aria-label={`Editar ${a.title}`} onClick={() => setEdit(a)}><Pencil size={16} aria-hidden="true" /></button>
                     {canPublish && (a.status === 'archived'
                       ? <><button className="icon-btn" aria-label={`Restaurar ${a.title}`} onClick={() => act.mutate(async () => `${await setSV([a], 'in_review', 'hidden')} restaurado(s) para revisão.`)}><RotateCcw size={16} aria-hidden="true" /></button>
