@@ -47,7 +47,7 @@ Equivalente em SQL (emergência, pelo SQL Editor): `update ai_settings set enabl
 - Supabase Pro faz backup diário (retenção conforme o plano). PITR não contratado (decisão de 12/12/2026): perda máxima de até 24 horas.
 - Restaurar: painel do Supabase → Database → Backups → escolher o ponto. Afeta o projeto inteiro.
 - Teste de restauração: ver `docs/p9/backup.md` (feito localmente: dump de dados + migrations, diferença zero; na nuvem, recomendado restaurar num projeto descartável).
-- Fora do dump do banco: segredos do Vault, segredos das Edge Functions e arquivos do Storage. Manter inventário e cópia própria.
+- Fora do dump do banco: segredos do Vault, segredos das Edge Functions e arquivos do Storage. Manter inventário e cópia própria. (Decisão de 13/12/2026: cópia agendada dos arquivos do Storage descartada; o script abaixo serve para cópia manual.)
 - Cópia dos arquivos do Storage: `SUPABASE_URL=... SUPABASE_SECRET_KEY=... node scripts/storage-backup.mjs <destino>` (incremental, com `manifest.json`). Restaurar: reenviar os arquivos com o mesmo caminho em cada bucket.
 
 ## 6. Agendamentos (pg_cron)

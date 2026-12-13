@@ -37,7 +37,9 @@ Lições:
 - **Erro pontual de dados:** restaurar num projeto novo e copiar só as linhas afetadas.
 - **Ensaio:** repetir este teste a cada trimestre, num projeto descartável.
 
-## Teste de restauração na nuvem (projeto descartável, em andamento)
+## Teste de restauração na nuvem (DESCARTADO pelo responsável em 13/12/2026)
+
+> O teste não será feito. O projeto descartável `boi-delivery-restore-teste` (`whjpkzjgzxgjhzdlmmjm`) só existia para ele; **continua existindo e custando ≈ US$ 0,32/dia até ser apagado**. O roteiro abaixo fica como referência caso o teste seja retomado.
 
 Projeto `boi-delivery-restore-teste` (ref `whjpkzjgzxgjhzdlmmjm`, sa-east-1, Micro ≈ US$ 0,32/dia), autorizado em 12/12/2026 e **apagado ao final do teste**.
 

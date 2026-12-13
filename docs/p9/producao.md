@@ -31,7 +31,7 @@
 - Backup diário físico incluído no plano. **PITR não contratado** (decisão do responsável, 12/12/2026; custaria US$ 100/mês ou mais, mais compute Small): perda máxima de até 24 horas.
 - Restaurar backup é feito **pelo painel** (Database → Backups): a API de restauração não está disponível nesta organização.
 - **Arquivos do Storage:** `scripts/storage-backup.mjs` copia todos os buckets de forma incremental, com manifesto. Testado localmente: 2 objetos em pastas aninhadas, segunda execução pulou os já copiados, conteúdo idêntico. Falta definir **onde** a cópia fica e **quem** a agenda (ex.: tarefa diária num servidor ou CI, com a chave secreta no cofre dele).
-- **Teste de restauração na nuvem** (projeto descartável): ver `docs/p9/backup.md`.
+- **Teste de restauração na nuvem:** descartado pelo responsável em 13/12/2026 (ver `docs/p9/backup.md`).
 
 ## Rollback
 
@@ -142,7 +142,7 @@ Máximo pelos tetos: **US$ 132/mês** (62 + 30 + 30 + 5 + 5). Conferido por `pla
 
 **Marketing Studio sem Brand Kit:** o serviço está ligado, mas só funciona de verdade quando houver uma versão **publicada** do Brand Kit (hoje há 1 versão em rascunho, 0 publicadas).
 
-**Ponto de atenção:** a varredura de malware dos arquivos enviados continua `not_configured` (arquivos não são verificados por antivírus).
+**Ponto de atenção (decisão do responsável, 13/12/2026: antivírus descartado):** a varredura de malware dos arquivos enviados continua `not_configured`, ou seja, os arquivos enviados não são verificados por antivírus. Risco aceito. As mitigações que existem continuam valendo: buckets privados, tipos de arquivo e tamanhos limitados por bucket, download só por URL assinada e por quem tem acesso ao conteúdo.
 
 ### Boi IA: indexação e primeiro uso (13/12/2026)
 
@@ -195,3 +195,12 @@ Há 4 rascunhos de teste nas filas de revisão: 2 do primeiro teste (formais, po
 - **Site:** commit `90dc739`; rotas `/admin/franquias`, `/admin/franquias/nova` e `/admin/franquias/:id` publicadas.
 - **Verificado em produção:** `create_franchise` sem login responde 401; anônimo não lê `franchises`; o pacote aponta só para o banco de produção e não contém chave secreta.
 - **Falta (do responsável):** completar a ficha da franquia de Catanduva (razão social, CNPJ, contato, endereço, contrato) em `/admin/franquias`, definir o território real e, no momento certo, convidar o titular.
+
+## Itens descartados pelo responsável (13/12/2026)
+
+| Item | Decisão | Risco que fica aceito |
+|---|---|---|
+| Rotinas automáticas de retenção da LGPD | Descartado | Dados além do prazo definido ficam guardados até pedido de exclusão (manual). Só o Boi IA expira sozinho (180 dias) |
+| Antivírus nos arquivos enviados | Descartado | Arquivos enviados não passam por varredura de malware |
+| Teste de restauração do backup na nuvem | Descartado | A restauração pelo painel do Supabase nunca foi ensaiada em nuvem (só localmente, com diferença zero). Em desastre, o tempo e o resultado da restauração são desconhecidos; perda de até 24 h (sem PITR) |
+| Cópia agendada dos arquivos do Storage | Descartado | PDFs, imagens e anexos não têm cópia fora do Supabase; um incidente no Storage perderia esses arquivos. O script `scripts/storage-backup.mjs` continua no repositório para uso manual |
