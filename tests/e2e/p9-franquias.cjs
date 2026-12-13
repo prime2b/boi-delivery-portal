@@ -164,7 +164,14 @@ async function inviteMail(mailpit, email) {
       await p.locator('label[for="f-conv"]').click();
       await p.getByRole('button', { name: /Continuar/ }).click(); await p.getByText('Informe o e-mail do titular para enviar o convite.').waitFor();
       await p.getByLabel('Nome do titular').fill('Rodrigo Teste'); await p.getByLabel(/E-mail do titular/).fill(titularEmail);
-      await p.getByText('Nenhum modelo de jornada publicado ainda.').waitFor();
+      // Sem modelo publicado: aviso. Com modelo (outras suítes deixam um no banco local): o interruptor exige escolher o modelo.
+      const aviso = p.getByText('Nenhum modelo de jornada publicado ainda.'), chave = p.locator('label[for="f-onb"]');
+      await Promise.race([aviso.waitFor(), chave.waitFor()]);
+      if (await chave.count()) {
+        await chave.click(); await p.getByRole('button', { name: /Continuar/ }).click();
+        await p.getByText('Escolha o modelo da jornada.').waitFor();
+        await chave.click(); await p.getByText('Escolha o modelo da jornada.').waitFor({ state: 'detached' });
+      }
       await snap(p, 'etapa3', 1366);
       await p.getByRole('button', { name: /Continuar/ }).click(); await p.getByRole('heading', { name: 'Revise antes de criar' }).waitFor();
     });

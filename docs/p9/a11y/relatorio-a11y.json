@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T01:36:18.666Z",
+ "data": "2026-12-13T03:26:34.452Z",
  "resultados": [
   {
    "name": "portal (titular) a 768 e 1024 px",
@@ -196,6 +196,12 @@
    "rolagemHorizontalPx": 0
   },
   {
+   "tela": "admin_franquias_nova",
+   "largura": 768,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
    "tela": "admin_territorios",
    "largura": 768,
    "violacoes": [],
@@ -311,6 +317,12 @@
   },
   {
    "tela": "admin_franquias",
+   "largura": 1024,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "admin_franquias_nova",
    "largura": 1024,
    "violacoes": [],
    "rolagemHorizontalPx": 0

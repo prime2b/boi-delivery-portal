@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T03:13:25.694Z",
+ "data": "2026-12-13T03:24:48.744Z",
  "resultados": [
   {
    "name": "lista: indicadores, busca, filtros e franquia sem titular sinalizada",
@@ -23,31 +23,38 @@
   },
   {
    "name": "etapa 3: titular exige e-mail válido; jornada indisponível sem modelo publicado",
-   "ok": true
+   "ok": false,
+   "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Nenhum modelo de jornada publicado ainda.') to be visible\u001b[22m\n"
   },
   {
    "name": "revisão mostra tudo, avisa do convite e do território compartilhado e permite voltar para editar",
-   "ok": true
+   "ok": false,
+   "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Enviar convite para') to be visible\u001b[22m\n"
   },
   {
    "name": "criação atômica: franquia, 3 territórios (o ocupado vira compartilhado), convite e e-mail enviado",
-   "ok": true
+   "ok": false,
+   "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Criar franquia/ })\u001b[22m\n"
   },
   {
    "name": "ficha: dados completos, equipe com convite pendente, territórios e jornada",
-   "ok": true
+   "ok": false,
+   "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('link', { name: 'Abrir a ficha da franquia' })\u001b[22m\n"
   },
   {
    "name": "ficha: edita dados (com máscara e validação), recusa nome de outra franquia e salva",
-   "ok": true
+   "ok": false,
+   "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Editar dados' })\u001b[22m\n"
   },
   {
    "name": "ficha: suspender pede confirmação, bloqueia e reativar devolve; encerrar fica separado",
-   "ok": true
+   "ok": false,
+   "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Suspender', exact: true })\u001b[22m\n"
   },
   {
    "name": "lista depois do cadastro: titular em convite pendente, 3 territórios e filtros",
-   "ok": true
+   "ok": false,
+   "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('link', { name: 'Boi Delivery | Catanduvajmxky', exact: true }) to be visible\u001b[22m\n"
   },
   {
    "name": "quem não é da rede não abre o cadastro nem a ficha",
@@ -55,7 +62,8 @@
   },
   {
    "name": "celular (390 px): lista, assistente e ficha sem rolagem horizontal e sem violações",
-   "ok": true
+   "ok": false,
+   "error": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('heading', { name: 'Boi Delivery | Catanduvajmxky', level: 1 }) to be visible\u001b[22m\n"
   }
  ],
  "acessibilidade": [
@@ -78,36 +86,6 @@
    "rolagemHorizontalPx": 0
   },
   {
-   "tela": "etapa3",
-   "largura": 1366,
-   "violacoes": [],
-   "rolagemHorizontalPx": 0
-  },
-  {
-   "tela": "revisao",
-   "largura": 1366,
-   "violacoes": [],
-   "rolagemHorizontalPx": 0
-  },
-  {
-   "tela": "sucesso",
-   "largura": 1366,
-   "violacoes": [],
-   "rolagemHorizontalPx": 0
-  },
-  {
-   "tela": "ficha",
-   "largura": 1366,
-   "violacoes": [],
-   "rolagemHorizontalPx": 0
-  },
-  {
-   "tela": "lista-depois",
-   "largura": 1366,
-   "violacoes": [],
-   "rolagemHorizontalPx": 0
-  },
-  {
    "tela": "lista-390",
    "largura": 390,
    "violacoes": [],
@@ -115,12 +93,6 @@
   },
   {
    "tela": "assistente-390",
-   "largura": 390,
-   "violacoes": [],
-   "rolagemHorizontalPx": 0
-  },
-  {
-   "tela": "ficha-390",
    "largura": 390,
    "violacoes": [],
    "rolagemHorizontalPx": 0
