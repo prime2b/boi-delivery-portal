@@ -59,10 +59,10 @@ async function login(page, email, mfaSecret) {
   return null;
 }
 const PORTAL = ['/portal', '/portal/notificacoes', '/portal/perfil', '/portal/equipe', '/portal/documentos', '/portal/marketing', '/portal/conecta',
-  '/portal/atendimento', '/portal/oportunidades', '/portal/sugestoes', '/portal/ensina', '/portal/jornada', '/portal/ia', '/portal/studio', '/portal/galeria', '/portal/solicitacoes', '/portal/solicitacoes/nova'];
+  '/portal/atendimento', '/portal/oportunidades', '/portal/sugestoes', '/portal/ensina', '/portal/jornada', '/portal/ia', '/portal/studio', '/portal/brand-kit', '/portal/galeria', '/portal/solicitacoes', '/portal/solicitacoes/nova'];
 const ADMIN = ['/admin', '/admin/franquias', '/admin/franquias/nova', '/admin/territorios', '/admin/mapa', '/admin/usuarios', '/admin/home', '/admin/auditoria', '/admin/notificacoes',
   '/admin/relatorios', '/admin/configuracoes', '/admin/documentos', '/admin/marketing', '/admin/conecta', '/admin/atendimento', '/admin/sugestoes',
-  '/admin/ensina', '/admin/onboarding', '/admin/ia', '/admin/studio', '/admin/galeria', '/admin/solicitacoes'];
+  '/admin/ensina', '/admin/onboarding', '/admin/ia', '/admin/studio', '/admin/brand-kit', '/admin/galeria', '/admin/solicitacoes'];
 
 (async () => {
   const env = localEnv();
