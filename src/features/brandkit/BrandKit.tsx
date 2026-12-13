@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, Download, Megaphone, Palette, Smile, BadgeCheck, Eye } from 'lucide-react';
+import { BookOpen, Download, Megaphone, Palette, Smile, BadgeCheck, Eye, FolderTree } from 'lucide-react';
 import logoBranco from '../../assets/logo-branco.webp';
 import { friendlyError } from '../../lib/errors';
 import { Alert, LoadingRows, Modal, Progress, StateBox } from '../../components/ui';
 import { useBkAssets, useBkCategories, useThumbs } from './queries';
 import { TABS, downloadZip, fmtBytes, meta, type BkAsset, type BkCategory } from './shared';
+import FoldersSection from './Folders';
 import { BrandBookSection, CampaignsSection, DevCard, FranchisesSection, IdentitySection, ImagesSection, LogosSection, MascotSection, TemplatesSection } from './sections';
 import '../../styles/brandkit.css';
 
+const assetsCount = (l: BkAsset[]) => l.filter((a) => a.asset_type !== 'placeholder').length;
 const KIT_CATS = ['logotipos', 'mascote', 'identidade_visual', 'brand_book'];
 const descendants = (cats: BkCategory[], slugs: string[]) => { const ids = new Set(cats.filter((c) => slugs.includes(c.slug)).map((c) => c.id)); cats.forEach((c) => { if (c.parent_id && ids.has(c.parent_id)) ids.add(c.id); }); return ids; };
 
@@ -39,8 +41,9 @@ export default function BrandKit() {
   const [kit, setKit] = useState(false);
   const all = useMemo(() => assets.data ?? [], [assets.data]); const cs = useMemo(() => cats.data ?? [], [cats.data]);
   const goto = (k: string) => setSp(k === 'visao-geral' ? {} : { aba: k }, { replace: false });
+  const nFiles = useMemo(() => assetsCount(all), [all]);
 
-  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => { const ids = descendants(cs, t.slugs); return [t.key, t.slugs.length ? all.filter((a) => ids.has(a.category_id) && a.asset_type !== 'placeholder').length : 0]; })), [all, cs]);
+  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => { const ids = descendants(cs, t.slugs); return [t.key, t.key === 'pastas' ? nFiles : t.slugs.length ? all.filter((a) => ids.has(a.category_id) && a.asset_type !== 'placeholder').length : 0]; })), [all, cs, nFiles]);
   const version = useMemo(() => all.map((a) => meta(a, 'catalog_version')).filter(Boolean).sort().pop() ?? null, [all]);
   const updated = useMemo(() => all.reduce<string | null>((m, a) => (!m || a.updated_at > m ? a.updated_at : m), null), [all]);
   const mascot = all.find((a) => /corpo-inteiro/.test(meta(a, 'path') ?? '') && a.status !== 'archived');
@@ -49,9 +52,10 @@ export default function BrandKit() {
   const dev = all.filter((a) => a.asset_type === 'placeholder');
   const common = { assets: all, cats: cs };
 
-  const quick: [string, string, typeof BookOpen][] = [['logotipos', 'Logotipos oficiais', BadgeCheck], ['mascote', 'Mascote', Smile], ['identidade', 'Paleta e tipografia', Palette], ['campanhas', 'Artes publicitárias', Megaphone], ['brand-book', 'Brand Book', BookOpen]];
+  const quick: [string, string, typeof BookOpen][] = [['pastas', 'Todas as pastas', FolderTree], ['logotipos', 'Logotipos oficiais', BadgeCheck], ['mascote', 'Mascote', Smile], ['identidade', 'Paleta e tipografia', Palette], ['campanhas', 'Artes publicitárias', Megaphone], ['brand-book', 'Brand Book', BookOpen]];
   const body = () => {
     switch (tab) {
+      case 'pastas': return <FoldersSection {...common} />;
       case 'brand-book': return <BrandBookSection {...common} />;
       case 'logotipos': return <LogosSection {...common} />;
       case 'mascote': return <MascotSection {...common} />;

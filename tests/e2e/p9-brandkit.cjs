@@ -144,6 +144,19 @@ const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: tr
       await pt().getByRole('heading', { name: 'Acesso rápido' }).waitFor(); await pt().getByRole('tab', { name: /Campanhas/ }).waitFor();
       await snap(pt(), 'visao-geral', 1366);
     });
+    await step('Pastas: Logotipos, Posts (acervo por mês), Mascote, Brand Book e Identidade visual; navegação, trilha e busca global', async () => {
+      await pt().getByRole('tab', { name: /^Pastas/ }).click();
+      for (const n of ['Brand Book', 'Logotipos', 'Mascote', 'Posts', 'Identidade visual']) await pt().getByRole('button', { name: new RegExp(`^Abrir a pasta ${n},`) }).waitFor();
+      await pt().getByRole('button', { name: /^Abrir a pasta Posts,/ }).click();
+      const meses = await pt().getByRole('button', { name: /^Abrir a pasta (Janeiro|Fevereiro|Março|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro),/ }).count();
+      if (meses < 8) throw new Error(`pastas de meses: ${meses}`);
+      await pt().getByRole('button', { name: /^Abrir a pasta Outubro,/ }).click(); await pt().getByRole('button', { name: /^Selecionar todos \(/ }).waitFor();
+      await pt().getByRole('navigation', { name: 'Pasta atual' }).getByRole('button', { name: 'Posts' }).click();
+      await pt().getByRole('navigation', { name: 'Pasta atual' }).getByRole('button', { name: 'Pastas' }).click();
+      await pt().getByRole('button', { name: /^Abrir a pasta Logotipos,/ }).click(); await pt().getByRole('button', { name: /^Abrir a pasta Logo Dark,/ }).waitFor();
+      await pt().getByLabel('Buscar em todas as pastas').fill('página 05'); await pt().getByRole('button', { name: /Baixar Brand Book • página 05/ }).waitFor();
+      await snap(pt(), 'pastas-real', 1366);
+    });
     await step('Brand Book: PDF, apresentação e 18 páginas; visualizador do PDF; navegação', async () => {
       await pt().getByRole('tab', { name: /^Brand Book/ }).click(); await pt().getByRole('heading', { name: 'Páginas' }).waitFor();
       await pt().getByRole('button', { name: /Ver Brand Book oficial/ }).waitFor();

@@ -76,11 +76,19 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   const fr = (await must(admin.from('franchises').insert({ name: `Franquia DL ${run}` }).select('id').single())).id;
   const sa = await mk('dl-super', 'Superadmin DL'); const ti = await mk('dl-tit', 'Titular DL');
   await must(admin.from('memberships').insert([{ user_id: sa.id, franchise_id: null, role_id: await roleId('superadmin'), status: 'active' }, { user_id: ti.id, franchise_id: fr, role_id: await roleId('titular'), status: 'active' }]));
+  await must(admin.from('brand_kit_assets').delete().not('id', 'is', null)); // base limpa: contagens previsíveis
   const cat = (await must(admin.from('brand_kit_categories').select('id').eq('slug', 'logotipos').single())).id;
   for (const n of ['a', 'b', 'c']) {
     const path = `files/${run}${n}/logo-${n}.png`;
     await must(admin.storage.from('brand-kit').upload(path, PNG, { contentType: 'image/png' }).then((r) => ({ data: r.data, error: r.error })));
     await must(admin.from('brand_kit_assets').insert({ category_id: cat, title: `Logo teste ${n}`, asset_type: 'image', storage_path: path, mime_type: 'image/png', file_size: PNG.length, width: 1, height: 1, status: 'approved', visibility: 'franchisees', sha256: (run + n).padEnd(64, '0').replace(/[^0-9a-f]/g, '0'), metadata: { path: `02_logotipos/logo-dark/logo-${n}.png` } }));
+  }
+  // Um post do acervo (vira a pasta "Posts" por mês) e um arquivo com pasta definida pelo painel
+  const extra = [['post', 'Post teste fev', { path: '04_campanhas_referencia/acervo_original/02-fevereiro/post-01.png', month: '02-fevereiro' }], ['manual', 'Arte manual', { folder: 'Posts/Dezembro' }]];
+  for (const [n, title, md] of extra) {
+    const path = `files/${run}${n}/${n}.png`;
+    await must(admin.storage.from('brand-kit').upload(path, PNG, { contentType: 'image/png' }).then((r) => ({ data: r.data, error: r.error })));
+    await must(admin.from('brand_kit_assets').insert({ category_id: (await must(admin.from('brand_kit_categories').select('id').eq('slug', 'campanhas').single())).id, title, asset_type: 'image', storage_path: path, mime_type: 'image/png', file_size: PNG.length, width: 1, height: 1, status: 'historical_reference', visibility: 'franchisees', sha256: (run + n).padEnd(64, '1').replace(/[^0-9a-f]/g, '1'), metadata: md }));
   }
   const vite = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', '5173', '--strictPort'], { cwd: root, stdio: 'ignore' });
   const browser = await chromium.launch(); const errors = [];
@@ -108,6 +116,20 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       if (!/\.zip$/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
       await pt.getByRole('button', { name: 'Limpar seleção' }).click(); await pt.getByRole('button', { name: /^Selecionar todos \(3\)/ }).waitFor();
     });
+    await step('pastas: Logotipos > Logo Dark, Posts > Fevereiro / Dezembro, trilha, busca global, ações em lote', async () => {
+      await pt.goto(`${BASE}/portal/brand-kit?aba=pastas`);
+      await pt.getByRole('button', { name: /^Abrir a pasta Logotipos/ }).waitFor(); await pt.getByRole('button', { name: /^Abrir a pasta Posts/ }).waitFor();
+      await pt.getByRole('button', { name: /^Abrir a pasta Logotipos/ }).click();
+      await pt.getByRole('button', { name: /^Abrir a pasta Logo Dark, 3 itens/ }).click();
+      await pt.getByRole('button', { name: 'Baixar Logo teste a' }).waitFor(); await pt.getByRole('button', { name: /^Selecionar todos \(3\)/ }).click(); await pt.getByText('3 selecionado(s)').waitFor();
+      await pt.getByRole('navigation', { name: 'Pasta atual' }).getByRole('button', { name: 'Logotipos' }).click(); await pt.getByRole('button', { name: /^Abrir a pasta Logo Dark/ }).waitFor();
+      await pt.getByRole('navigation', { name: 'Pasta atual' }).getByRole('button', { name: 'Pastas' }).click();
+      await pt.getByRole('button', { name: /^Abrir a pasta Posts/ }).click();
+      await pt.getByRole('button', { name: /^Abrir a pasta Fevereiro/ }).waitFor(); await pt.getByRole('button', { name: /^Abrir a pasta Dezembro/ }).click();
+      await pt.getByRole('button', { name: 'Baixar Arte manual' }).waitFor();
+      await pt.getByLabel('Buscar em todas as pastas').fill('logo teste b'); await pt.getByRole('button', { name: 'Baixar Logo teste b' }).waitFor();
+      await snap(pt, 'pastas', 1366);
+    });
     await step('visualizador: botão Baixar', async () => {
       await pt.getByRole('button', { name: 'Visualizar Logo teste b' }).click();
       const [dl] = await Promise.all([pt.waitForEvent('download'), pt.getByRole('dialog').getByRole('button', { name: 'Baixar' }).click()]);
@@ -118,9 +140,9 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await login(ps, sa.email, '');
     await step('painel: selecionar todos (página e filtrados) para ações em lote', async () => {
       await ps.goto(`${BASE}/admin/brand-kit`); await ps.getByRole('tab', { name: 'Ativos' }).click();
-      await ps.getByRole('button', { name: /^Selecionar todos \(3\)/ }).click(); await ps.getByText('3 selecionado(s) para ações em lote').waitFor();
+      await ps.getByRole('button', { name: /^Selecionar todos \(5\)/ }).click(); await ps.getByText('5 selecionado(s) para ações em lote').waitFor();
       await ps.getByRole('button', { name: 'Aprovar / liberar…' }).waitFor(); await ps.getByRole('button', { name: 'Limpar seleção' }).click();
-      await ps.getByLabel('Selecionar todos desta página').check(); await ps.getByText('3 selecionado(s)').first().waitFor(); await ps.getByLabel('Selecionar todos desta página').uncheck();
+      await ps.getByLabel('Selecionar todos desta página').check(); await ps.getByText('5 selecionado(s)').first().waitFor(); await ps.getByLabel('Selecionar todos desta página').uncheck();
     });
     await step('painel: download do arquivo original na lista de ativos', async () => {
       await ps.goto(`${BASE}/admin/brand-kit`); await ps.getByRole('tab', { name: 'Ativos' }).click();

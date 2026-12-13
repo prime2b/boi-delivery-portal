@@ -80,12 +80,12 @@ type PlanItemState = Plan['items'][number]['state'];
 // ---------------------------------------------------------------- ativos
 function AssetEditor({ a, cats, canPublish, onClose }: { a: BkAsset; cats: { id: string; name: string; parent_id: string | null }[]; canPublish: boolean; onClose: () => void }) {
   const qc = useQueryClient();
-  const [f, setF] = useState({ title: a.title, description: a.description ?? '', category_id: a.category_id, tags: a.tags.join(', '), is_featured: a.is_featured, sort_order: a.sort_order });
+  const [f, setF] = useState({ title: a.title, description: a.description ?? '', category_id: a.category_id, tags: a.tags.join(', '), is_featured: a.is_featured, sort_order: a.sort_order, folder: meta(a, 'folder') ?? '' });
   const [prog, setProg] = useState(0); const [err, setErr] = useState(''); const file = useRef<HTMLInputElement>(null);
   const hist = useQuery({ queryKey: ['bk-versions', a.id], queryFn: async () => { const { data, error } = await supabase.from('brand_kit_asset_versions').select('version,change_description,created_at,file_size').eq('asset_id', a.id).order('version', { ascending: false }); if (error) throw error; return data; } });
   const inv = async () => { await qc.invalidateQueries({ queryKey: ['bk-assets'] }); await qc.invalidateQueries({ queryKey: ['bk-versions', a.id] }); };
   const save = useMutation({
-    mutationFn: async () => { const { error } = await supabase.from('brand_kit_assets').update({ title: f.title.trim(), description: f.description.trim() || null, category_id: f.category_id, tags: [...new Set(f.tags.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 20), is_featured: f.is_featured, sort_order: Number(f.sort_order) || 100 }).eq('id', a.id); if (error) throw error; },
+    mutationFn: async () => { const { error } = await supabase.from('brand_kit_assets').update({ title: f.title.trim(), description: f.description.trim() || null, category_id: f.category_id, tags: [...new Set(f.tags.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean))].slice(0, 20), is_featured: f.is_featured, sort_order: Number(f.sort_order) || 100, metadata: (f.folder.trim() ? { ...a.metadata, folder: f.folder.trim().replace(/^\/+|\/+$/g, '') } : Object.fromEntries(Object.entries(a.metadata).filter(([k]) => k !== 'folder'))) as never }).eq('id', a.id); if (error) throw error; },
     onSuccess: async () => { await inv(); onClose(); }, onError: (e) => setErr(friendlyError(e)),
   });
   const replace = useMutation({
@@ -112,6 +112,8 @@ function AssetEditor({ a, cats, canPublish, onClose }: { a: BkAsset; cats: { id:
           <div className="field"><label htmlFor="be-c">Categoria</label><select id="be-c" className="select" value={f.category_id} onChange={(e) => setF({ ...f, category_id: e.target.value })}>{cats.map((c) => <option key={c.id} value={c.id}>{c.parent_id ? '— ' : ''}{c.name}</option>)}</select></div>
           <div className="field"><label htmlFor="be-o">Ordem</label><input id="be-o" className="input" type="number" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: Number(e.target.value) })} /></div>
         </div>
+        <div className="field"><label htmlFor="be-p">Pasta (opcional)</label><input id="be-p" className="input" maxLength={120} placeholder="Ex.: Posts/Dezembro ou Logotipos/Versões" value={f.folder} onChange={(e) => setF({ ...f, folder: e.target.value })} />
+          <span className="xs muted">Define em qual pasta o arquivo aparece na aba Pastas. Use / para subpastas. Em branco, vale a pasta de origem do catálogo.</span></div>
         <div className="field"><label htmlFor="be-g">Etiquetas (vírgula)</label><input id="be-g" className="input" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></div>
         <label className="toggle"><input type="checkbox" checked={f.is_featured} onChange={(e) => setF({ ...f, is_featured: e.target.checked })} />Destaque</label>
         <div className="card card-body stack-sm">
@@ -246,7 +248,7 @@ function Activity() {
 
 function AddFiles({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient(); const cats = useBkCategories();
-  const [files, setFiles] = useState<File[]>([]); const [cat, setCat] = useState('logotipos'); const [prog, setProg] = useState<{ done: number; total: number } | null>(null); const [err, setErr] = useState('');
+  const [files, setFiles] = useState<File[]>([]); const [cat, setCat] = useState('logotipos'); const [folder, setFolder] = useState(''); const [prog, setProg] = useState<{ done: number; total: number } | null>(null); const [err, setErr] = useState('');
   const go = async () => {
     setErr(''); setProg({ done: 0, total: files.length });
     try {
@@ -257,7 +259,7 @@ function AddFiles({ onClose }: { onClose: () => void }) {
         let w: number | null = null, h: number | null = null, thumb: string | null = null;
         if (/^image\/(png|jpeg|webp)$/.test(f.type)) { const b = await createImageBitmap(f); w = b.width; h = b.height; const k = Math.min(1, 640 / Math.max(w, h)); const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d')!.drawImage(b, 0, 0, c.width, c.height); b.close(); const t = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', 0.82)); if (t) { thumb = `thumbs/${sha}.webp`; const { error } = await supabase.storage.from('brand-kit').upload(thumb, t, { contentType: 'image/webp', upsert: false }); if (error && !/already exists|Duplicate/i.test(error.message)) throw error; } }
         const type = f.type === 'application/pdf' ? 'pdf' : f.type.includes('presentation') ? 'presentation' : f.type === 'image/svg+xml' ? 'vector' : f.type.startsWith('image/') ? 'image' : 'document';
-        const { error } = await supabase.rpc('import_brand_kit_asset', { p: { catalog_id: null, category: cat, title: f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), asset_type: type, storage_path: path, thumbnail_path: thumb, mime_type: f.type, file_size: f.size, width: w, height: h, sha256: sha, source: 'Envio manual', metadata: { path: f.name } } as never });
+        const { error } = await supabase.rpc('import_brand_kit_asset', { p: { catalog_id: null, category: cat, title: f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), asset_type: type, storage_path: path, thumbnail_path: thumb, mime_type: f.type, file_size: f.size, width: w, height: h, sha256: sha, source: 'Envio manual', metadata: folder.trim() ? { folder: folder.trim().replace(/^\/+|\/+$/g, '') } : {} } as never });
         if (error) throw error; setProg({ done: i + 1, total: files.length });
       }
       await qc.invalidateQueries({ queryKey: ['bk-assets'] }); onClose();
@@ -268,6 +270,7 @@ function AddFiles({ onClose }: { onClose: () => void }) {
       <div className="stack">
         {err && <Alert tone="danger">{err}</Alert>}
         <div className="field"><label htmlFor="af-c">Categoria</label><select id="af-c" className="select" value={cat} onChange={(e) => setCat(e.target.value)}>{(cats.data ?? []).map((c) => <option key={c.id} value={c.slug}>{c.parent_id ? '— ' : ''}{c.name}</option>)}</select></div>
+        <div className="field"><label htmlFor="af-p">Pasta (opcional)</label><input id="af-p" className="input" maxLength={120} placeholder="Ex.: Posts/Dezembro" value={folder} onChange={(e) => setFolder(e.target.value)} /><span className="xs muted">Use / para subpastas. Em branco, o arquivo fica na pasta da categoria.</span></div>
         <div className="field"><label htmlFor="af-f">Arquivo(s)</label><input id="af-f" className="input" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.pptx,.json,.md,.css,.zip" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /><span className="xs muted">PNG, JPG, WebP, SVG, PDF, PowerPoint, JSON, Markdown, CSS ou ZIP, até 100 MB cada.</span></div>
         {prog && <><Progress value={Math.round((prog.done / prog.total) * 100)} label="Envio dos arquivos" /><p className="small" role="status">{prog.done} de {prog.total}</p></>}
         <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-secondary" disabled={!!prog} onClick={onClose}>Cancelar</button><button className="btn btn-primary" disabled={!files.length || !!prog} onClick={() => void go()}>Enviar {files.length || ''}</button></div>

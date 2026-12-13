@@ -18,6 +18,7 @@ export const VISIBILITY: Record<string, string> = { hidden: 'Oculto (só equipe 
 // Abas da tela do Brand Kit: slug da categoria (ou grupo) que cada uma exibe.
 export const TABS: { key: string; label: string; slugs: string[] }[] = [
   { key: 'visao-geral', label: 'Visão geral', slugs: [] },
+  { key: 'pastas', label: 'Pastas', slugs: [] },
   { key: 'brand-book', label: 'Brand Book', slugs: ['brand_book'] },
   { key: 'logotipos', label: 'Logotipos', slugs: ['logotipos'] },
   { key: 'mascote', label: 'Mascote', slugs: ['mascote'] },

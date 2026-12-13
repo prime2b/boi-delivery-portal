@@ -105,3 +105,22 @@
 
 .bk-dl { min-height: 32px; }
 .bk-actions { gap: 4px; }
+
+/* Pastas */
+.bk-pathbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 340px); gap: var(--sp-3); align-items: center; }
+.bk-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.bk-crumbs button { border: 0; background: transparent; cursor: pointer; font-weight: 700; font-size: var(--text-sm); color: var(--text-muted); padding: 6px 10px; border-radius: var(--radius-sm); display: inline-flex; gap: 6px; align-items: center; }
+.bk-crumbs button:hover { background: var(--cream); color: var(--brand-primary); }
+.bk-crumbs button[aria-current='page'] { color: var(--brand-primary); }
+.bk-crumb { display: inline-flex; align-items: center; color: var(--text-muted); }
+.bk-folders { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-3); }
+.bk-folder { width: 100%; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; text-align: left; padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); cursor: pointer; box-shadow: var(--shadow-card); transition: transform var(--motion), box-shadow var(--motion), border-color var(--motion); }
+.bk-folder:hover { transform: translateY(-2px); border-color: var(--brand-accent); box-shadow: var(--shadow-lift); }
+.bk-folder-thumbs { height: 72px; border-radius: var(--radius-md); background: var(--cream); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; overflow: hidden; place-items: center; color: var(--brand-primary); }
+.bk-folder-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.bk-folder-thumbs span { background: var(--surface-muted); width: 100%; height: 100%; }
+.bk-folder-body { display: grid; min-width: 0; }
+.bk-folder-body strong { font-family: var(--font-heading); font-weight: 800; }
+.bk-folder-go { color: var(--text-muted); }
+@media (max-width: 700px) { .bk-pathbar { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .bk-folder:hover { transform: none; } }
