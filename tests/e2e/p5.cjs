@@ -4,6 +4,9 @@
 // aprova pela prévia RASCUNHO; titular exporta JPG; titular B não vê template nem projeto de A; IA desligada.
 // O provedor de imagem é o FALSO de tests/fixtures/fake-gemini.mjs (SOMENTE TESTE; nenhuma chamada paga).
 // Uso: node tests/e2e/p5.cjs   (requer `npm run db:start` com supabase/functions/.env apontando para o provedor falso)
+// ATENÇÃO (P9): a interface do Marketing Studio está DESLIGADA ("Em breve") por decisão do responsável. Este roteiro valida a
+// interface do Studio e só roda quando ela for religada: defina STUDIO_UI=1. A regressão do estado "Em breve" está em p9-galeria.cjs.
+if (!process.env.STUDIO_UI) { console.log('P5 ignorado: interface do Studio desligada (Em breve). Use STUDIO_UI=1 para rodar após religar.'); process.exit(0); }
 const { chromium } = require('playwright');
 const { authenticator } = require('otplib');
 const { createClient } = require('@supabase/supabase-js');

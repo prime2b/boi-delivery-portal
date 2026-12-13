@@ -1,0 +1,160 @@
+{
+  "results": [
+    {
+      "name": "Marketing Studio aparece como \"Em breve\", sem link, e a rota mostra o aviso (portal e painel)",
+      "ok": true
+    },
+    {
+      "name": "painel: adiciona imagem (audiência só da franquia A) e vídeo (toda a rede) e publica",
+      "ok": true
+    },
+    {
+      "name": "publicar sem salvar audiência não é possível por outra rota: rascunho some para a franquia",
+      "ok": true
+    },
+    {
+      "name": "vitrine: franquia A vê imagem e vídeo; franquia B vê só o vídeo (audiência)",
+      "ok": true
+    },
+    {
+      "name": "filtros e busca: tipo Vídeos, etiqueta e categoria",
+      "ok": true
+    },
+    {
+      "name": "visualizador: imagem com detalhes, download por link assinado, favorito; vídeo com player",
+      "ok": true
+    },
+    {
+      "name": "acesso direto ao arquivo da franquia A pelo Storage é negado à franquia B",
+      "ok": true
+    },
+    {
+      "name": "franquia A solicita material com referência e acompanha o andamento",
+      "ok": true
+    },
+    {
+      "name": "equipe é avisada; fila da franqueadora mostra o pedido; franquia B não acessa por URL",
+      "ok": true
+    },
+    {
+      "name": "atendimento: análise, pergunta à franquia, nota interna escondida e resposta",
+      "ok": true
+    },
+    {
+      "name": "entrega: não conclui sem arquivo; com arquivo a franquia baixa o material",
+      "ok": true
+    },
+    {
+      "name": "franquia cancela pedido novo e ele sai da fila de abertas",
+      "ok": true
+    },
+    {
+      "name": "home do portal e do painel trazem os atalhos novos e o Studio como Em breve",
+      "ok": true
+    },
+    {
+      "name": "acessibilidade (axe) e rolagem em 1366 px: galeria, visualizador, solicitações e painel",
+      "ok": true
+    },
+    {
+      "name": "celular (390 px): galeria, pedido e painel sem rolagem horizontal e sem violações",
+      "ok": true
+    },
+    {
+      "name": "sem erros de JavaScript no navegador",
+      "ok": true
+    }
+  ],
+  "axeReport": [
+    {
+      "tela": "portal-galeria",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "portal-galeria-visualizador",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "portal-solicitacoes",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "portal-solicitacao-nova",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "portal-solicitacao-detalhe",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "portal-studio-em-breve",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "admin-galeria",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "admin-galeria-item",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "admin-solicitacoes",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "admin-solicitacao-detalhe",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "admin-visao-geral",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "m-portal-galeria",
+      "largura": 390,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "m-portal-galeria-visualizador",
+      "largura": 390,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "m-portal-solicitacao-nova",
+      "largura": 390,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "m-portal-solicitacao-detalhe",
+      "largura": 390,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    }
+  ]
+}

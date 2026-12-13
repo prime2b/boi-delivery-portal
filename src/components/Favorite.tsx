@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 
-type T = 'document' | 'campaign';
+type T = 'document' | 'campaign' | 'gallery_item';
 export function useFavorites(type: T) {
   const uid = useAuth().session?.user.id;
   return useQuery({

@@ -1,12 +1,12 @@
 import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BarChart3, BookOpen, Bot, Building2, FileText, Home, LifeBuoy, Lightbulb, Map, MapPinned, Megaphone, Palette,
+  ArrowRight, BarChart3, Images, PenLine, BookOpen, Bot, Building2, FileText, Home, LifeBuoy, Lightbulb, Map, MapPinned, Megaphone, Palette,
   Rss, Route, Settings, Sparkles, Users, Wand2,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 
-type Tile = { to: string; label: string; desc: string; icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>; show?: boolean };
+type Tile = { to: string; label: string; desc: string; icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>; show?: boolean; soon?: boolean };
 
 function Tiles({ tiles }: { tiles: Tile[] }) {
   const visible = tiles.filter((t) => t.show !== false);
@@ -15,11 +15,17 @@ function Tiles({ tiles }: { tiles: Tile[] }) {
     <ul className="quick-grid list-plain" style={{ padding: 0, margin: 0, listStyle: 'none' }}>
       {visible.map((t) => (
         <li key={t.to} style={{ display: 'block', padding: 0, border: 0 }}>
-          <Link to={t.to} className="card quick">
+          {t.soon ? (
+            <div className="card quick is-soon" role="group" aria-label={`${t.label}, em breve`}>
+              <span className="quick-ico"><t.icon size={22} aria-hidden /></span>
+              <span><strong>{t.label} <span className="badge badge-accent">Em breve</span></strong><span className="xs">{t.desc}</span></span>
+              <span />
+            </div>
+          ) : <Link to={t.to} className="card quick">
             <span className="quick-ico"><t.icon size={22} aria-hidden /></span>
             <span><strong>{t.label}</strong><span className="xs">{t.desc}</span></span>
             <ArrowRight className="quick-go" size={18} aria-hidden />
-          </Link>
+          </Link>}
         </li>
       ))}
     </ul>
@@ -29,15 +35,16 @@ function Tiles({ tiles }: { tiles: Tile[] }) {
 /** Atalhos da home do portal: só módulos que o usuário pode abrir. */
 export function PortalQuickLinks() {
   const auth = useAuth();
-  const canStudio = auth.active.some((m) => m.permissions.includes('studio.create'));
   const canMap = auth.active.some((m) => m.permissions.includes('map.use'));
   return (
     <section aria-labelledby="atalhos">
       <h2 id="atalhos" className="section-title">Acesso rápido</h2>
       <Tiles tiles={[
         { to: '/portal/documentos', label: 'Documentos', desc: 'Manuais, contratos e materiais oficiais', icon: FileText },
-        { to: '/portal/marketing', label: 'Marketing', desc: 'Campanhas prontas para usar', icon: Megaphone },
-        { to: '/portal/studio', label: 'Marketing Studio', desc: 'Crie artes com a marca da rede', icon: Wand2, show: canStudio },
+        { to: '/portal/galeria', label: 'Galeria de criativos', desc: 'Artes e vídeos prontos para baixar', icon: Images },
+        { to: '/portal/solicitacoes', label: 'Solicitar material', desc: 'Peça uma arte ou vídeo sob medida', icon: PenLine },
+        { to: '/portal/marketing', label: 'Campanhas', desc: 'Campanhas oficiais da franqueadora', icon: Megaphone },
+        { to: '/portal/studio', label: 'Marketing Studio', desc: 'Crie artes com a marca da rede', icon: Wand2, soon: true },
         { to: '/portal/ensina', label: 'Boi Ensina', desc: 'Cursos e trilhas de aprendizado', icon: BookOpen },
         { to: '/portal/ia', label: 'Boi IA', desc: 'Tire dúvidas com base nos manuais', icon: Bot },
         { to: '/portal/oportunidades', label: 'Oportunidades', desc: 'Pesquise lugares no mapa', icon: Map, show: canMap },
@@ -68,8 +75,10 @@ export function AdminQuickLinks() {
       { to: '/admin/onboarding', label: 'Onboarding', desc: 'Modelos e jornadas dos novos franqueados', icon: Route, show: c('onboarding.manage') },
     ] },
     { title: 'Marketing e relacionamento', tiles: [
-      { to: '/admin/marketing', label: 'Marketing', desc: 'Campanhas e materiais', icon: Megaphone, show: edit },
-      { to: '/admin/studio', label: 'Marketing Studio', desc: 'Brand Kit e modelos', icon: Palette, show: edit || c('ai.configure') },
+      { to: '/admin/marketing', label: 'Campanhas', desc: 'Campanhas e materiais', icon: Megaphone, show: edit },
+      { to: '/admin/galeria', label: 'Galeria de criativos', desc: 'Artes e vídeos para as franquias', icon: Images, show: edit },
+      { to: '/admin/solicitacoes', label: 'Solicitações de material', desc: 'Pedidos de arte das franquias', icon: PenLine, show: c('material_requests.manage') },
+      { to: '/admin/studio', label: 'Marketing Studio', desc: 'Brand Kit e modelos', icon: Palette, show: edit || c('ai.configure'), soon: true },
       { to: '/admin/atendimento', label: 'Atendimento', desc: 'Fila de chamados', icon: LifeBuoy, show: c('tickets.manage') },
       { to: '/admin/sugestoes', label: 'Sugestões', desc: 'Ideias enviadas pela rede', icon: Lightbulb, show: c('suggestions.manage') },
     ] },

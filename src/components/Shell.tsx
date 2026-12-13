@@ -3,9 +3,9 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
 import {
-  BarChart3, Bell, BookOpen, Bot, Building2, ChevronsLeft, ChevronsRight, ClipboardCheck, FileText, Handshake, Home, Layers,
+  BarChart3, Bell, BookOpen, Bot, Building2, ChevronsLeft, ChevronsRight, FileText, Handshake, Home, Layers,
   LayoutDashboard, LayoutGrid, LifeBuoy, Lightbulb, LogOut, Map, MapPinned, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText,
-  Settings, Settings2, Shield, Sparkles, Store, UserCircle, Users, Wand2, X,
+  Settings, Settings2, Shield, Sparkles, Store, UserCircle, Users, Wand2, X, Images, PenLine,
 } from 'lucide-react';
 import logoBranco from '../assets/logo-branco.webp';
 import icone from '../assets/icone.webp';
@@ -62,7 +62,6 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     },
   });
 
-  const canStudio = auth.active.some((m) => m.permissions.includes('studio.create'));
   const canMap = auth.active.some((m) => m.permissions.includes('map.use'));
   const canTeam = auth.active.some((m) => m.role_scope === 'franchise' && m.permissions.includes('team.manage'));
   const portalNav: Section[] = [
@@ -74,10 +73,14 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     { title: 'Recursos', icon: LayoutGrid, collapsible: true, defaultOpen: true, items: [
       { to: '/portal/oportunidades', label: 'Oportunidades', icon: Map, show: canMap },
       { to: '/portal/documentos', label: 'Documentos', icon: FileText },
-      { to: '/portal/marketing', label: 'Marketing', icon: Megaphone },
-      { to: '/portal/studio', label: 'Marketing Studio', icon: Wand2, show: canStudio },
       { to: '/portal/ensina', label: 'Boi Ensina', icon: BookOpen },
       { to: '/portal/ia', label: 'Boi IA', icon: Bot },
+    ] },
+    { title: 'Marketing', icon: Megaphone, collapsible: true, items: [
+      { to: '/portal/marketing', label: 'Campanhas', icon: Megaphone },
+      { to: '/portal/galeria', label: 'Galeria de criativos', icon: Images },
+      { to: '/portal/solicitacoes', label: 'Solicitar material', icon: PenLine },
+      { to: '/portal/studio', label: 'Marketing Studio', icon: Wand2, disabled: true },
     ] },
     { title: 'Minha franquia', icon: Store, collapsible: true, items: [
       { to: '/portal/equipe', label: 'Equipe', icon: Users, show: canTeam },
@@ -101,9 +104,10 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
       { to: '/admin/onboarding', label: 'Onboarding', icon: Route, show: auth.can('onboarding.manage') },
     ] },
     { title: 'Marketing', icon: Megaphone, collapsible: true, items: [
-      { to: '/admin/marketing', label: 'Marketing', icon: Megaphone, show: auth.can('content.edit') || auth.can('content.publish') },
-      { to: '/admin/studio', label: 'Marketing Studio', icon: Palette, show: auth.can('content.edit') || auth.can('content.publish') || auth.can('ai.configure') },
-      { to: '/admin/studio/aprovacoes', label: 'Aprovações Studio', icon: ClipboardCheck, show: auth.can('studio.review') },
+      { to: '/admin/marketing', label: 'Campanhas', icon: Megaphone, show: auth.can('content.edit') || auth.can('content.publish') },
+      { to: '/admin/galeria', label: 'Galeria de criativos', icon: Images, show: auth.can('content.edit') || auth.can('content.publish') },
+      { to: '/admin/solicitacoes', label: 'Solicitações de material', icon: PenLine, show: auth.can('material_requests.manage') },
+      { to: '/admin/studio', label: 'Marketing Studio', icon: Palette, disabled: true, show: auth.can('content.edit') || auth.can('content.publish') || auth.can('ai.configure') },
     ] },
     { title: 'Relacionamento', icon: Handshake, collapsible: true, items: [
       { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, show: auth.can('tickets.manage') },
@@ -118,7 +122,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     ] },
   ];
   const sections = (area === 'admin' ? adminNav : portalNav)
-    .map((s) => ({ ...s, items: s.items.filter((i) => i.show !== false).map((it) => ({ to: it.to, label: it.label, icon: it.icon, end: it.end, soon: it.soon })) }))
+    .map((s) => ({ ...s, items: s.items.filter((i) => i.show !== false).map((it) => ({ to: it.to, label: it.label, icon: it.icon, end: it.end, soon: it.soon, disabled: it.disabled })) }))
     .filter((s) => s.items.length > 0);
 
   const primary = auth.active.find((m) => m.role_scope === (area === 'admin' ? 'network' : 'franchise')) ?? auth.active[0];

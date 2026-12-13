@@ -17,7 +17,7 @@ export async function uploadPrivate(bucket: string, prefix: string, file: File) 
 // Download por URL assinada de curta duração (60 s). Nunca expõe URL pública.
 // `track` registra o download para os relatórios (só aceita conteúdo que o próprio usuário vê); falha no registro
 // não impede o download.
-export async function downloadPrivate(bucket: string, path: string, fileName?: string, track?: { type: 'document_version' | 'campaign_asset'; id: string }) {
+export async function downloadPrivate(bucket: string, path: string, fileName?: string, track?: { type: 'document_version' | 'campaign_asset' | 'gallery_item'; id: string }) {
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 60, fileName ? { download: fileName } : undefined);
   if (error) throw error;
   window.open(data.signedUrl, '_blank', 'noopener,noreferrer');

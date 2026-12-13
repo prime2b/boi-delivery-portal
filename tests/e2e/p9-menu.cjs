@@ -59,7 +59,7 @@ async function login(page, email, mfaSecret) {
 }
 
 const GROUPS = { Rede: ['/admin/franquias', '/admin/territorios', '/admin/mapa', '/admin/usuarios'], 'Conteúdo': ['/admin/home', '/admin/conecta', '/admin/documentos', '/admin/ensina', '/admin/onboarding'],
-  Marketing: ['/admin/marketing', '/admin/studio', '/admin/studio/aprovacoes'], Relacionamento: ['/admin/atendimento', '/admin/sugestoes'],
+  Marketing: ['/admin/marketing', '/admin/galeria', '/admin/solicitacoes'], Relacionamento: ['/admin/atendimento', '/admin/sugestoes'],
   Plataforma: ['/admin/ia', '/admin/relatorios', '/admin/notificacoes', '/admin/auditoria', '/admin/configuracoes'] };
 const noScroll = (p) => p.evaluate(() => { const n = document.querySelector('.sidebar nav'); const s = document.querySelector('.sidebar'); return Math.max(n.scrollHeight - n.clientHeight, s.scrollHeight - s.clientHeight); });
 const openGroups = (p) => p.locator('.nav-group.open > .nav-group-btn').allInnerTexts().then((l) => l.map((t) => t.trim()));
@@ -99,9 +99,12 @@ const current = (p) => p.locator('.sidebar [aria-current="page"]').allInnerTexts
       if ((await current(p)).join() !== 'Visão geral') throw new Error('Visão geral não destacada');
     });
 
-    await step('Aprovações Studio não acende o Marketing Studio (só o item mais específico)', async () => {
-      await p.goto(BASE + '/admin/studio/aprovacoes'); await p.locator('main h1').first().waitFor();
-      if ((await current(p)).join() !== 'Aprovações Studio') throw new Error(`destacados: ${await current(p)}`);
+    await step('Marketing Studio fica desativado com a tag "Em breve" e a rota do Studio não acende nenhum item', async () => {
+      await p.goto(BASE + '/admin/studio'); await p.locator('main h1').first().waitFor();
+      await p.getByRole('button', { name: 'Marketing', exact: true }).click(); await p.waitForTimeout(250);
+      const dis = p.locator('.sidebar [aria-disabled="true"]');
+      if (await dis.count() !== 1 || !(await dis.innerText()).includes('Em breve')) throw new Error('Studio não aparece desativado com a tag');
+      if ((await current(p)).length) throw new Error(`destacados na rota do Studio: ${await current(p)}`);
     });
 
     await step('abrir outro grupo fecha o anterior; itens de grupo fechado saem do foco e do leitor de tela', async () => {

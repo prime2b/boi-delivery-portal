@@ -97,3 +97,11 @@ a.card.quick, .quick { display: grid; grid-template-columns: auto 1fr auto; gap:
   .kpi strong { font-size: var(--text-2xl); }
   .page-head h1 { font-size: var(--text-xl); }
 }
+
+/* Módulo desligado ("Em breve") no menu */
+.nav-link.is-disabled, .nav-sublink.is-disabled, .menu-item.is-disabled { opacity: .62; cursor: not-allowed; }
+.nav-link.is-disabled:hover, .nav-sublink.is-disabled:hover { background: transparent; }
+.nav-badge-soon { font-size: 10px; padding: 0 6px; line-height: 17px; white-space: nowrap; flex: none; }
+.nav-sublink.is-disabled .nav-label { white-space: nowrap; }
+.quick.is-soon { opacity: .7; box-shadow: none; }
+.quick.is-soon .quick-ico { background: var(--text-muted); }

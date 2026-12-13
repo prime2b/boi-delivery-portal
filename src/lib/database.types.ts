@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "ai_conversations": {
                   Row: {
@@ -739,6 +757,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"gallery_items": {
+                  Row: {
+                    "category": string,"created_at": string,"created_by": string | null,"description": string | null,"file_name": string,"format": string | null,"id": string,"kind": string | null,"mime": string,"poster_path": string | null,"published_at": string | null,"scan_status": string,"size_bytes": number,"status": string,"storage_path": string,"tags": (string)[],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"file_name": string,"format"?: string | null,"id"?: string,"kind"?: never,"mime": string,"poster_path"?: string | null,"published_at"?: string | null,"scan_status"?: string,"size_bytes": number,"status"?: string,"storage_path": string,"tags"?: (string)[],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"file_name"?: string,"format"?: string | null,"id"?: string,"kind"?: never,"mime"?: string,"poster_path"?: string | null,"published_at"?: string | null,"scan_status"?: string,"size_bytes"?: number,"status"?: string,"storage_path"?: string,"tags"?: (string)[],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gallery_items_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"generation_attempts": {
                   Row: {
                     "attempt": number,"cost_usd": number,"created_at": string,"error": string | null,"estimated_cost_usd": number,"finished_at": string | null,"id": string,"input_tokens": number,"job_id": string,"kind": string,"latency_ms": number | null,"model": string | null,"output_tokens": number,"phase": string,"provider_id": string | null,"status": string
@@ -1046,6 +1084,84 @@ isOneToOne: false
     },{
       foreignKeyName: "map_usage_events_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"material_request_files": {
+                  Row: {
+                    "created_at": string,"file_name": string,"id": string,"mime": string,"request_id": string,"role": string,"size_bytes": number,"storage_path": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"file_name": string,"id"?: string,"mime": string,"request_id": string,"role": string,"size_bytes": number,"storage_path": string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"file_name"?: string,"id"?: string,"mime"?: string,"request_id"?: string,"role"?: string,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "material_request_files_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "material_requests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "material_request_files_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"material_request_messages": {
+                  Row: {
+                    "author_id": string | null,"body": string,"created_at": string,"id": string,"internal": boolean,"request_id": string,"status_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"created_at"?: string,"id"?: string,"internal"?: boolean,"request_id": string,"status_to"?: string | null
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"internal"?: boolean,"request_id"?: string,"status_to"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "material_request_messages_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "material_request_messages_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "material_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"material_requests": {
+                  Row: {
+                    "created_at": string,"deadline": string,"delivered_at": string | null,"description": string,"format_notes": string | null,"franchise_id": string,"id": string,"kind": string,"number": number,"requester_id": string,"status": string,"status_changed_at": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deadline": string,"delivered_at"?: string | null,"description": string,"format_notes"?: string | null,"franchise_id": string,"id"?: string,"kind": string,"number"?: never,"requester_id": string,"status"?: string,"status_changed_at"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"deadline"?: string,"delivered_at"?: string | null,"description"?: string,"format_notes"?: string | null,"franchise_id"?: string,"id"?: string,"kind"?: string,"number"?: never,"requester_id"?: string,"status"?: string,"status_changed_at"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "material_requests_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: false
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "material_requests_requester_id_fkey"
+      columns: ["requester_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -2155,6 +2271,9 @@ isOneToOne: false
 "add_document_version":
 { Args: { "p_document": string,"p_file_name": string,"p_mime": string,"p_notes"?: string,"p_path": string,"p_requires_read"?: boolean,"p_size": number,"p_valid_from"?: string }; Returns: string
                            },
+"add_material_request_file":
+{ Args: { "p_file_name": string,"p_mime": string,"p_path": string,"p_request": string,"p_role": string,"p_size": number }; Returns: string
+                           },
 "add_suggestion_attachment":
 { Args: { "p_file_name": string,"p_internal"?: boolean,"p_mime": string,"p_path": string,"p_size": number,"p_suggestion": string }; Returns: string
                            },
@@ -2214,6 +2333,9 @@ isOneToOne: false
 "archive_feed_post":
 { Args: { "p_post": string }; Returns: undefined
                            },
+"archive_gallery_item":
+{ Args: { "p_item": string }; Returns: undefined
+                           },
 "archive_template":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -2236,6 +2358,9 @@ isOneToOne: false
                            },
 "can_manage_role":
 { Args: { "p_franchise": string,"p_role_key": string }; Returns: boolean
+                           },
+"change_material_request_status":
+{ Args: { "p_note"?: string,"p_request": string,"p_status": string }; Returns: undefined
                            },
 "change_suggestion_status":
 { Args: { "p_reason": string,"p_status": string,"p_suggestion": string }; Returns: undefined
@@ -2262,6 +2387,9 @@ isOneToOne: false
                            },
 "create_invitation":
 { Args: { "p_email": string,"p_franchise": string,"p_role_key": string,"p_user": string }; Returns: string
+                           },
+"create_material_request":
+{ Args: { "p_deadline": string,"p_description": string,"p_format_notes": string,"p_franchise": string,"p_kind": string,"p_title": string }; Returns: string
                            },
 "create_ticket":
 { Args: { "p_body": string,"p_category": string,"p_franchise": string,"p_priority"?: string,"p_subject": string }; Returns: string
@@ -2424,6 +2552,9 @@ isOneToOne: false
 "platform_status":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"post_material_message":
+{ Args: { "p_body": string,"p_internal"?: boolean,"p_request": string }; Returns: string
+                           },
 "publish_brand_kit":
 { Args: { "p_id": string }; Returns: number
                            },
@@ -2435,6 +2566,9 @@ isOneToOne: false
                            },
 "publish_feed_post":
 { Args: { "p_post": string,"p_publish_at"?: string }; Returns: undefined
+                           },
+"publish_gallery_item":
+{ Args: { "p_item": string }; Returns: undefined
                            },
 "publish_onboarding_version":
 { Args: { "p_steps": Json,"p_template": string }; Returns: string
@@ -2691,7 +2825,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             
           }

@@ -4,7 +4,7 @@ import * as Menu from '@radix-ui/react-dropdown-menu';
 import { ChevronDown } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; soon?: string };
+export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; soon?: string; disabled?: boolean };
 /**
  * Sem `title`: links diretos, sempre visíveis.
  * Com `title`: seção com rótulo fixo ou, com `collapsible` (+ `icon`), grupo que abre e fecha. `defaultOpen`: grupo aberto
@@ -23,7 +23,7 @@ export default function SideNav({ sections, rail }: { sections: NavSection[]; ra
   const { pathname } = useLocation();
   const uid = useId();
   // A página atual é o item de caminho mais longo que combina (ex.: "/admin/studio/aprovacoes" não acende "/admin/studio").
-  const activeTo = sections.flatMap((s) => s.items).filter((i) => matches(i, pathname)).sort((a, b) => b.to.length - a.to.length)[0]?.to;
+  const activeTo = sections.flatMap((s) => s.items).filter((i) => !i.disabled && matches(i, pathname)).sort((a, b) => b.to.length - a.to.length)[0]?.to;
   const activeGroup = sections.find((s) => s.collapsible && s.items.some((i) => i.to === activeTo))?.title ?? null;
 
   const [open, setOpen] = useState<string | null>(activeGroup ?? sections.find((s) => s.collapsible && s.defaultOpen)?.title ?? null);
@@ -31,7 +31,14 @@ export default function SideNav({ sections, rail }: { sections: NavSection[]; ra
   if (seen !== activeGroup) { setSeen(activeGroup); if (activeGroup) setOpen(activeGroup); }
 
   const badge = (it: NavItem) => it.soon && <span className="nav-badge" aria-label={`disponível na fase ${it.soon}`}>{it.soon}</span>;
-  const row = (it: NavItem, cls: string, withIcon: boolean) => (
+  // Módulo ainda não liberado: nome e selo "Em breve", sem link e fora da ordem de foco.
+  const row = (it: NavItem, cls: string, withIcon: boolean) => it.disabled ? (
+    <span key={it.to} className={`${cls} is-disabled`} aria-disabled="true" role="link" title="Em breve">
+      {withIcon && <it.icon size={18} aria-hidden="true" />}
+      <span className="nav-label">{it.label}</span>
+      <span className="nav-badge nav-badge-soon">Em breve</span>
+    </span>
+  ) : (
     <Link key={it.to} to={it.to} className={cls} aria-current={it.to === activeTo ? 'page' : undefined} aria-label={rail ? it.label : undefined} title={rail ? it.label : undefined}>
       {withIcon && <it.icon size={18} aria-hidden="true" />}
       <span className="nav-label">{it.label}</span>
@@ -63,7 +70,11 @@ export default function SideNav({ sections, rail }: { sections: NavSection[]; ra
                 <Menu.Content className="menu-content nav-flyout" side="right" align="start" sideOffset={14}>
                   <Menu.Label className="menu-label">{s.title}</Menu.Label>
                   {s.items.map((it) => (
-                    <Menu.Item key={it.to} asChild>
+                    it.disabled ? (
+                      <Menu.Item key={it.to} disabled className="menu-item is-disabled" aria-label={`${it.label}, em breve`}>
+                        <it.icon size={16} aria-hidden="true" />{it.label}<span className="nav-badge nav-badge-soon" aria-hidden="true">Em breve</span>
+                      </Menu.Item>
+                    ) : <Menu.Item key={it.to} asChild>
                       <Link to={it.to} className={`menu-item${it.to === activeTo ? ' is-active' : ''}`} aria-current={it.to === activeTo ? 'page' : undefined}>
                         <it.icon size={16} aria-hidden="true" />{it.label}
                       </Link>

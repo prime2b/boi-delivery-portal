@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle, CheckCircle2, Info, Lock, RefreshCw, SearchX, X, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export function PageHead({ title, desc, crumbs, actions }: { title: string; desc?: string; crumbs?: { to?: string; label: string }[]; actions?: ReactNode }) {
+export function PageHead({ title, desc, crumbs, actions }: { title: ReactNode; desc?: string; crumbs?: { to?: string; label: string }[]; actions?: ReactNode }) {
   return (
     <div className="page-head">
       <div>
