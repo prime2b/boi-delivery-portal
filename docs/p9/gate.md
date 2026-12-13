@@ -11,7 +11,7 @@ Gate do PRD (§10): zero defeitos críticos/altos pendentes, fluxos essenciais a
 | Segurança (acesso cruzado por tabela, RPC e Storage) | Atendido | `docs/p9/seguranca.md`; pgTAP 05/10/11/12; E2E de galeria e Brand Kit |
 | Acessibilidade | Atendido | axe sem violações em 82 telas (768/1024), 390 px sem rolagem horizontal nas telas novas |
 | Backup e rollback documentados | Atendido, com limites | `docs/p9/backup.md`, `docs/runbook.md` (sem PITR e sem teste de restauração em nuvem, por decisão) |
-| **Autorização explícita de lançamento** | **Pendente: depende do responsável** | Seção 6 |
+| **Autorização explícita de lançamento** | **Concedida em 13/12/2026** | Seção 7 |
 
 ## 2. Testes (última rodada, 13/12/2026)
 - **Banco (pgTAP):** 12 arquivos, 674 testes. Um teste da automação editorial (08, nº 26) falha apenas dentro da janela das 9h às 12h (Brasília); fora dela passou. Não toca código alterado hoje; correção do teste fica como débito.
@@ -42,6 +42,7 @@ Antivírus de arquivos não configurado · sem teste de restauração em nuvem �
 - **Dados:** backup diário do Supabase; Brand Kit pode ser esvaziado pelo painel e reimportado (importação idempotente).
 - **Custos:** cada módulo pago tem teto e chave de desligar em `/admin/configuracoes`.
 
-## 7. Aprovação (a preencher pelo responsável)
-- [ ] Aprovo a fase 9 e autorizo o lançamento em produção.
-- Data: ____ · Responsável: ____ · Condições/ressalvas: ____
+## 7. Aprovação
+- [x] **"Aprovo a fase 9 e autorizo o lançamento"** — declaração escrita do responsável na conversa de desenvolvimento, em 13/12/2026 (confirmada por escolha explícita e por mensagem própria).
+- Ressalvas informadas pelo responsável: nenhuma. As pendências da seção 4 continuam abertas e não foram dispensadas: domínio oficial, ficha e convite da franquia de Catanduva (o convite só sai por decisão e comando do responsável), contratos com OpenAI e Google, conteúdo real e o pacote `Materiais_Franquias`.
+- Esta aprovação não executa nenhuma ação: não envia convites, não muda o domínio e não altera configurações de produção. Cada uma dessas ações continua exigindo pedido próprio.
