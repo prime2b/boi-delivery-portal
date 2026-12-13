@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T03:17:11.752Z",
+ "data": "2026-12-13T03:31:20.503Z",
  "resultados": [
   {
    "name": "admin entra com MFA",
@@ -66,9 +66,7 @@
   {
    "tela": "admin-curso-dados",
    "largura": 1440,
-   "violacoes": [
-    "target-size(serious)x3: .chip:nth-child(2) > input[type=\"radio\"][name=\"audiencia\"] | .chip:nth-child(3) > input[type=\"radio\"][name=\"audiencia\"]"
-   ],
+   "violacoes": [],
    "rolagemHorizontalPx": 0
   },
   {
