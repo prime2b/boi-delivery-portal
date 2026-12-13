@@ -65,6 +65,8 @@ async function login(page, email, mfaSecret) {
 
 
 const DIR = process.env.BRANDKIT_DIR;
+const REUSE = !!process.env.BRANDKIT_REUSE; // reaproveita a base já importada (só para repetir os passos da vitrine)
+const stepI = (n, f) => (REUSE ? Promise.resolve() : step(n, f));
 if (!DIR) { console.log('p9-brandkit ignorado: defina BRANDKIT_DIR com o catálogo (.json) e os pacotes (.zip) oficiais.'); process.exit(0); }
 const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])); return walk(DIR).filter((f) => re.test(f)); };
 
@@ -77,9 +79,9 @@ const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: tr
   const fr = (await must(admin.from('franchises').insert({ name: `Franquia BK ${run}` }).select('id').single())).id;
   const sa = await mk('bk-super', 'Superadmin Brand Kit'); const ti = await mk('bk-tit', 'Titular Brand Kit');
   await must(admin.from('memberships').insert([{ user_id: sa.id, franchise_id: null, role_id: await roleId('superadmin'), status: 'active' }, { user_id: ti.id, franchise_id: fr, role_id: await roleId('titular'), status: 'active' }]));
-  await must(admin.from('brand_kit_assets').delete().not('id', 'is', null)); // base limpa para a contagem
+  if (!REUSE) await must(admin.from('brand_kit_assets').delete().not('id', 'is', null)); // base limpa para a contagem
   const vite = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', '5173', '--strictPort'], { cwd: root, stdio: 'ignore' });
-  const browser = await chromium.launch(); const errors = [];
+  const browser = await chromium.launch(); const errors = []; let first;
   const catalogFile = find(/Catalogo_Ativos.*\.json$/)[0]; const zipFiles = find(/\.zip$/).filter((f) => /Brand_Kit_v1\.2_Portal|Acervo_159|Materiais_Franquias/.test(f));
   try {
     await waitFor(BASE);
@@ -93,8 +95,7 @@ const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: tr
       await ps.locator('.sidebar').getByRole('link', { name: 'Brand Kit', exact: true }).click();
       await ps.getByRole('heading', { level: 1, name: 'Brand Kit' }).waitFor();
     });
-    let first;
-    await step('importador: valida o catálogo, confere SHA-256 dos ZIPs e mostra a prévia (pacote ausente, duplicatas, pendências)', async () => {
+    await stepI('importador: valida o catálogo, confere SHA-256 dos ZIPs e mostra a prévia (pacote ausente, duplicatas, pendências)', async () => {
       await ps.getByRole('tab', { name: 'Importar catálogo' }).click();
       await ps.locator('#imp-cat').setInputFiles(catalogFile); await ps.locator('#imp-zip').setInputFiles(zipFiles);
       await ps.getByRole('button', { name: 'Validar e pré-visualizar' }).click();
@@ -104,7 +105,7 @@ const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: tr
       if (!/duplicado\(s\) por SHA-256/.test(txt)) throw new Error('sem contagem de duplicatas');
       console.log('   prévia:', txt.replace(/\s+/g, ' ').slice(0, 420));
     });
-    await step('importador: envia tudo em lotes, registra e emite relatório', async () => {
+    await stepI('importador: envia tudo em lotes, registra e emite relatório', async () => {
       await ps.getByRole('button', { name: /^Importar \d+ arquivo/ }).click();
       await ps.getByText('Relatório da importação').waitFor({ timeout: 900000 });
       const rep = await ps.getByRole('status').filter({ hasText: 'criados' }).innerText(); console.log('   relatório:', rep);
@@ -113,7 +114,7 @@ const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: tr
       const hidden = (await admin.from('brand_kit_assets').select('id', { count: 'exact', head: true }).neq('visibility', 'hidden')).count;
       if (hidden !== 0) throw new Error('importação publicou algo sozinha');
     });
-    await step('idempotência: importar de novo não duplica nada', async () => {
+    await stepI('idempotência: importar de novo não duplica nada', async () => {
       const before = (await admin.from('brand_kit_assets').select('id', { count: 'exact', head: true })).count;
       await ps.getByRole('button', { name: 'Validar e pré-visualizar' }).click(); await ps.getByText(/Prévia da importação/).waitFor({ timeout: 280000 });
       await ps.getByRole('button', { name: /^Importar \d+ arquivo/ }).click(); await ps.getByText('Relatório da importação').waitFor({ timeout: 900000 });
@@ -125,9 +126,9 @@ const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: tr
     await step('franqueado não vê nada antes da liberação', async () => {
       const ctxT = await browser.newContext({ viewport: { width: 1366, height: 800 }, reducedMotion: 'reduce' }); globalThis.pt = await ctxT.newPage(); globalThis.pt.on('pageerror', (e) => errors.push(e.message));
       await login(globalThis.pt, ti.email); await globalThis.pt.goto(`${BASE}/portal/brand-kit`);
-      await globalThis.pt.getByText('O Brand Kit ainda não foi liberado').waitFor();
+      if (!REUSE) await globalThis.pt.getByText('O Brand Kit ainda não foi liberado').waitFor();
     });
-    await step('franqueadora libera conforme o catálogo (aprovado / referência histórica; restritos ficam só para a franqueadora)', async () => {
+    await stepI('franqueadora libera conforme o catálogo (aprovado / referência histórica; restritos ficam só para a franqueadora)', async () => {
       await ps.getByRole('tab', { name: 'Ativos' }).click();
       await ps.getByRole('button', { name: 'Liberar conforme o catálogo' }).click();
       await ps.getByText(/liberado\(s\) conforme o catálogo/).waitFor({ timeout: 60000 });

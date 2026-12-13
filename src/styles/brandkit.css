@@ -100,3 +100,5 @@
   .bk-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
 }
 @media (prefers-reduced-motion: reduce) { .bk-card:hover, .bk-quick-btn:hover { transform: none; } .bk-card:hover .bk-thumb img { transform: none; } }
+
+.bk-sample strong { font-size: 1.25rem; font-weight: 800; }

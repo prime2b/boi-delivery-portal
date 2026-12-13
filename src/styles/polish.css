@@ -67,7 +67,7 @@ td a:hover, .card-body a:hover { text-decoration-color: currentColor; }
 /* Botões e campos */
 .btn { transition: background var(--motion), box-shadow var(--motion), transform var(--motion), border-color var(--motion); }
 .btn-primary { box-shadow: 0 1px 2px rgb(33 27 25 / 0.2), 0 6px 14px color-mix(in srgb, var(--brand-primary) 22%, transparent); }
-.btn-primary:hover, .btn-accent:hover { transform: translateY(-1px); }
+.btn-primary:hover, .btn-accent:hover { box-shadow: 0 8px 18px color-mix(in srgb, var(--brand-primary) 26%, transparent); } /* sem deslocar o botão: evita tremor quando o cursor fica na borda */
 .btn:active { transform: translateY(0); }
 .btn-accent { box-shadow: 0 1px 2px rgb(33 27 25 / 0.15); }
 .btn-accent:hover { background: color-mix(in srgb, var(--brand-accent) 88%, #fff 0%); box-shadow: 0 6px 14px color-mix(in srgb, var(--brand-accent) 45%, transparent); }
