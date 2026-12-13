@@ -169,3 +169,14 @@ Os 2 rascunhos de teste continuam nas filas de revisão (Boi Conecta e Marketing
 - **Fontes:** o PRD (linha 177) pedia citar documento, versão e página. **O responsável decidiu que não é necessário.** A tela do franqueado agora **não mostra** fontes nem marcadores `[n]`. O assistente continua marcando as fontes internamente e o registro da conversa as guarda: isso mantém a regra de responder só com fontes oficiais, a auditoria e a avaliação de qualidade em `/admin/ia`.
 - Mensagem de "sem fonte" reescrita de forma natural; cumprimentos ("oi", "bom dia", "valeu") respondem direto, sem chamar o modelo.
 - Verificação: API do Boi IA 15/15 (novo teste de cumprimento), E2E P4 13/13 (fontes escondidas na tela e registradas na conversa).
+
+### Tom das automações editoriais (13/12/2026)
+
+O texto gerado saía formal porque, sem "Tom" configurado, o worker usa o padrão "profissional, próximo e objetivo". Gravados em produção (campos **Tom** e **Orientações** de cada automação, editáveis na aba de automação de cada módulo):
+
+- **Boi Conecta (para franqueados):** colega de rede, natural, frases curtas, título direto, bom humor leve só quando o assunto permite (nada de piada com dinheiro, contrato, reclamação ou segurança), sem jargão de escritório, sem inventar números, no máximo um emoji.
+- **Marketing (para o consumidor final):** descontraído e apetitoso, de açougue de bairro; legenda de 2 a 4 frases com gancho e chamada curta; sem promessa de preço, desconto ou prazo; no máximo um emoji.
+
+Teste (US$ 0,006): o rascunho do Conecta passou de "…identificar gargalos recorrentes e registrar aprendizados para apoiar os próximos ciclos" para "Fim de ano sem correria na operação… Pequenos cuidados agora poupam dor de cabeça depois"; a legenda da campanha passou a falar como gente ("Bora deixar a ceia, o almoço ou o churrasco prontos…"). A descrição interna da campanha ainda pode trazer deslizes de português: a revisão humana existe para isso.
+
+Há 4 rascunhos de teste nas filas de revisão: 2 do primeiro teste (formais, podem ser rejeitados) e 2 deste (com o tom novo).
