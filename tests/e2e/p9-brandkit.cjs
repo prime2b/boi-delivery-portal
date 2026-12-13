@@ -180,7 +180,7 @@ const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: tr
       await pt().getByLabel('Mês').selectOption(''); await pt().getByLabel('Linha de comunicação').selectOption({ label: 'Gastronomia e comercial' });
       await pt().getByRole('button', { name: 'Lista' }).click(); await pt().locator('.bk-card.is-list').first().waitFor();
       await pt().getByRole('button', { name: 'Grade' }).click(); await pt().getByLabel('Buscar campanhas por nome ou etiqueta').fill('carrossel');
-      await pt().getByRole('button', { name: 'Selecionar os exibidos' }).click();
+      await pt().getByRole('button', { name: /^Selecionar todos \(/ }).click();
       const [dl] = await Promise.all([pt().waitForEvent('download', { timeout: 120000 }), pt().getByRole('button', { name: /Baixar selecionados/ }).click()]);
       if (!/\.zip$/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
       await snap(pt(), 'campanhas', 1366);

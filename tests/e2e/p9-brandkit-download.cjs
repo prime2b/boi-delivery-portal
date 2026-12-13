@@ -100,6 +100,14 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       if (!/\.zip$/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
       const f = await dl.path(); const sz = fs.statSync(f).size; if (sz < 3 * 60) throw new Error(`ZIP pequeno demais: ${sz}`);
     });
+    await step('vitrine: "Selecionar todos" marca tudo, "Baixar selecionados" gera o ZIP e "Limpar seleção" desfaz', async () => {
+      await pt.goto(`${BASE}/portal/brand-kit?aba=logotipos`); await pt.getByRole('heading', { name: 'Logo Dark' }).waitFor();
+      await pt.getByRole('button', { name: /^Selecionar todos \(3\)/ }).click();
+      await pt.getByText('3 selecionado(s)').waitFor(); await pt.getByText('Todos selecionados').waitFor();
+      const [dl] = await Promise.all([pt.waitForEvent('download', { timeout: 60000 }), pt.getByRole('button', { name: 'Baixar selecionados' }).click()]);
+      if (!/\.zip$/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
+      await pt.getByRole('button', { name: 'Limpar seleção' }).click(); await pt.getByRole('button', { name: /^Selecionar todos \(3\)/ }).waitFor();
+    });
     await step('visualizador: botão Baixar', async () => {
       await pt.getByRole('button', { name: 'Visualizar Logo teste b' }).click();
       const [dl] = await Promise.all([pt.waitForEvent('download'), pt.getByRole('dialog').getByRole('button', { name: 'Baixar' }).click()]);
@@ -108,6 +116,12 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await step('acessibilidade e rolagem da vitrine com os botões novos', async () => { await snap(pt, 'download-vitrine', 1366); const bad = axeReport.filter((x) => x.violacoes.length || x.rolagemHorizontalPx > 0); if (bad.length) throw new Error(JSON.stringify(bad).slice(0, 300)); });
     const ps = await (await browser.newContext({ viewport: { width: 1366, height: 800 }, reducedMotion: 'reduce' })).newPage(); ps.on('pageerror', (e) => errors.push(e.message));
     await login(ps, sa.email, '');
+    await step('painel: selecionar todos (página e filtrados) para ações em lote', async () => {
+      await ps.goto(`${BASE}/admin/brand-kit`); await ps.getByRole('tab', { name: 'Ativos' }).click();
+      await ps.getByRole('button', { name: /^Selecionar todos \(3\)/ }).click(); await ps.getByText('3 selecionado(s) para ações em lote').waitFor();
+      await ps.getByRole('button', { name: 'Aprovar / liberar…' }).waitFor(); await ps.getByRole('button', { name: 'Limpar seleção' }).click();
+      await ps.getByLabel('Selecionar todos desta página').check(); await ps.getByText('3 selecionado(s)').first().waitFor(); await ps.getByLabel('Selecionar todos desta página').uncheck();
+    });
     await step('painel: download do arquivo original na lista de ativos', async () => {
       await ps.goto(`${BASE}/admin/brand-kit`); await ps.getByRole('tab', { name: 'Ativos' }).click();
       const [dl] = await Promise.all([ps.waitForEvent('download'), ps.getByRole('button', { name: 'Baixar Logo teste c' }).click()]);

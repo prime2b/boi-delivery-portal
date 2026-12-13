@@ -42,11 +42,19 @@ export default function Gallery({ items, catName, selectable, viewToggle, picker
             <Download size={14} aria-hidden="true" />{zip ? `Baixando ${zip.done}/${zip.total}…` : `Baixar todos (${downloadable.length})`}</button>
         )}
         {downloadable.length > 1 && tooBig && picked.length === 0 && <span className="xs muted">Muitos arquivos para um ZIP só: filtre ou selecione.</span>}
-        {selectable && (picked.length > 0
-          ? <><span className="small">{picked.length} selecionado(s)</span>
-              <button className="btn btn-primary btn-sm" disabled={!!zip} onClick={() => runZip(picked)}><Download size={14} aria-hidden="true" />{zip ? `Baixando ${zip.done}/${zip.total}…` : 'Baixar selecionados'}</button>
-              <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set())}>Limpar</button></>
-          : <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set(shown.filter((a) => a.storage_path).map((a) => a.id)))}>Selecionar os exibidos</button>)}
+        {picked.length > ZIP_MAX_FILES && <span className="xs muted">Mais de {ZIP_MAX_FILES} arquivos: baixe em partes.</span>}
+        {selectable && downloadable.length > 0 && (picked.length < downloadable.length
+          ? <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set(downloadable.map((a) => a.id)))}>Selecionar todos ({downloadable.length})</button>
+          : <span className="small">Todos selecionados</span>)}
+        {selectable && picked.length > 0 && (
+          <>
+            <span className="small" role="status">{picked.length} selecionado(s)</span>
+            <button className="btn btn-primary btn-sm" disabled={!!zip || picked.length > ZIP_MAX_FILES || picked.reduce((n, a) => n + (a.file_size ?? 0), 0) > ZIP_MAX_BYTES} onClick={() => runZip(picked)}
+              title={picked.length > ZIP_MAX_FILES ? `Seleção grande demais para um único ZIP (limite de ${ZIP_MAX_FILES} arquivos). Baixe em partes.` : undefined}>
+              <Download size={14} aria-hidden="true" />{zip ? `Baixando ${zip.done}/${zip.total}…` : 'Baixar selecionados'}</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set())}>Limpar seleção</button>
+          </>
+        )}
         {viewToggle && (
           <div className="bk-seg" role="group" aria-label="Modo de exibição">
             <button aria-pressed={view === 'grid'} onClick={() => setView('grid')} aria-label="Grade"><LayoutGrid size={16} aria-hidden="true" /></button>

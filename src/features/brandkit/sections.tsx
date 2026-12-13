@@ -39,7 +39,7 @@ export function LogosSection({ assets, cats }: P) {
       {groups.map(([k, name, desc]) => {
         const g = list.filter((a) => pathOf(a).includes(`/${k}/`) && !/originais-restritos|vetorial/.test(pathOf(a))); g.forEach((a) => used.add(a.id));
         return <section key={k} className="bk-block"><h2>{name}</h2><p className="small muted">{desc}</p>
-          <Gallery items={g} picker empty={<DevCard title={name} text="Ainda não liberado neste ambiente." />} /></section>;
+          <Gallery items={g} picker selectable zipName={`brand-kit-${k}.zip`} empty={<DevCard title={name} text="Ainda não liberado neste ambiente." />} /></section>;
       })}
       {list.filter((a) => !used.has(a.id)).length > 0 && <section className="bk-block"><h2>Arquivos técnicos</h2><p className="small muted">Originais editáveis e derivados em validação. Visíveis apenas para quem tem permissão.</p><Gallery items={list.filter((a) => !used.has(a.id))} /></section>}
     </div>
@@ -58,7 +58,7 @@ export function MascotSection({ assets, cats }: P) {
     <div className="stack" style={{ gap: 'var(--sp-5)' }}>
       <section className="bk-block"><h2>Consistência do personagem</h2><p className="small muted">Um único personagem: preserve rosto, anatomia, proporções e materiais ao variar a expressão. Trajes de ocasião só quando coerentes com a campanha e aprovados.</p>
         <ul className="bk-traits">{TRAITS.map((t) => <li key={t}><Check size={14} aria-hidden="true" />{t}</li>)}</ul></section>
-      {blocks.map(([t, d, items]) => <section key={t} className="bk-block"><h2>{t}</h2><p className="small muted">{d}</p><Gallery items={items} empty={<DevCard title={t} text="Ainda não liberado neste ambiente." />} /></section>)}
+      {blocks.map(([t, d, items]) => <section key={t} className="bk-block"><h2>{t}</h2><p className="small muted">{d}</p><Gallery items={items} selectable zipName="brand-kit-mascote.zip" empty={<DevCard title={t} text="Ainda não liberado neste ambiente." />} /></section>)}
       <section className="bk-block"><h2>Poses e character sheet</h2><div className="stack-sm">
         <DevCard title="Poses" text="Biblioteca de poses padronizadas, a ser fornecida pela franqueadora." />
         <DevCard title="Character sheet master" text="Vistas frontal, lateral, traseira e ¾. Será publicado quando houver arquivo oficial aprovado; nenhum character sheet foi criado." /></div></section>
@@ -101,7 +101,7 @@ export function IdentitySection({ assets, cats }: P) {
           <p style={{ margin: 0 }}>Parágrafo em Inter Regular: preço, corte e condição aparecem com clareza, sem excesso de formalidade. <strong>Ênfase em Inter SemiBold.</strong></p></div>
         <p className="small muted">As fontes não são redistribuídas neste kit: instale-as nas páginas oficiais acima. Pesos recomendados sujeitos à validação final da franqueadora.</p></section>
       <section className="bk-block"><h2>Universo gráfico</h2><p className="small muted">Setas (agilidade e direcionamento), estrelas (destaque e energia) e curvas (movimento e contraste). As imagens abaixo são <strong>referências ilustrativas</strong> baseadas nas artes originais, não arquivos vetoriais oficiais.</p>
-        <Gallery items={list} empty={<p className="small muted">Guias de referência ainda não liberados neste ambiente.</p>} />
+        <Gallery items={list} selectable zipName="brand-kit-identidade.zip" empty={<p className="small muted">Guias de referência ainda não liberados neste ambiente.</p>} />
         <DevCard title="Biblioteca vetorial de grafismos" text="Setas, estrelas, curvas, formas geométricas, elementos de movimento e selos comerciais, extraídos dos editáveis. Aguardando o arquivo definitivo aprovado." /></section>
     </div>
   );

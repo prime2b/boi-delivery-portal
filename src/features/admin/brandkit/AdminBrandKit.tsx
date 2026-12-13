@@ -174,19 +174,23 @@ function Assets() {
           <label className="bk-filter"><span className="xs">Status</span><select className="select" value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }}><option value="">Todos</option>{Object.entries(STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
           <label className="bk-filter"><span className="xs">Visibilidade</span><select className="select" value={vis} onChange={(e) => { setVis(e.target.value); setPage(0); }}><option value="">Todas</option>{Object.entries(VISIBILITY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         </div>
-        {sel.size > 0 && <div className="row"><span className="small">{sel.size} selecionado(s)</span>
+        <div className="row">
+          <button className="btn btn-ghost btn-sm" disabled={list.length === 0 || list.every((a) => sel.has(a.id))} onClick={() => setSel(new Set(list.map((a) => a.id)))}>Selecionar todos ({list.length})</button>
+          {sel.size > 0 && <span className="small" role="status">{sel.size} selecionado(s) para ações em lote</span>}
+        </div>
+        {sel.size > 0 && <div className="row">
           {canPublish && <><button className="btn btn-secondary btn-sm" onClick={() => setBulk(true)}>Aprovar / liberar…</button>
             <button className="btn btn-secondary btn-sm" onClick={() => act.mutate(() => applyCatalog(chosen))}>Liberar conforme o catálogo</button>
             <button className="btn btn-secondary btn-sm" onClick={() => act.mutate(async () => `${await setSV(chosen, 'archived')} arquivado(s).`)}><Archive size={14} aria-hidden="true" />Arquivar</button>
             <button className="btn btn-secondary btn-sm" onClick={() => act.mutate(async () => { const { data, error } = await supabase.rpc('set_brand_kit_ai_reference', { p_ids: ids(chosen), p_enabled: true }); if (error) throw error; return `${data} marcado(s) como referência de IA.`; })}><Bot size={14} aria-hidden="true" />Referência de IA</button></>}
-          <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set())}>Limpar</button></div>}
+          <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set())}>Limpar seleção</button></div>}
       </div>
       <div className="card">
         <QueryState isPending={assets.isPending} error={assets.error} onRetry={() => assets.refetch()} empty={list.length === 0} emptyTitle="Nenhum ativo" emptyText="Importe o catálogo oficial na aba Importar ou envie arquivos.">
           <div className="table-wrap" tabIndex={0} role="region" aria-label="Ativos do Brand Kit">
             <table>
               <caption className="sr-only">Ativos do Brand Kit</caption>
-              <thead><tr><th scope="col"><span className="sr-only">Selecionar</span></th><th scope="col">Ativo</th><th scope="col">Categoria</th><th scope="col">Status</th><th scope="col">Visibilidade</th><th scope="col">v</th><th scope="col">IA</th><th scope="col"><span className="sr-only">Ações</span></th></tr></thead>
+              <thead><tr><th scope="col"><input type="checkbox" aria-label="Selecionar todos desta página" checked={pageItems.length > 0 && pageItems.every((a) => sel.has(a.id))} onChange={(e) => setSel((s0) => { const n = new Set(s0); for (const a of pageItems) { if (e.target.checked) n.add(a.id); else n.delete(a.id); } return n; })} /></th><th scope="col">Ativo</th><th scope="col">Categoria</th><th scope="col">Status</th><th scope="col">Visibilidade</th><th scope="col">v</th><th scope="col">IA</th><th scope="col"><span className="sr-only">Ações</span></th></tr></thead>
               <tbody>{pageItems.map((a) => {
                 const [st, tone] = STATUS[a.status] ?? [a.status, '']; const th = thumbs.data?.[a.thumbnail_path ?? ''];
                 return <tr key={a.id}>
