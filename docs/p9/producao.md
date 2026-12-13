@@ -148,3 +148,24 @@ Máximo pelos tetos: **US$ 132/mês** (62 + 30 + 30 + 5 + 5). Conferido por `pla
 
 - Os 3 artigos dos manuais foram indexados pelo responsável: **27 trechos** (Documentação 12, Estabelecimento 8, Usuário 7), custo de US$ 0,0002. Continuam sem índice 6 fontes de demonstração (3 documentos e 3 aulas [DEMO]); são opcionais e saem na remoção dos dados demo.
 - O Boi IA já respondeu em produção: 2 chamadas ao modelo `gpt-5.4-mini`, ambas com sucesso (a chave da OpenAI funciona), custo de US$ 0,0026. A resposta que usou fonte citou o "Manual do Estabelecimento Boi Delivery".
+
+## Testes reais dos provedores em produção (13/12/2026, autorizados pelo responsável)
+
+Executados com contas demo (`@demo.invalid`, sem login possível) para não usar a conta do responsável. Gasto total acumulado em produção até aqui, incluindo o uso do responsável: **Boi IA US$ 0,021 (16 perguntas), Mapa US$ 0,18 (6 chamadas), automação US$ 0,0035**.
+
+| Serviço | Resultado |
+|---|---|
+| **Boi IA (OpenAI)** | Funciona. Responde com base nos manuais; **recusa inventar** o que não está nas fontes (royalty, repasse, preço de franquia); não vaza instruções; cumprimento e agradecimento têm resposta direta, sem custo |
+| **Mapa (Google Places)** | Funciona. Busca por "açougue" no território de Catanduva devolveu 20 lugares reais; a ficha abriu com telefone, horário e avaliação. Custo conforme o configurado (US$ 0,035 a busca, US$ 0,02 a ficha) |
+| **Automação do Boi Conecta** | Funciona. 1 rascunho gerado em ~10 s (US$ 0,0015), em **revisão**, com audiência e origem "IA"; nada publicado |
+| **Automação do Marketing** | Funciona. 1 campanha gerada em ~10 s (US$ 0,002), em rascunho com revisão pendente, só com texto (sem templates) |
+| **Marketing Studio (Gemini)** | **Não testável ainda**: exige Brand Kit publicado. A chave é a mesma da homologação, onde a geração real já foi validada (P5) |
+
+Os 2 rascunhos de teste continuam nas filas de revisão (Boi Conecta e Marketing); podem ser rejeitados ou aproveitados. Texto gerado: correto, porém genérico e formal; a voz da automação é configurada à parte (campo "Tom" de cada automação).
+
+### Boi IA: tom e fontes (decisão do responsável, 13/12/2026)
+
+- **Tom:** natural, de colega, informal, com bom humor leve fora de assuntos sérios. Aplicado no prompt principal do assistente (`ai-chat`) e nas "Orientações adicionais" de `/admin/ia` (editáveis).
+- **Fontes:** o PRD (linha 177) pedia citar documento, versão e página. **O responsável decidiu que não é necessário.** A tela do franqueado agora **não mostra** fontes nem marcadores `[n]`. O assistente continua marcando as fontes internamente e o registro da conversa as guarda: isso mantém a regra de responder só com fontes oficiais, a auditoria e a avaliação de qualidade em `/admin/ia`.
+- Mensagem de "sem fonte" reescrita de forma natural; cumprimentos ("oi", "bom dia", "valeu") respondem direto, sem chamar o modelo.
+- Verificação: API do Boi IA 15/15 (novo teste de cumprimento), E2E P4 13/13 (fontes escondidas na tela e registradas na conversa).
