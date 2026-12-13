@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T01:33:30.820Z",
+ "data": "2026-12-13T03:19:00.762Z",
  "provedores": "falsos (tests/fixtures/fake-places.mjs, fake-openai.mjs)",
  "resultados": [
   {
