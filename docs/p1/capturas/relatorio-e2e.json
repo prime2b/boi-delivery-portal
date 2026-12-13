@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T03:16:19.088Z",
+ "data": "2026-12-13T03:31:46.084Z",
  "resultados": [
   {
    "name": "login: tela pública renderiza e sem cadastro público",
@@ -62,9 +62,8 @@
    "ok": true
   },
   {
-   "name": "painel: cria franquia pelo formulário e aparece na lista",
-   "ok": false,
-   "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Nova franquia' })\u001b[22m\n"
+   "name": "painel: cria franquia pelo assistente de cadastro e aparece na lista",
+   "ok": true
   },
   {
    "name": "auditoria registra a revogação feita pelo titular",
