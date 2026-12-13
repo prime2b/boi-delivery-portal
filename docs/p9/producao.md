@@ -4,7 +4,7 @@
 |---|---|
 | Supabase | projeto `boi-delivery-portal-prod`, ref `khhjhhorzcmjbdzfbjsi`, sa-east-1 (São Paulo), organização Prime2B (Pro), compute Micro (≈ US$ 10/mês) |
 | Front | Netlify, equipe "Prime2B Dev.", projeto `boi-delivery-portal`: https://boi-delivery-portal.netlify.app |
-| Código publicado | commit `5c9978a` (branch `claude/p9`), enviado por cópia limpa (`git archive`, sem arquivos locais ignorados) |
+| Código publicado | commit `07e14f9` (branch `claude/p9`, com o novo menu do painel, ADR-0012; publicado em 13/12/2026), enviado por cópia limpa (`git archive`, sem arquivos locais ignorados) |
 | Senha do banco | gerada aleatoriamente, não registrada no repositório; redefinir no painel se for necessária |
 
 ## Feito e verificado
