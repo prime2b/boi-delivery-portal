@@ -11,8 +11,8 @@ const PAGE = 36;
 const ZIP_MAX_FILES = 80, ZIP_MAX_BYTES = 200 * 1024 * 1024; // o ZIP é montado no navegador: limite para não travar a aba
 
 /** Grade/lista de ativos com carregamento incremental, visualizador com navegação e (opcional) seleção múltipla. */
-export default function Gallery({ items, catName, selectable, viewToggle, picker, empty, zipName = 'brand-kit-selecao.zip' }: {
-  items: BkAsset[]; catName?: (a: BkAsset) => string | undefined; selectable?: boolean; viewToggle?: boolean; picker?: boolean; empty?: React.ReactNode; zipName?: string;
+export default function Gallery({ items, catName, selectable, viewToggle, picker, empty, zipName = 'brand-kit-selecao.zip', onMove }: {
+  onMove?: (items: BkAsset[]) => void; items: BkAsset[]; catName?: (a: BkAsset) => string | undefined; selectable?: boolean; viewToggle?: boolean; picker?: boolean; empty?: React.ReactNode; zipName?: string;
 }) {
   const [limit, setLimit] = useState(PAGE);
   const [view, setView] = useState<'grid' | 'list'>('grid');
@@ -52,6 +52,7 @@ export default function Gallery({ items, catName, selectable, viewToggle, picker
             <button className="btn btn-primary btn-sm" disabled={!!zip || picked.length > ZIP_MAX_FILES || picked.reduce((n, a) => n + (a.file_size ?? 0), 0) > ZIP_MAX_BYTES} onClick={() => runZip(picked)}
               title={picked.length > ZIP_MAX_FILES ? `Seleção grande demais para um único ZIP (limite de ${ZIP_MAX_FILES} arquivos). Baixe em partes.` : undefined}>
               <Download size={14} aria-hidden="true" />{zip ? `Baixando ${zip.done}/${zip.total}…` : 'Baixar selecionados'}</button>
+            {onMove && <button className="btn btn-secondary btn-sm" onClick={() => onMove(picked)}>Mover para pasta…</button>}
             <button className="btn btn-ghost btn-sm" onClick={() => setSel(new Set())}>Limpar seleção</button>
           </>
         )}

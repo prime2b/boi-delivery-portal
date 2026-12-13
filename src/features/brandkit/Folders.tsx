@@ -4,7 +4,7 @@ import { ChevronRight, Folder, FolderOpen, Search } from 'lucide-react';
 import { StateBox } from '../../components/ui';
 import Gallery from './Gallery';
 import { useThumbs } from './queries';
-import { buildTree, findNode, firstImages, sortedChildren, type FolderNode } from './folders';
+import { buildTree, findNode, firstImages, sortedChildren, type FolderNode } from './folderTree';
 import type { BkAsset, BkCategory } from './shared';
 
 function FolderCard({ n, thumbs, onOpen }: { n: FolderNode; thumbs: Record<string, string> | undefined; onOpen: () => void }) {
@@ -21,7 +21,7 @@ function FolderCard({ n, thumbs, onOpen }: { n: FolderNode; thumbs: Record<strin
 }
 
 /** Explorador de pastas do Brand Kit (Logotipos, Posts por mês, Mascote…): navegação com trilha, busca e as mesmas ações em lote. */
-export default function FoldersSection({ assets, cats }: { assets: BkAsset[]; cats: BkCategory[] }) {
+export default function FoldersSection({ assets, cats, tabKey = 'pastas', onMove }: { assets: BkAsset[]; cats: BkCategory[]; tabKey?: string; onMove?: (items: BkAsset[]) => void }) {
   const [sp, setSp] = useSearchParams();
   const [q, setQ] = useState('');
   const files = useMemo(() => assets.filter((a) => a.asset_type !== 'placeholder'), [assets]);
@@ -32,7 +32,7 @@ export default function FoldersSection({ assets, cats }: { assets: BkAsset[]; ca
   const term = q.trim().toLowerCase();
   const found = term ? files.filter((a) => `${a.title} ${a.tags.join(' ')}`.toLowerCase().includes(term)) : [];
   const thumbs = useThumbs(kids.flatMap((k) => firstImages(k).map((a) => a.thumbnail_path)));
-  const go = (p: string) => { setQ(''); const n = new URLSearchParams(sp); if (p) n.set('pasta', p); else n.delete('pasta'); n.set('aba', 'pastas'); setSp(n); };
+  const go = (p: string) => { setQ(''); const n = new URLSearchParams(sp); if (p) n.set('pasta', p); else n.delete('pasta'); n.set('aba', tabKey); setSp(n); };
   const crumbs = path.split('/').filter(Boolean);
   if (!files.length) return <StateBox kind="empty" title="Nenhum arquivo liberado ainda" text="As pastas aparecem quando a franqueadora liberar os arquivos do Brand Kit." />;
   return (
@@ -45,11 +45,11 @@ export default function FoldersSection({ assets, cats }: { assets: BkAsset[]; ca
         <div className="search gal-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="Buscar em todas as pastas" placeholder="Buscar em todas as pastas" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       </div>
       {term ? (
-        <Gallery items={found} selectable viewToggle zipName="brand-kit-busca.zip" empty={<StateBox kind="empty" title="Nada encontrado" text="Tente outro termo." />} />
+        <Gallery onMove={onMove} items={found} selectable viewToggle zipName="brand-kit-busca.zip" empty={<StateBox kind="empty" title="Nada encontrado" text="Tente outro termo." />} />
       ) : (
         <>
           {kids.length > 0 && <ul className="bk-folders">{kids.map((k) => <li key={k.path}><FolderCard n={k} thumbs={thumbs.data} onOpen={() => go(k.path)} /></li>)}</ul>}
-          {node.items.length > 0 && <section className="bk-block"><h2>{path ? 'Arquivos desta pasta' : 'Arquivos soltos'}</h2><Gallery items={node.items} selectable viewToggle zipName={`brand-kit-${(crumbs.at(-1) ?? 'arquivos').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.zip`} /></section>}
+          {node.items.length > 0 && <section className="bk-block"><h2>{path ? 'Arquivos desta pasta' : 'Arquivos soltos'}</h2><Gallery onMove={onMove} items={node.items} selectable viewToggle zipName={`brand-kit-${(crumbs.at(-1) ?? 'arquivos').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.zip`} /></section>}
           {kids.length === 0 && node.items.length === 0 && <StateBox kind="empty" title="Pasta vazia" text="Não há arquivos liberados nesta pasta." />}
         </>
       )}

@@ -10,11 +10,12 @@ import { safeFileName } from '../../../lib/storage';
 import { Alert, Modal, PageHead, Progress, QueryState } from '../../../components/ui';
 import { useBkAssets, useBkCategories, useThumbs } from '../../brandkit/queries';
 import { STATUS, VISIBILITY, downloadAsset, fmtBytes, meta, type BkAsset } from '../../brandkit/shared';
+import FoldersSection from '../../brandkit/Folders';
 import { buildPlan, readCatalog, runImport, sha256Of, type Plan, type ReportRow } from './importer';
 import '../../../styles/brandkit.css';
 
 const PAGE = 50;
-type Tab = 'ativos' | 'importar' | 'atividade';
+type Tab = 'ativos' | 'pastas' | 'importar' | 'atividade';
 
 // ---------------------------------------------------------------- importação do catálogo oficial (roda no navegador, com a sessão do próprio admin)
 function Importer() {
@@ -227,6 +228,39 @@ function Assets() {
   );
 }
 
+function MoveDialog({ items, onClose }: { items: BkAsset[]; onClose: () => void }) {
+  const qc = useQueryClient(); const [folder, setFolder] = useState(''); const [err, setErr] = useState(''); const [done, setDone] = useState(0);
+  const go = useMutation({
+    mutationFn: async () => {
+      const clean = folder.trim().replace(/^\/+|\/+$/g, '');
+      let n = 0; const q = [...items];
+      await Promise.all(Array.from({ length: 4 }, async () => { for (let a = q.shift(); a; a = q.shift()) {
+        const md = clean ? { ...a.metadata, folder: clean } : Object.fromEntries(Object.entries(a.metadata).filter(([k]) => k !== 'folder'));
+        const { error } = await supabase.from('brand_kit_assets').update({ metadata: md as never }).eq('id', a.id); if (error) throw error; setDone(++n);
+      } }));
+    },
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['bk-assets'] }); onClose(); }, onError: (e) => setErr(friendlyError(e)),
+  });
+  return (
+    <Modal open onOpenChange={(o) => { if (!o && !go.isPending) onClose(); }} title="Mover para pasta" description={`${items.length} arquivo(s) selecionado(s). Só muda onde aparecem na aba Pastas; os arquivos não são alterados.`}>
+      <div className="stack">
+        {err && <Alert tone="danger">{err}</Alert>}
+        <div className="field"><label htmlFor="mv-p">Pasta de destino</label><input id="mv-p" className="input" maxLength={120} placeholder="Ex.: Posts/Dezembro ou Logotipos/Versões (vazio = pasta de origem)" value={folder} onChange={(e) => setFolder(e.target.value)} /><span className="xs muted">Use / para subpastas. A pasta é criada automaticamente.</span></div>
+        {go.isPending && <p className="small" role="status">Movendo {done} de {items.length}…</p>}
+        <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn btn-secondary" disabled={go.isPending} onClick={onClose}>Cancelar</button><button className="btn btn-primary" disabled={go.isPending} onClick={() => go.mutate()}>Mover</button></div>
+      </div>
+    </Modal>
+  );
+}
+
+function AdminFolders() {
+  const assets = useBkAssets({ admin: true }); const cats = useBkCategories(); const [move, setMove] = useState<BkAsset[] | null>(null);
+  const all = useMemo(() => (assets.data ?? []).filter((a) => a.status !== 'archived'), [assets.data]);
+  if (assets.isPending || cats.isPending) return <div className="card card-pad"><p className="small muted" aria-busy="true">Carregando as pastas…</p></div>;
+  if (assets.error || cats.error) return <Alert tone="danger">Não foi possível carregar as pastas.</Alert>;
+  return <><FoldersSection assets={all} cats={cats.data ?? []} tabKey="pastas" onMove={(l) => setMove(l)} />{move && <MoveDialog items={move} onClose={() => setMove(null)} />}</>;
+}
+
 function Activity() {
   const q = useQuery({
     queryKey: ['bk-activity'],
@@ -286,9 +320,9 @@ export default function AdminBrandKit() {
       <PageHead title="Brand Kit" crumbs={[{ to: '/admin', label: 'Administração' }, { label: 'Brand Kit' }]} desc="Central de ativos de marca: importe, revise, aprove e controle quem vê cada arquivo."
         actions={<><Link className="btn btn-secondary" to="/portal/brand-kit">Ver como franqueado</Link>{auth.can('content.edit') && <button className="btn btn-primary" onClick={() => setAdd(true)}><RefreshCw size={16} aria-hidden="true" style={{ display: 'none' }} /><Upload size={16} aria-hidden="true" />Adicionar arquivos</button>}</>} />
       <div className="tabs" role="tablist" aria-label="Seções">
-        {([['ativos', 'Ativos'], ['importar', 'Importar catálogo'], ['atividade', 'Atividade']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        {([['ativos', 'Ativos'], ['pastas', 'Pastas'], ['importar', 'Importar catálogo'], ['atividade', 'Atividade']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
       </div>
-      {tab === 'ativos' ? <Assets /> : tab === 'importar' ? <Importer /> : <Activity />}
+      {tab === 'ativos' ? <Assets /> : tab === 'pastas' ? <AdminFolders /> : tab === 'importar' ? <Importer /> : <Activity />}
       {add && <AddFiles onClose={() => setAdd(false)} />}
     </>
   );

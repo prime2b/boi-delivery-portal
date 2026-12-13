@@ -150,6 +150,15 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       if (!/logo-c\.png$/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
       const n = (await admin.from('download_events').select('id', { count: 'exact', head: true }).eq('content_type', 'brand_kit_asset')).count; if (n < 4) throw new Error(`downloads registrados: ${n}`);
     });
+    await step('painel: aba Pastas com a mesma navegação e "Mover para pasta" (reflete na vitrine do franqueado)', async () => {
+      await ps.goto(`${BASE}/admin/brand-kit`); await ps.getByRole('tab', { name: 'Pastas' }).click();
+      await ps.getByRole('button', { name: /^Abrir a pasta Logotipos/ }).click(); await ps.getByRole('button', { name: /^Abrir a pasta Logo Dark, 3 itens/ }).click();
+      await ps.getByRole('button', { name: /^Selecionar todos \(3\)/ }).click(); await ps.getByRole('button', { name: 'Mover para pasta…' }).click();
+      await ps.getByLabel('Pasta de destino').fill('Posts/Teste de mover'); await ps.getByRole('button', { name: 'Mover', exact: true }).click();
+      await ps.getByRole('button', { name: 'Mover para pasta…' }).waitFor({ state: 'detached', timeout: 15000 }).catch(() => undefined);
+      await pt.goto(`${BASE}/portal/brand-kit?aba=pastas&pasta=${encodeURIComponent('Posts/Teste de mover')}`);
+      await pt.getByRole('button', { name: 'Baixar Logo teste a' }).waitFor();
+    });
     await step('sem erros de JavaScript', async () => { if (errors.length) throw new Error(errors.slice(0, 2).join(' | ')); });
   } finally { await browser.close(); vite.kill(); }
   const failed = results.filter((r) => !r.ok).length; console.log(`\n${results.length - failed}/${results.length} passos ok`); process.exit(failed ? 1 : 0);
