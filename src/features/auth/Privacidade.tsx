@@ -4,7 +4,7 @@ import AuthLayout from './AuthLayout';
 export const ENCARREGADO = { nome: 'Administração Franquia Boi Delivery', email: 'adm@boidelivery.com.br' };
 
 // Aviso de privacidade (LGPD). Descreve o que o portal realmente guarda (ver docs/p9/lgpd.md).
-// Texto-base elaborado tecnicamente; o jurídico da franqueadora deve revisá-lo antes de mudanças relevantes.
+// Texto-base elaborado tecnicamente e confirmado pelo jurídico da franqueadora (informado pelo responsável, dez/2026). Mudanças relevantes devem passar de novo pelo jurídico.
 export default function Privacidade() {
   return (
     <AuthLayout title="Aviso de privacidade" subtitle="Como o Portal do Franqueado Boi Delivery trata os seus dados pessoais."

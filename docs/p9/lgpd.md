@@ -74,6 +74,6 @@ Banco, autenticação e arquivos: Supabase em **São Paulo (sa-east-1)**. Boi IA
 
 ## Pendências restantes
 
-1. Jurídico: revisar o aviso (`/privacidade`), completar razão social e CNPJ e validar as bases legais.
+1. ~~Jurídico: revisar o aviso (`/privacidade`) e validar as bases legais.~~ **Confirmado pelo jurídico da franqueadora** (informado pelo responsável, dez/2026). Seguem em aberto: se o jurídico quer razão social e CNPJ do controlador no texto da página (hoje não constam) e a revisão dos contratos com OpenAI e Google (transferência internacional).
 2. Contratos/DPA da OpenAI e do Google.
 3. ~~Implementar as rotinas de retenção marcadas acima~~ **Descartado pelo responsável em 13/12/2026.** Os prazos ficam como política (acima), mas só a retenção do Boi IA (180 dias) é aplicada pelo sistema; os demais dados são mantidos até alguém pedir a exclusão (procedimento manual da seção "Pedidos do titular"). Risco aceito: dados antigos ficam guardados além do prazo definido. O aviso público já promete só o que existe. Pode ser retomado a qualquer momento.

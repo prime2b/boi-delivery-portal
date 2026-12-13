@@ -65,7 +65,7 @@ O endereço será **https** (o http redireciona; o certificado é emitido pela N
 
 1. ~~Superadmin aceita o convite~~ (feito). Falta rodar "Testar conexões" em `/admin/configuracoes` (valida a chave nova da OpenAI, sem custo).
 2. Brand Kit publicado pelo responsável.
-3. Revisão jurídica do aviso de privacidade; contratos da OpenAI e do Google.
+3. ~~Revisão jurídica do aviso de privacidade~~ (confirmada pelo jurídico); contratos da OpenAI e do Google ainda pendentes.
 4. Território de Catanduva definido e decisão de quais módulos ligar no piloto (hoje todos desligados: Boi IA, Studio, Mapa, automação editorial).
 5. **Última etapa:** publicar no domínio oficial (passos acima), conferir login, convite e recuperação de senha no endereço novo e só então convidar o titular (Rodrigo Bertucci, precisa do e-mail).
 
