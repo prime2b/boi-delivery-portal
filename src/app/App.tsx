@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { useVersionGuard } from '../lib/useVersionGuard';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import Shell from '../components/Shell';
@@ -113,9 +114,12 @@ function SoonRoute({ area }: { area: 'portal' | 'admin' }) {
   return <EmBreve area={area} modulo={modulo} />;
 }
 
+function VersionGuard() { useVersionGuard(); return null; }
+
 export default function App() {
   return (
     <BrowserRouter>
+      <VersionGuard />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/recuperar-senha" element={<RecuperarSenha />} />
