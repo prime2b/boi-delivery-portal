@@ -1,6 +1,6 @@
 # ADR-0015 — Brand Kit (biblioteca de ativos de marca)
 
-**Data:** 13/12/2026 · **Status:** implementado e validado localmente com os arquivos oficiais (catálogo v1.2); **não publicado** (depende de autorização: migration + envio de ~460 MB ao Storage de produção).
+**Data:** 13/12/2026 · **Status:** implementado e validado localmente com os arquivos oficiais (catálogo v1.2); **publicado em produção em 13/12/2026**; a importação dos arquivos é feita pelo painel.
 
 ## Contexto
 Pedido: central oficial de identidade visual dentro de Marketing, com Brand Book, logotipos, mascote, identidade, campanhas históricas, franquias, banco de imagens e templates, gerenciada pela franqueadora e preparada para o Marketing Studio. Fontes: catálogo `Boi_Delivery_Catalogo_Ativos_v1.2.json` (247 registros, 3 pacotes) e Brand Book 1.1.
