@@ -25,4 +25,18 @@ describe('leitura do contrato da franquia', () => {
   it('texto sem dados da franqueada não inventa nada', () => {
     expect(parseContract('Texto qualquer sem dados. CNPJ 67.590.817/0001-38.')).toEqual({});
   });
+
+  // Formato do contrato real (Quadro Resumo + log do Clicksign), com dados fictícios.
+  const QUADRO = `QUADRO RESUMO ITEM 1 - QUALIFICAÇÃO DA FRANQUEADORA: BOI FRANCHISING LTDA – ME, com sede R INDEPENDENCIA, n. 3582, na cidade de São José do Rio Preto/SP, inscrita no CNPJ sob nº 67.590.817/0001-38.
+  ITEM 2 - QUALIFICAÇÃO DO FRANQUEADO: Fulano de Tal Souza, brasileiro, solteiro, portador do RG n. 12345678 SSP/SP e CPF n. 000.000.000-00, com endereço na Rua: Tal, 10, Centro, CEP 15800-003, na cidade de Catanduva - SP, doravante "FRANQUEADO".
+  ITEM 3 - QUALIFICAÇÃO DO TERRITÓRIO: Cidade: Catanduva - SP Unidade: Boi Delivery - Catanduva Área de atuação: Catanduva - SP
+  ITEM 4 – VALOR DA TAXA INICIAL DE FRANQUIA: Valor da Taxa de Franquia: R$ 6.500,00. ITEM 6 – ROYALTIES: 6% sobre o faturamento. VERBA DE MARKETING: R$500,00
+  Assinaturas Assinou como franqueado(a) em 09 nov 2026 às 16:43:21 Assinou como franqueador(a) em 13 dez 2026 às 19:19:47
+  Eventos 05 nov 2026 Operador com email operador@exemplo.com adicionou à Lista de Assinatura: signatario@exemplo.com CPF informado: 111.111.111-11. Log gerado em 13 de dezembro de 2026.`;
+  it('contrato real: preenche unidade, cidade, titular e data; nada de financeiro, CPF, RG ou e-mail do log', () => {
+    const q = parseContract(QUADRO);
+    expect(q).toEqual({ name: 'Boi Delivery | Catanduva', city: 'Catanduva', state: 'SP', titular_name: 'Fulano de Tal Souza', contract_signed_on: '2026-12-13' });
+    const dump = JSON.stringify(q);
+    expect(dump).not.toMatch(/6\.500|royalt|12345678|000\.000|exemplo\.com|15800|Rua/i);
+  });
 });
