@@ -9,6 +9,9 @@ import './styles/base.css';
 import './styles/polish.css';
 import { AuthProvider } from './lib/auth';
 import App from './app/App';
+import AppErrorBoundary, { installChunkRecovery } from './components/AppErrorBoundary';
+
+installChunkRecovery();
 
 
 const queryClient = new QueryClient({
@@ -18,9 +21,11 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <AppErrorBoundary>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </AppErrorBoundary>
     </QueryClientProvider>
   </StrictMode>,
 );
