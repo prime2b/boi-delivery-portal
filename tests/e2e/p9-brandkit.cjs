@@ -148,6 +148,7 @@ const find = (re) => { const walk = (d) => fs.readdirSync(d, { withFileTypes: tr
       await pt().getByRole('tab', { name: /^Pastas/ }).click();
       for (const n of ['Brand Book', 'Logotipos', 'Mascote', 'Posts', 'Identidade visual']) await pt().getByRole('button', { name: new RegExp(`^Abrir a pasta ${n},`) }).waitFor();
       await pt().getByRole('button', { name: /^Abrir a pasta Posts,/ }).click();
+      await pt().getByRole('button', { name: /^Abrir a pasta Outubro,/ }).waitFor();
       const meses = await pt().getByRole('button', { name: /^Abrir a pasta (Janeiro|Fevereiro|Março|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro),/ }).count();
       if (meses < 8) throw new Error(`pastas de meses: ${meses}`);
       await pt().getByRole('button', { name: /^Abrir a pasta Outubro,/ }).click(); await pt().getByRole('button', { name: /^Selecionar todos \(/ }).waitFor();

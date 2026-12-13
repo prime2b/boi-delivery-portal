@@ -21,6 +21,11 @@ Pedido: central oficial de identidade visual dentro de Marketing, com Brand Book
 6. **Interface** (DAM + editorial): cabeçalho com logo e mascote oficiais, acesso rápido, 9 abas com contadores, cartão padrão de ativo, visualizador com navegação (setas) e tela cheia, seletor de fundo (só visualização), filtros de campanhas (linha, mês, formato, busca), grade/lista, seleção múltipla com ZIP montado no navegador, estados "em desenvolvimento" sem conteúdo inventado (character sheet, grafismos vetoriais, banco de imagens, templates). Cores publicitárias são tratadas como aproximadas e sem CMYK definitivo.
 7. **Studio:** RPC `brand_kit_ai_references` + `src/lib/brandKitReferences.ts` (referências aprovadas e marcadas pela franqueadora; regras de consistência). Sem dependência do Studio, que segue "Em breve".
 
+## Pastas, download e ações em lote (acrescentado em 13/12/2026)
+- **Aba "Pastas":** explorador com trilha, busca em todas as pastas e as mesmas ações dos demais blocos. Pastas virtuais, sem tabela nova: vêm do campo `metadata.folder` (definido no painel; use `/` para subpastas) ou do caminho de origem do catálogo. O acervo histórico vira **Posts**, organizado por mês; há também Logotipos (Logo Dark/Light/Ícone), Mascote, Brand Book (Páginas), Identidade visual, Franquias, Digital e Documentação. Arquivos sem caminho caem na pasta da categoria.
+- **Download:** botão "Baixar" com texto em cada cartão, "Baixar todos (N)" por seção (ZIP montado no navegador, limite de 80 arquivos ou 200 MB) e botão na lista do painel.
+- **Seleção em lote:** "Selecionar todos (N)" e "Limpar seleção" na vitrine (baixar em ZIP) e no painel (checkbox da página e "Selecionar todos os filtrados": aprovar/liberar, arquivar, referência de IA).
+
 ## Fora do que foi entregue / pendente
 - Materiais de franquias: aguardam o ZIP `Materiais_Franquias` (a aba mostra estado vazio; o importador reporta os 19 itens como sem arquivo).
 - Página de documentação da fase 7 de performance (paginação do servidor): a listagem lê os metadados por completo (centenas de linhas, em cache de 5 min) e só as miniaturas da página; cresce bem até alguns milhares de ativos.
