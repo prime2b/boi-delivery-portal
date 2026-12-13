@@ -109,3 +109,19 @@ A remoção apaga o conteúdo [DEMO], os arquivos, os chamados e sugestões da f
 Conferido pela conta do titular: os dois módulos aparecem como ligados, com 0 usos no dia. As chamadas reais aos provedores (OpenAI e Google Places) só serão testadas no primeiro uso; "Testar conexões" em `/admin/configuracoes` valida as chaves da OpenAI e do Gemini sem custo.
 
 **Boi IA, para responder com base nos documentos:** os 3 documentos de demonstração foram publicados por SQL e ainda não estão no índice. A indexação é feita pelo navegador de um administrador: `/admin/ia` → aba **Índice** → **Indexar pendentes**. Até lá o assistente responde que não encontrou fonte.
+
+## Base de conhecimento do Boi IA: manuais oficiais (13/12/2026)
+
+A pedido do responsável, os textos públicos de https://boidelivery.com.br/manuais e https://boidelivery.com.br/documentacao foram lidos (as páginas são montadas no navegador, então foram abertas com um navegador de verdade) e cadastrados como **3 artigos publicados** em `/admin/ia`, com audiência "toda a rede" e a fonte indicada no início de cada um:
+
+| Artigo | Origem | Tamanho |
+|---|---|---|
+| Manual do Usuário Boi Delivery | /manuais, aba Usuário (20 seções) | 6.411 caracteres |
+| Manual do Estabelecimento Boi Delivery | /manuais, aba Estabelecimento (19 seções) | 7.863 caracteres |
+| Documentação Oficial do Boi Delivery (versão 1.0, jan/2026) | /documentacao (13 seções) | 11.052 caracteres |
+
+**Falta indexar** (a indexação é feita pelo navegador de um administrador logado): `/admin/ia` → aba **Índice** → **Indexar pendentes**. Isso cobre os 3 artigos e os 3 documentos de demonstração (custo desprezível). Se os textos do site mudarem, é preciso reimportar.
+
+### https://franquia.boidelivery.com.br/ (não importado)
+
+É a **página de captação de novos franqueados** (formulário "Consultar minha região"), não o conteúdo operacional das franquias. O `robots.txt` do site diz "HOMOLOGAÇÃO", ou seja, ainda não foi lançado. Traz material comercial: investimento (R$ 49.900), royalties, fundo de marketing, faturamento projetado e prazo de retorno de 12 a 18 meses "segundo a COF". **Não foi cadastrado no Boi IA**: são números de venda, sujeitos à Circular de Oferta de Franquia e ao contrato, que o assistente poderia repetir a franqueados como fatos. O que existe e vale usar (COF, contrato, manuais operacionais, treinamento) não está nesse endereço.
