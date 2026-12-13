@@ -96,3 +96,16 @@ NODE_USE_ENV_PROXY=1 node scripts/demo-catanduva.mjs --ref khhjhhorzcmjbdzfbjsi 
 ```
 
 A remoção apaga o conteúdo [DEMO], os arquivos, os chamados e sugestões da franquia, as notificações do responsável e dos usuários demo, o vínculo temporário e os usuários demo. **Faça antes do lançamento**, para o titular real não ver dados fictícios nem as estatísticas de Relatórios misturarem demo e uso real. As entradas de auditoria da criação permanecem (mostram a equipe demo como autora).
+
+## Módulos ligados em produção (13/12/2026, autorizado pelo responsável)
+
+| Módulo | Estado | Configuração (igual à da homologação) |
+|---|---|---|
+| Mapa de Oportunidades | **Ligado** | US$ 0,035 por busca e US$ 0,02 por ficha; teto de US$ 2/dia e US$ 62/mês; 100 pedidos por pessoa por dia |
+| Boi IA | **Ligado** | `gpt-5.4-mini`, US$ 0,75 por milhão de tokens de entrada e US$ 4,50 de saída, embeddings US$ 0,02; teto de US$ 30/mês; 40 mensagens por pessoa por dia |
+| Marketing Studio | Desligado | Aguarda o Brand Kit (preço de US$ 0,062 por imagem já gravado) |
+| Automação editorial (Conecta e Marketing) | Desligada | Exige autorização separada |
+
+Conferido pela conta do titular: os dois módulos aparecem como ligados, com 0 usos no dia. As chamadas reais aos provedores (OpenAI e Google Places) só serão testadas no primeiro uso; "Testar conexões" em `/admin/configuracoes` valida as chaves da OpenAI e do Gemini sem custo.
+
+**Boi IA, para responder com base nos documentos:** os 3 documentos de demonstração foram publicados por SQL e ainda não estão no índice. A indexação é feita pelo navegador de um administrador: `/admin/ia` → aba **Índice** → **Indexar pendentes**. Até lá o assistente responde que não encontrou fonte.
