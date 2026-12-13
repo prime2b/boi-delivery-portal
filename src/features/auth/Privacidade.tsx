@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom';
 import AuthLayout from './AuthLayout';
 
+export const CONTROLADORA = {
+  razao: 'Boi Delivery Franchising LTDA', cnpj: '67.590.817/0001-38',
+  endereco: 'Rua Independência, 3582, Sala 04, Vila Santo Antonio, São José do Rio Preto/SP, CEP 15014-400',
+};
 export const ENCARREGADO = { nome: 'Administração Franquia Boi Delivery', email: 'adm@boidelivery.com.br' };
 
 // Aviso de privacidade (LGPD). Descreve o que o portal realmente guarda (ver docs/p9/lgpd.md).
@@ -10,10 +14,10 @@ export default function Privacidade() {
     <AuthLayout title="Aviso de privacidade" subtitle="Como o Portal do Franqueado Boi Delivery trata os seus dados pessoais."
       footer={<Link to="/login" className="lg-link">Voltar ao login</Link>}>
       <div className="lg-doc">
-        <p className="xs muted">Atualizado em 13/12/2026.</p>
+        <p className="xs muted">Atualizado em 14/12/2026.</p>
 
         <h2>Quem é responsável</h2>
-        <p>A franqueadora Boi Delivery é a controladora dos dados tratados neste portal. O encarregado pelo tratamento de dados pessoais (LGPD, art. 41) é <strong>{ENCARREGADO.nome}</strong>: <a href={`mailto:${ENCARREGADO.email}`}>{ENCARREGADO.email}</a>.</p>
+        <p>A controladora dos dados tratados neste portal é a franqueadora <strong>{CONTROLADORA.razao}</strong> (CNPJ {CONTROLADORA.cnpj}), com sede na {CONTROLADORA.endereco}. O encarregado pelo tratamento de dados pessoais (LGPD, art. 41) é <strong>{ENCARREGADO.nome}</strong>: <a href={`mailto:${ENCARREGADO.email}`}>{ENCARREGADO.email}</a>.</p>
 
         <h2>Quais dados tratamos</h2>
         <ul>
