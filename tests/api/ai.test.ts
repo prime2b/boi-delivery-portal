@@ -88,6 +88,13 @@ describe('perguntas', () => {
     const ev = await must(admin.from('ai_usage_events').select('status,output_tokens').eq('kind', 'chat').order('created_at', { ascending: false }).limit(1).single());
     expect(ev).toMatchObject({ status: 'no_source', output_tokens: 0 });
   });
+  it('cumprimento recebe resposta simpática, sem fonte e sem chamar o modelo', async () => {
+    const r = await call(titularA, 'ai-chat', { message: 'Bom dia! Tudo bem?' });
+    expect(done(r).status).toBe('complete');
+    expect(r.text).toContain('Pode mandar sua dúvida');
+    const ev = await must(admin.from('ai_usage_events').select('output_tokens').eq('kind', 'chat').order('created_at', { ascending: false }).limit(1).single());
+    expect(ev.output_tokens).toBe(0);
+  });
   it('escopo contextual restringe a busca à fonte escolhida', async () => {
     const r = await call(titularA, 'ai-chat', { message: `Qual o horário do suporte ${run}?`, scope: { type: 'document', id: docId } });
     expect(meta(r).sources.every((s) => s.source_id === docId)).toBe(true);

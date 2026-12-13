@@ -7,8 +7,8 @@ import { useAuth } from '../../lib/auth';
 import { friendlyError } from '../../lib/errors';
 import { fmtDate } from '../../lib/format';
 import { Alert, LoadingRows, Modal, PageHead, StateBox } from '../../components/ui';
-import { aiErrorText, chatStream, safeInternalLink, type ChatDone, type Citation, type Scope } from './api';
-import { AnswerText } from './AnswerText';
+import { aiErrorText, chatStream, type ChatDone, type Citation, type Scope } from './api';
+import { AnswerText, stripCitations } from './AnswerText';
 
 type Msg = { id: string; role: 'user' | 'assistant'; content: string; citations: Citation[]; status: string; feedback: number | null; created_at: string };
 type Live = { question: string; answer: string; status: 'streaming' | ChatDone['status']; citations: Citation[]; error?: string };
@@ -16,29 +16,6 @@ type Live = { question: string; answer: string; status: 'streaming' | ChatDone['
 function parseScope(v: string | null): Scope | null {
   const m = /^(document|course):([0-9a-f-]{36})$/i.exec(v ?? '');
   return m ? { type: m[1] as Scope['type'], id: m[2]! } : null;
-}
-
-const kindLabel: Record<string, string> = { document: 'Documento', article: 'Base de conhecimento', lesson: 'Aula' };
-
-function Sources({ citations }: { citations: Citation[] }) {
-  if (citations.length === 0) return null;
-  return (
-    <div className="stack-sm">
-      <span className="xs muted" style={{ fontWeight: 600 }}>Fontes</span>
-      <ul className="list-plain" style={{ marginTop: -4 }}>
-        {citations.map((c) => {
-          const link = safeInternalLink(c.link);
-          return (
-            <li key={c.n} style={{ padding: '6px 0' }}>
-              <span className="cite" aria-hidden="true">{c.n}</span>
-              <span className="grow">{link ? <Link to={link}>{c.title}</Link> : c.title}
-                <span className="xs muted"> · {kindLabel[c.source_type] ?? c.source_type}{c.version ? ` · v${c.version}` : ''}{c.page ? ` · p. ${c.page}` : ''}</span></span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
 }
 
 const statusNote: Record<string, [string, string]> = {
@@ -51,11 +28,10 @@ function AssistantMsg({ m, onFeedback, feedbackBusy }: { m: Msg; onFeedback?: (v
   const note = statusNote[m.status];
   return (
     <div className="msg msg-ai">
-      <div className="msg-bubble"><AnswerText text={m.content} citations={m.citations} /></div>
-      <Sources citations={m.citations} />
+      <div className="msg-bubble"><AnswerText text={m.content} citations={m.citations} showCitations={false} /></div>
       <div className="row" style={{ gap: 4 }}>
         {note && <span className={`badge ${note[1]}`}>{note[0]}</span>}
-        <button className="icon-btn" aria-label="Copiar resposta" title="Copiar" onClick={() => { void navigator.clipboard.writeText(m.content).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>
+        <button className="icon-btn" aria-label="Copiar resposta" title="Copiar" onClick={() => { void navigator.clipboard.writeText(stripCitations(m.content)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>
           <Copy size={16} aria-hidden="true" /></button>
         {copied && <span className="xs muted" role="status">Copiado</span>}
         {onFeedback && <>

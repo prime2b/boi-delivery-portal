@@ -176,10 +176,11 @@ async function login(page, email, mfaSecret) {
       await tp.getByRole('button', { name: 'Enviar' }).click();
       await tp.waitForURL(/\/portal\/ia\?c=/);
       await tp.getByText('48 horas').first().waitFor();
-      const cite = tp.getByRole('link', { name: new RegExp(`Fonte 1: ${docTitle}, versão 1, página 2`) });
-      await cite.waitFor();
-      if ((await cite.getAttribute('href')) !== `/portal/documentos/${docId}`) throw new Error('Link da citação incorreto');
-      await tp.getByText('p. 2').first().waitFor();
+      // A tela não mostra fontes nem marcadores [n]; o registro da conversa continua guardando a citação (auditoria e avaliação).
+      if (await tp.getByRole('link', { name: /Fonte 1/ }).count()) throw new Error('citação visível na tela do franqueado');
+      if (await tp.getByText('[1]').count()) throw new Error('marcador [n] visível no texto');
+      const stored = await must(admin.from('ai_messages').select('citations').eq('role', 'assistant').eq('user_id', ta.id).order('created_at', { ascending: false }).limit(1));
+      if (!JSON.stringify(stored[0]?.citations ?? []).includes(docTitle)) throw new Error('a citação não foi registrada na conversa');
     });
 
     await step('titular A avalia a resposta como útil', async () => {

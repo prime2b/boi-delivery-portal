@@ -2,8 +2,12 @@ import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { safeInternalLink, type Citation } from './api';
 
-// Texto puro: [n] vira chip de citação; nenhuma URL do texto é clicável.
-export function AnswerText({ text, citations }: { text: string; citations: Citation[] }) {
+/** Remove os marcadores [n] de fonte do texto (ficam só no registro da conversa, para auditoria e avaliação). */
+export const stripCitations = (text: string) => text.replace(/\s*\[\d{1,2}\]/g, '');
+
+// Texto puro: [n] vira chip de citação (ou some, com showCitations=false); nenhuma URL do texto é clicável.
+export function AnswerText({ text, citations, showCitations = true }: { text: string; citations: Citation[]; showCitations?: boolean }) {
+  if (!showCitations) return <>{stripCitations(text)}</>;
   const parts = text.split(/(\[\d{1,2}\])/g);
   return (
     <>
