@@ -12,3 +12,7 @@ export const supabase = createClient<Database>(url ?? 'http://invalid.local', ke
 });
 
 export const functionsUrl = `${url ?? ''}/functions/v1`;
+
+// Usados só pelo envio de arquivos com progresso (XHR); a chave é a publicável, nunca a de serviço.
+export const supabaseUrl = url ?? '';
+export const supabasePublishableKey = key ?? '';

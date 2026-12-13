@@ -5,8 +5,8 @@ import { Plus, Search } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../lib/auth';
 import { friendlyError } from '../../../lib/errors';
-import { safeFileName, uploadPrivate } from '../../../lib/storage';
-import { Alert, Modal, PageHead, QueryState, StatusBadge } from '../../../components/ui';
+import { fmtSize, safeFileName, uploadPrivate } from '../../../lib/storage';
+import { Alert, Modal, PageHead, Progress, QueryState, StatusBadge } from '../../../components/ui';
 import { GALLERY_COLUMNS, Thumb, type GalleryItem } from '../../galeria/Galeria';
 import { ACCEPT_GALLERY, CATEGORIES, CATEGORY_LABEL, GALLERY_MIMES, KINDS, MAX_BYTES } from '../../galeria/shared';
 import '../../../styles/galeria.css';
@@ -24,6 +24,7 @@ function NewItems({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [poster, setPoster] = useState<File | null>(null);
   const [f, setF] = useState({ title: '', category: 'redes_sociais', format: '', tags: '', description: '' });
   const multi = files.length > 1;
+  const [prog, setProg] = useState<{ done: number; total: number; name: string; sentBytes: number; totalBytes: number } | null>(null);
   const create = useMutation({
     mutationFn: async () => {
       if (files.length === 0) throw new Error('Escolha ao menos um arquivo.');
@@ -34,20 +35,33 @@ function NewItems({ open, onClose }: { open: boolean; onClose: () => void }) {
       if (poster && !poster.type.startsWith('image/')) throw new Error('A capa do vídeo precisa ser uma imagem.');
       if (!multi && f.title.trim().length < 2) throw new Error('Dê um título ao item.');
       const ids: string[] = [];
+      const totalBytes = files.reduce((n, x) => n + x.size, 0) + (!multi && poster ? poster.size : 0);
+      let doneBytes = 0;
+      setProg({ done: 0, total: files.length, name: files[0]!.name, sentBytes: 0, totalBytes });
+      try {
       for (const file of files) {
         const id = crypto.randomUUID();
-        const path = await uploadPrivate('gallery', id, file);
+        const upd = (sent: number) => setProg({ done: ids.length, total: files.length, name: file.name, sentBytes: doneBytes + sent, totalBytes });
+        const path = await uploadPrivate('gallery', id, file, upd);
+        doneBytes += file.size;
         let posterPath: string | null = null;
-        if (!multi && poster && file.type.startsWith('video/')) posterPath = await uploadPrivate('gallery', id, poster);
+        if (!multi && poster && file.type.startsWith('video/')) { posterPath = await uploadPrivate('gallery', id, poster, upd); doneBytes += poster.size; }
         const { error } = await supabase.from('gallery_items').insert({
           id, title: multi ? titleFrom(file.name) : f.title.trim(), description: f.description.trim() || null, category: f.category, tags: parseTags(f.tags),
           format: f.format.trim() || null, storage_path: path, poster_path: posterPath, file_name: safeFileName(file.name), mime: file.type, size_bytes: file.size,
         });
         if (error) { await supabase.storage.from('gallery').remove([path, ...(posterPath ? [posterPath] : [])]); throw error; }
         ids.push(id);
+        setProg({ done: ids.length, total: files.length, name: file.name, sentBytes: doneBytes, totalBytes });
+      }
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Falha no envio.';
+        throw new Error(ids.length ? `${ids.length} de ${files.length} itens foram criados antes do erro (veja em Rascunhos). ${msg}` : msg, { cause: e });
       }
       return ids;
     },
+    onError: async () => { await qc.invalidateQueries({ queryKey: ['admin-gallery'] }); },
+    onSettled: () => setProg(null),
     onSuccess: async (ids) => {
       await qc.invalidateQueries({ queryKey: ['admin-gallery'] });
       setFiles([]); setPoster(null); setF({ title: '', category: 'redes_sociais', format: '', tags: '', description: '' }); onClose();
@@ -55,7 +69,7 @@ function NewItems({ open, onClose }: { open: boolean; onClose: () => void }) {
     },
   });
   return (
-    <Modal open={open} onOpenChange={(o) => { if (!o) onClose(); }} title="Adicionar à galeria" description="Os itens entram como rascunho. Depois você define a audiência e publica.">
+    <Modal open={open} onOpenChange={(o) => { if (!o && !create.isPending) onClose(); }} title="Adicionar à galeria" description="Os itens entram como rascunho. Depois você define a audiência e publica.">
       <form className="stack" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
         {create.error && <Alert tone="danger">{friendlyError(create.error)}</Alert>}
         <div className="field"><label htmlFor="ng-f">Arquivo(s)</label>
@@ -70,8 +84,17 @@ function NewItems({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
         <div className="field"><label htmlFor="ng-tg">Etiquetas (separe por vírgula, até 8)</label><input id="ng-tg" className="input" placeholder="picanha, feed, sábado" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></div>
         <div className="field"><label htmlFor="ng-d">Descrição / como usar (opcional)</label><textarea id="ng-d" className="textarea" rows={3} maxLength={1500} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
+        {prog && (
+          <div className="stack-sm" role="status" aria-live="polite">
+            <Progress value={prog.totalBytes ? Math.round((prog.sentBytes / prog.totalBytes) * 100) : 0} label="Progresso do envio dos arquivos" />
+            <p className="small" style={{ margin: 0 }}>
+              <strong>{prog.totalBytes ? Math.round((prog.sentBytes / prog.totalBytes) * 100) : 0}%</strong> · arquivo {Math.min(prog.done + 1, prog.total)} de {prog.total} · {fmtSize(prog.sentBytes)} de {fmtSize(prog.totalBytes)}
+            </p>
+            <p className="xs muted" style={{ margin: 0, overflowWrap: 'anywhere' }}>Enviando {prog.name}. Não feche esta janela até terminar.</p>
+          </div>
+        )}
         <div className="row" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>Cancelar</button>
+          <button type="button" className="btn btn-secondary" disabled={create.isPending} onClick={onClose}>Cancelar</button>
           <button className="btn btn-primary" disabled={create.isPending}>{create.isPending ? 'Enviando…' : multi ? `Criar ${files.length} itens` : 'Criar item'}</button>
         </div>
       </form>
