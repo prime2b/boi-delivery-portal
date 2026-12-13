@@ -68,3 +68,31 @@ O endereço será **https** (o http redireciona; o certificado é emitido pela N
 3. Revisão jurídica do aviso de privacidade; contratos da OpenAI e do Google.
 4. Território de Catanduva definido e decisão de quais módulos ligar no piloto (hoje todos desligados: Boi IA, Studio, Mapa, automação editorial).
 5. **Última etapa:** publicar no domínio oficial (passos acima), conferir login, convite e recuperação de senha no endereço novo e só então convidar o titular (Rodrigo Bertucci, precisa do e-mail).
+
+## Dados de demonstração em Catanduva (13/12/2026)
+
+A pedido do responsável, a franquia **Boi Delivery | Catanduva** recebeu dados **fictícios** para mostrar o sistema funcionando. Tudo vem marcado **[DEMO]** e foi criado pelos fluxos reais do sistema (funções de publicação, chamados, avaliação etc.), executados como usuários demo, de modo que notificações, auditoria e relatórios se comportam como no uso real. Nenhum serviço pago foi acionado (Boi IA, Studio, Mapa e automação continuam desligados e sem dados).
+
+| Módulo | O que foi criado |
+|---|---|
+| Home | 1 banner publicado |
+| Boi Conecta | 3 publicações (uma de leitura obrigatória) |
+| Documentos | 3 PDFs publicados (um com leitura obrigatória; Camila e Marcos já leram) |
+| Marketing | 2 campanhas com peça para download (uma B2C, uma B2B) |
+| Boi Ensina | 1 curso com 3 aulas e avaliação de 4 questões; Marcos concluiu e tem certificado, Camila está em andamento |
+| Onboarding | Jornada de 5 etapas atribuída ao responsável (2 etapas se concluem sozinhas, pela leitura do manual e pelo curso) |
+| Atendimento | 3 chamados: aberto, aguardando franqueado e resolvido com avaliação 5 |
+| Sugestões | 2 (uma recebida, uma em análise com resposta) |
+| Notificações | Geradas pelos próprios fluxos |
+| Território | Catanduva com centro e raio de 8 km provisórios (nota "[DEMO] área provisória") |
+
+**Pessoas:** `Equipe Franqueadora (DEMO)` (ator das publicações; sem permissões e bloqueada depois), `Camila Souza (DEMO)` e `Marcos Lima (DEMO)` (equipe da franquia). Os e-mails são `@demo.invalid`, não recebem mensagens, e a senha é aleatória e descartada: **ninguém consegue entrar com eles**. O responsável recebeu um **vínculo temporário de titular** da franquia (marcado para remoção) para ver o portal como a franquia vê: no painel, "Ir ao portal".
+
+**Remover tudo antes de convidar o titular real:**
+
+```bash
+NODE_USE_ENV_PROXY=1 node scripts/demo-catanduva.mjs --ref khhjhhorzcmjbdzfbjsi --franchise "Boi Delivery | Catanduva" --titular-email <e-mail do responsável> --remove            # simula e conta
+NODE_USE_ENV_PROXY=1 node scripts/demo-catanduva.mjs --ref khhjhhorzcmjbdzfbjsi --franchise "Boi Delivery | Catanduva" --titular-email <e-mail do responsável> --remove --confirm  # remove
+```
+
+A remoção apaga o conteúdo [DEMO], os arquivos, os chamados e sugestões da franquia, as notificações do responsável e dos usuários demo, o vínculo temporário e os usuários demo. **Faça antes do lançamento**, para o titular real não ver dados fictícios nem as estatísticas de Relatórios misturarem demo e uso real. As entradas de auditoria da criação permanecem (mostram a equipe demo como autora).
