@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
+import { Building2, Mail, ImageIcon, Users } from 'lucide-react';
 import { Alert, PageHead } from '../../components/ui';
+import { AdminQuickLinks } from '../../components/QuickLinks';
 
 type Countable = 'franchises' | 'memberships' | 'banners';
 async function count(table: Countable, status: string) {
@@ -26,11 +28,11 @@ export default function AdminDashboard() {
       return { franchises, members, pending, banners };
     },
   });
-  const kpis: [string, number | null | undefined, string, string?][] = [
-    ['Franquias ativas', stats.data?.franchises, 'Cadastradas no portal', '/admin/franquias'],
-    ['Vínculos ativos', stats.data?.members, 'Franqueadora + franquias', '/admin/usuarios'],
-    ['Convites pendentes', stats.data?.pending, 'Aguardando aceite', '/admin/usuarios'],
-    ['Banners publicados', stats.data?.banners, 'Inclui fora da vigência', '/admin/home'],
+  const kpis: [string, number | null | undefined, string, string, typeof Building2][] = [
+    ['Franquias ativas', stats.data?.franchises, 'Cadastradas no portal', '/admin/franquias', Building2],
+    ['Vínculos ativos', stats.data?.members, 'Franqueadora + franquias', '/admin/usuarios', Users],
+    ['Convites pendentes', stats.data?.pending, 'Aguardando aceite', '/admin/usuarios', Mail],
+    ['Banners publicados', stats.data?.banners, 'Inclui fora da vigência', '/admin/home', ImageIcon],
   ];
 
   return (
@@ -39,14 +41,16 @@ export default function AdminDashboard() {
       <div className="stack" style={{ gap: 'var(--sp-5)' }}>
         {stats.error && <Alert tone="danger">Não foi possível carregar os indicadores.</Alert>}
         <div className="grid grid-4">
-          {kpis.map(([label, value, note, to]) => (
+          {kpis.map(([label, value, note, to, Icon]) => (
             <div key={label} className="card kpi">
+              <span className="kpi-icon"><Icon size={22} aria-hidden="true" /></span>
               <span className="small muted">{label}</span>
               <strong aria-busy={stats.isPending}>{stats.isPending ? '…' : value ?? '—'}</strong>
               <span className="xs muted">{value === null ? 'Sem permissão para este indicador' : note}{to && value !== null && <> · <Link to={to}>abrir</Link></>}</span>
             </div>
           ))}
         </div>
+        <AdminQuickLinks />
         {/* Estado real das integrações e agendamentos fica em Configurações (consulta ao servidor, sem segredos). */}
         {(auth.can('reports.view') || auth.can('settings.manage')) && <section className="card card-pad row-between" aria-labelledby="saude">
           <div><h2 id="saude" style={{ fontSize: 'var(--text-md)' }}>Integrações e relatórios</h2>

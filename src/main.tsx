@@ -6,6 +6,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/nunito';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/polish.css';
 import { AuthProvider } from './lib/auth';
 import App from './app/App';
 

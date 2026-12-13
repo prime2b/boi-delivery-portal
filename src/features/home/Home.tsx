@@ -7,6 +7,7 @@ import { fmtDateTime } from '../../lib/format';
 import { LoadingRows, StateBox } from '../../components/ui';
 import { useSignedUrl } from './useSignedUrl';
 import FeedList from '../conecta/FeedList';
+import { PortalQuickLinks } from '../../components/QuickLinks';
 import { JourneyCard, LearningCard } from './LearningCards';
 
 type Banner = { id: string; title: string; subtitle: string | null; image_path: string | null; link_route: string | null; link_label: string | null };
@@ -68,6 +69,8 @@ export default function Home() {
       {banners.isPending ? null
         : banners.error ? <div className="card"><StateBox kind="error" title="Destaques indisponíveis" text="Não foi possível carregar os destaques agora." action={<button className="btn btn-secondary" onClick={() => banners.refetch()}>Tentar novamente</button>} /></div>
         : hero ? <BannerHero b={hero} /> : null}
+
+      <PortalQuickLinks />
 
       <div className="layout-main-aside">
         <div className="stack">
