@@ -39,3 +39,31 @@
 - Funções: `supabase functions deploy <nome>` a partir do commit anterior.
 - Banco: as migrations são aditivas. Em desastre, restaurar o backup diário (afeta o projeto inteiro).
 - Módulos: desligar em `/admin/configuracoes` ou por SQL (ver `docs/runbook.md`).
+
+## Decisões do Bloco C (13/12/2026)
+
+| # | Decisão | Situação |
+|---|---|---|
+| 4 | Preço do Studio: **US$ 0,062 por imagem** | Gravado em produção (`studio_settings.price_per_image_usd`), com teto de US$ 30/mês. Studio **continua desligado** |
+| 5 | Brand Kit: o responsável está criando e sobe depois | Pendente do responsável. Enquanto não houver versão publicada, o Studio (exportações) e as campanhas da automação ficam desligados |
+| 6 | LGPD: decidida pela equipe técnica; encarregado: Administração Franquia Boi Delivery, adm@boidelivery.com.br | `docs/p9/lgpd.md` e página pública `/privacidade` (link no login). Revisão jurídica recomendada |
+| 7 | Piloto: franquia de **Catanduva/SP** (já vendida) | Falta cadastrar a franquia e convidar o titular (precisa de nome e e-mail dele) |
+| 8 | Lançamento em **franqueado.boidelivery.com.br** | Passos abaixo; o DNS do domínio está no Cloudflare e o registro ainda não existe |
+
+### Colocar o portal em franqueado.boidelivery.com.br
+
+O endereço será **https** (o http redireciona; o certificado é emitido pela Netlify).
+
+1. **Netlify** → projeto `boi-delivery-portal` → Domain management → Add a domain: `franqueado.boidelivery.com.br` (https://app.netlify.com/projects/boi-delivery-portal/domain-management).
+2. **Cloudflare** (os servidores de nomes de `boidelivery.com.br` são `demi` e `gannon.ns.cloudflare.com`): criar o registro **CNAME**, nome `franqueado`, destino `boi-delivery-portal.netlify.app`, com o proxy **desligado** (nuvem cinza, "somente DNS"), para a Netlify emitir o certificado.
+3. Na Netlify, aguardar "HTTPS ativo" (alguns minutos) e ligar "Force HTTPS".
+4. **Equipe técnica (depois do passo 3):** `site_url` e lista de redirecionamentos do Auth, `APP_SITE_URL` e `APP_ALLOWED_ORIGINS` (mantendo também o endereço `netlify.app` na transição) e novo deploy. O convite do superadmin já enviado continua válido no endereço antigo.
+5. **Responsável:** no Google Cloud, adicionar `https://franqueado.boidelivery.com.br/*` às restrições de site da chave do mapa no navegador.
+6. Conferir: login, convite, recuperação de senha e e-mail com o link no novo endereço.
+
+### Antes de convidar o titular de Catanduva
+
+- Superadmin aceitou o convite, cadastrou o MFA e rodou "Testar conexões".
+- Domínio no ar (acima) e e-mail de convite chegando com o link do domínio novo.
+- Franquia "Catanduva/SP" cadastrada, território definido e titular convidado.
+- Decidir quais módulos ligar no piloto (hoje todos desligados: Boi IA, Studio, Mapa e automação editorial).

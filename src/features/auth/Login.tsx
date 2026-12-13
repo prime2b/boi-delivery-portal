@@ -26,7 +26,7 @@ export default function Login() {
 
   return (
     <AuthLayout title="Bem-vindo de volta" subtitle="Entre com o e-mail cadastrado no seu convite."
-      footer={<span><ShieldCheck size={14} aria-hidden="true" style={{ verticalAlign: -2 }} /> Equipe da franqueadora usa verificação em duas etapas.</span>}>
+      footer={<span><ShieldCheck size={14} aria-hidden="true" style={{ verticalAlign: -2 }} /> Equipe da franqueadora usa verificação em duas etapas. · <Link to="/privacidade" className="lg-link">Privacidade</Link></span>}>
       {!supabaseConfigured && <div className="lg-error" role="alert"><AlertCircle size={18} aria-hidden="true" />Ambiente não configurado: defina VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY.</div>}
       <form className="lg-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         {error && <div className="lg-error" role="alert"><AlertCircle size={18} aria-hidden="true" />{error}</div>}

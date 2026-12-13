@@ -31,9 +31,48 @@ Todos os dados ficam no projeto Supabase (Postgres e Storage privado) da região
 | OpenAI (Boi IA, automação editorial) | Texto das perguntas e trechos de documentos oficiais | Política de retenção do provedor a confirmar no contrato |
 | Google (Gemini/Nano Banana; Places) | Instruções e imagens do Studio; buscas de lugares por área | Idem |
 
-## Pendências para o responsável (Bloco C)
+## Decisões (13/12/2026, delegadas pelo responsável à equipe técnica)
 
-1. Base legal de cada finalidade e texto do aviso de privacidade.
-2. Prazos de retenção (ex.: conversas do Boi IA, registros de download e de entrega, auditoria) e rotina de exclusão.
-3. Procedimento para pedidos do titular (acesso, correção, exclusão) e encarregado (DPO).
-4. Confirmação de região de dados e cláusulas dos provedores de IA.
+**Encarregado (DPO, art. 41):** Administração Franquia Boi Delivery, adm@boidelivery.com.br (informado pelo responsável). O contato é divulgado em `/privacidade` (link na tela de login). **Controlador:** a franqueadora Boi Delivery; razão social e CNPJ precisam ser preenchidos pelo jurídico no aviso.
+
+> Estas decisões são uma proposta técnica coerente com o que o sistema faz hoje. **Não são parecer jurídico**: recomenda-se revisão do aviso e das bases legais pelo jurídico da franqueadora antes de ampliar o uso além do piloto.
+
+### Bases legais (proposta)
+
+| Finalidade | Base |
+|---|---|
+| Autenticação, vínculos, permissões, notificações | Execução do contrato de franquia (art. 7, V) |
+| Comunicados, documentos, campanhas, treinamentos, onboarding, atendimento, sugestões | Execução do contrato (art. 7, V) |
+| Leitura obrigatória, certificados, relatórios de uso | Execução do contrato e legítimo interesse da rede (art. 7, V e IX) |
+| Auditoria, limites de custo, segurança | Legítimo interesse e cumprimento de obrigação (art. 7, II e IX) |
+| Boi IA, Marketing Studio, mapa (provedores externos) | Execução do contrato; minimização: só o necessário é enviado |
+
+### Retenção
+
+| Dado | Prazo definido | Situação técnica |
+|---|---|---|
+| Conversas e mensagens do Boi IA | 180 dias | **Automático** (`boi-ia-retencao`, diário; ajustável em `/admin/ia`, 7 a 730 dias) |
+| Notificações e histórico de entrega | 12 meses | Rotina de exclusão **a implementar** |
+| Leituras, downloads, favoritos, progresso | Vínculo ativo + 24 meses | Rotina **a implementar** |
+| Chamados, sugestões e anexos | 5 anos após o encerramento | Rotina **a implementar** |
+| Auditoria (`audit_logs`) | 5 anos | Rotina **a implementar** |
+| Perfil e vínculos de quem saiu da rede | 24 meses; depois anonimizar | Rotina **a implementar** |
+| Peças do Studio | Franquia ativa + 24 meses | Rotina **a implementar** |
+
+Só a retenção do Boi IA é aplicada pelo sistema hoje. As demais exigem migrations com exclusão em lote (ação destrutiva): ficam para um pedido específico, com autorização, depois do piloto. Até lá, o aviso público promete apenas o que existe (180 dias para o Boi IA; demais dados enquanto a franquia estiver ativa e pelo prazo necessário, com eliminação a pedido).
+
+### Pedidos do titular (art. 18)
+
+1. O titular escreve para adm@boidelivery.com.br; resposta em até **15 dias**.
+2. O encarregado confirma a identidade pelo e-mail cadastrado e registra o pedido (data, tipo, resposta).
+3. Execução por um superadmin: **acesso/portabilidade** (consulta às tabelas da seção "Titulares e dados" filtrada pelo `user_id`, entregue em CSV); **correção** (nome e telefone pelo perfil ou por `/admin/usuarios`); **eliminação** (revogar o vínculo em `/admin/usuarios`, depois remover ou anonimizar `profiles` e dados associados, mantendo o que for obrigação legal ou probatório). Não há autoatendimento nem rotina automatizada de exclusão por titular: é procedimento manual.
+
+### Dados fora do Brasil
+
+Banco, autenticação e arquivos: Supabase em **São Paulo (sa-east-1)**. Boi IA e automação (OpenAI) e Studio/Mapa (Google) processam fora do Brasil quando usados: transferência internacional (art. 33), informada no aviso. **Pendente para o jurídico:** conferir as cláusulas/contrato (DPA) dos dois provedores e a política de retenção deles. Os módulos de IA seguem desligados em produção até essa conferência e a decisão do responsável.
+
+## Pendências restantes
+
+1. Jurídico: revisar o aviso (`/privacidade`), completar razão social e CNPJ e validar as bases legais.
+2. Contratos/DPA da OpenAI e do Google.
+3. Implementar as rotinas de retenção marcadas acima (com autorização).

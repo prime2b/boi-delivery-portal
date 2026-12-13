@@ -7,6 +7,7 @@ import RecuperarSenha from '../features/auth/RecuperarSenha';
 import DefinirSenha from '../features/auth/DefinirSenha';
 import Mfa from '../features/auth/Mfa';
 import SemAcesso from '../features/auth/SemAcesso';
+import Privacidade from '../features/auth/Privacidade';
 const Home = lazy(() => import('../features/home/Home'));
 const Notificacoes = lazy(() => import('../features/notificacoes/Notificacoes'));
 const Perfil = lazy(() => import('../features/perfil/Perfil'));
@@ -112,6 +113,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+        <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/convite" element={<DefinirSenha mode="convite" />} />
         <Route path="/redefinir-senha" element={<DefinirSenha mode="redefinir" />} />
         <Route element={<RequireSession />}>

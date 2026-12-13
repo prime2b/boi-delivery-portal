@@ -190,3 +190,11 @@
   .lg-mark { display: none; }
   .lg-pill { display: none; }
 }
+
+/* Aviso de privacidade (texto corrido dentro do layout público) */
+.lg-form-wrap:has(.lg-doc) { max-width: 560px; }
+.lg-doc { display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--text-sm); line-height: 1.6; color: var(--text-primary); }
+.lg-doc h2 { font-size: var(--text-base); margin: var(--sp-4) 0 0; }
+.lg-doc p, .lg-doc ul { margin: 0; }
+.lg-doc ul { padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--sp-2); }
+.lg-doc a { color: var(--brand-primary); font-weight: 600; text-underline-offset: 3px; }
