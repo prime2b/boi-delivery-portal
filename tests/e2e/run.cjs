@@ -181,13 +181,18 @@ async function snap(page, name, width) {
         await snap(p3, name, 1440);
       });
     }
-    await step('painel: cria franquia pelo formulário e aparece na lista', async () => {
+    await step('painel: cria franquia pelo assistente de cadastro e aparece na lista', async () => {
       await p3.goto(`${BASE}/admin/franquias`);
-      await p3.getByRole('button', { name: 'Nova franquia' }).click();
-      await p3.getByLabel('Nome da franquia').fill(`Franquia UI ${run}`);
-      await p3.getByLabel('UF', { exact: true }).fill('SP');
-      await p3.getByRole('button', { name: 'Salvar' }).click();
-      await p3.getByRole('cell', { name: `Franquia UI ${run} SP` }).waitFor();
+      await p3.getByRole('link', { name: 'Nova franquia' }).click();
+      await p3.getByLabel(/Nome da franquia/).fill(`Franquia UI ${run}`);
+      await p3.getByRole('button', { name: /Continuar/ }).click();
+      await p3.locator('#f-cidade').fill('Campinas'); await p3.locator('#f-uf').selectOption('SP');
+      await p3.getByRole('button', { name: /Continuar/ }).click();
+      await p3.getByRole('button', { name: /Continuar/ }).click();
+      await p3.getByRole('button', { name: /Criar franquia/ }).click();
+      await p3.getByRole('heading', { name: /está na rede/ }).waitFor();
+      await p3.getByRole('link', { name: 'Voltar à lista' }).click();
+      await p3.getByRole('link', { name: `Franquia UI ${run}`, exact: true }).waitFor();
     });
     await step('auditoria registra a revogação feita pelo titular', async () => {
       await p3.goto(`${BASE}/admin/auditoria`);
