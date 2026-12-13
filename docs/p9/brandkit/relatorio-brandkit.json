@@ -1,0 +1,124 @@
+{
+  "results": [
+    {
+      "name": "menu: Marketing > Brand Kit existe no painel",
+      "ok": true
+    },
+    {
+      "name": "franqueado não vê nada antes da liberação",
+      "ok": true
+    },
+    {
+      "name": "vitrine: cabeçalho, versão, acesso rápido e contadores",
+      "ok": true
+    },
+    {
+      "name": "Brand Book: PDF, apresentação e 18 páginas; visualizador do PDF; navegação",
+      "ok": true
+    },
+    {
+      "name": "Logotipos: Dark, Light e Ícone com seletor de fundo; download individual com URL assinada",
+      "ok": true
+    },
+    {
+      "name": "Mascote: galeria, traços do personagem e itens em desenvolvimento (sem character sheet inventado)",
+      "ok": true
+    },
+    {
+      "name": "Identidade visual: paleta (HEX/RGB/copiar, sem CMYK), tipografia e universo gráfico em desenvolvimento",
+      "ok": true
+    },
+    {
+      "name": "Campanhas: acervo identificado como referência, busca, filtros por linha/mês/formato, lista e seleção múltipla em ZIP",
+      "ok": true
+    },
+    {
+      "name": "Franquias: material restrito à franqueadora não aparece ao franqueado; Banco de imagens e Templates em desenvolvimento",
+      "ok": true
+    },
+    {
+      "name": "segurança: franqueado não lê objetos restritos, logs nem substitui arquivos (API/Storage)",
+      "ok": true
+    },
+    {
+      "name": "acessibilidade (axe) e rolagem: vitrine em 1366 e celular (390 px)",
+      "ok": true
+    },
+    {
+      "name": "painel: tela de ativos filtra, edita e arquiva; atividade registra",
+      "ok": true
+    },
+    {
+      "name": "sem erros de JavaScript no navegador",
+      "ok": true
+    }
+  ],
+  "axeReport": [
+    {
+      "tela": "visao-geral",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "brand-book",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "logotipos",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "mascote",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "identidade",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "campanhas",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "m-visao",
+      "largura": 390,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "m-logotipos",
+      "largura": 390,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "m-campanhas",
+      "largura": 390,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "m-identidade",
+      "largura": 390,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    },
+    {
+      "tela": "admin-ativos",
+      "largura": 1366,
+      "violacoes": [],
+      "rolagemHorizontalPx": 0
+    }
+  ]
+}
