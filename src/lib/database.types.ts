@@ -241,6 +241,110 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"brand_kit_activity_logs": {
+                  Row: {
+                    "action": string,"asset_id": string | null,"created_at": string,"id": number,"metadata": NonNullable<Json>,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"asset_id"?: string | null,"created_at"?: string,"id"?: never,"metadata"?: NonNullable<Json>,"user_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"asset_id"?: string | null,"created_at"?: string,"id"?: never,"metadata"?: NonNullable<Json>,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_kit_activity_logs_asset_id_fkey"
+      columns: ["asset_id"]
+isOneToOne: false
+      referencedRelation: "brand_kit_assets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_kit_activity_logs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_kit_asset_versions": {
+                  Row: {
+                    "asset_id": string,"change_description": string | null,"created_at": string,"created_by": string | null,"file_size": number | null,"id": string,"sha256": string | null,"storage_path": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asset_id": string,"change_description"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_size"?: number | null,"id"?: string,"sha256"?: string | null,"storage_path"?: string | null,"version": number
+                  }
+                  Update: {
+                    "asset_id"?: string,"change_description"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_size"?: number | null,"id"?: string,"sha256"?: string | null,"storage_path"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_kit_asset_versions_asset_id_fkey"
+      columns: ["asset_id"]
+isOneToOne: false
+      referencedRelation: "brand_kit_assets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_kit_asset_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_kit_assets": {
+                  Row: {
+                    "ai_reference_enabled": boolean,"approved_at": string | null,"approved_by": string | null,"asset_type": string,"carousel_group_id": string | null,"carousel_position": number | null,"catalog_id": string | null,"category_id": string,"created_at": string,"created_by": string | null,"description": string | null,"file_size": number | null,"height": number | null,"id": string,"is_featured": boolean,"metadata": NonNullable<Json>,"mime_type": string | null,"sha256": string | null,"slug": string | null,"sort_order": number,"source": string | null,"status": string,"storage_path": string | null,"tags": (string)[],"thumbnail_path": string | null,"title": string,"updated_at": string,"version": number,"visibility": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_reference_enabled"?: boolean,"approved_at"?: string | null,"approved_by"?: string | null,"asset_type"?: string,"carousel_group_id"?: string | null,"carousel_position"?: number | null,"catalog_id"?: string | null,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"file_size"?: number | null,"height"?: number | null,"id"?: string,"is_featured"?: boolean,"metadata"?: NonNullable<Json>,"mime_type"?: string | null,"sha256"?: string | null,"slug"?: string | null,"sort_order"?: number,"source"?: string | null,"status"?: string,"storage_path"?: string | null,"tags"?: (string)[],"thumbnail_path"?: string | null,"title": string,"updated_at"?: string,"version"?: number,"visibility"?: string,"width"?: number | null
+                  }
+                  Update: {
+                    "ai_reference_enabled"?: boolean,"approved_at"?: string | null,"approved_by"?: string | null,"asset_type"?: string,"carousel_group_id"?: string | null,"carousel_position"?: number | null,"catalog_id"?: string | null,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"file_size"?: number | null,"height"?: number | null,"id"?: string,"is_featured"?: boolean,"metadata"?: NonNullable<Json>,"mime_type"?: string | null,"sha256"?: string | null,"slug"?: string | null,"sort_order"?: number,"source"?: string | null,"status"?: string,"storage_path"?: string | null,"tags"?: (string)[],"thumbnail_path"?: string | null,"title"?: string,"updated_at"?: string,"version"?: number,"visibility"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_kit_assets_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_kit_assets_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "brand_kit_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brand_kit_assets_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brand_kit_categories": {
+                  Row: {
+                    "created_at": string,"description": string | null,"icon": string | null,"id": string,"is_active": boolean,"name": string,"parent_id": string | null,"slug": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"icon"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"parent_id"?: string | null,"slug": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"icon"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"parent_id"?: string | null,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "brand_kit_categories_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "brand_kit_categories"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"brand_kit_versions": {
                   Row: {
                     "colors": NonNullable<Json>,"created_at": string,"created_by": string | null,"fonts": (string)[],"id": string,"logos": NonNullable<Json>,"mandatory_text": string | null,"notes": string | null,"published_at": string | null,"published_by": string | null,"status": string,"updated_at": string,"version": number | null
@@ -2353,6 +2457,11 @@ isOneToOne: false
 "assign_ticket":
 { Args: { "p_assignee": string,"p_ticket": string }; Returns: undefined
                            },
+"brand_kit_ai_references":
+{ Args: { "p_category_slugs"?: (string)[] }; Returns: {
+              "category_slug": string,"height": number,"id": string,"metadata": Json,"mime_type": string,"storage_path": string,"tags": (string)[],"title": string,"width": number
+            }[]
+                           },
 "can_index_source":
 { Args: { "p_source": string,"p_type": string }; Returns: boolean
                            },
@@ -2393,6 +2502,9 @@ isOneToOne: false
                            },
 "create_ticket":
 { Args: { "p_body": string,"p_category": string,"p_franchise": string,"p_priority"?: string,"p_subject": string }; Returns: string
+                           },
+"delete_brand_kit_asset":
+{ Args: { "p_asset": string }; Returns: undefined
                            },
 "document_read_stats":
 { Args: { "p_document": string }; Returns: {
@@ -2467,6 +2579,9 @@ isOneToOne: false
 { Args: { "p_area"?: string,"p_q": string }; Returns: {
               "id": string,"kind": string,"link": string,"snippet": string,"title": string
             }[]
+                           },
+"import_brand_kit_asset":
+{ Args: { "p": Json }; Returns: Json
                            },
 "list_members":
 { Args: { "p_franchise"?: string }; Returns: {
@@ -2579,6 +2694,9 @@ isOneToOne: false
 "rate_ticket":
 { Args: { "p_comment"?: string,"p_rating": number,"p_ticket": string }; Returns: undefined
                            },
+"replace_brand_kit_asset":
+{ Args: { "p_asset": string,"p_height": number,"p_mime": string,"p_note": string,"p_sha256": string,"p_size": number,"p_storage_path": string,"p_thumbnail_path": string,"p_width": number }; Returns: number
+                           },
 "reply_suggestion":
 { Args: { "p_body": string,"p_internal"?: boolean,"p_suggestion": string }; Returns: string
                            },
@@ -2608,6 +2726,12 @@ isOneToOne: false
                            },
 "search_norm":
 { Args: { "t": string }; Returns: string
+                           },
+"set_brand_kit_ai_reference":
+{ Args: { "p_enabled": boolean,"p_ids": (string)[] }; Returns: number
+                           },
+"set_brand_kit_status":
+{ Args: { "p_ids": (string)[],"p_status": string,"p_visibility"?: string }; Returns: number
                            },
 "set_course_status":
 { Args: { "p_course": string,"p_status": string }; Returns: undefined

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   BarChart3, Bell, BookOpen, Bot, Building2, ChevronsLeft, ChevronsRight, FileText, Handshake, Home, Layers,
   LayoutDashboard, LayoutGrid, LifeBuoy, Lightbulb, LogOut, Map, MapPinned, Megaphone, Menu as MenuIcon, Palette, Route, Rss, ScrollText,
-  Settings, Settings2, Shield, Sparkles, Store, UserCircle, Users, Wand2, X, Images, PenLine,
+  Settings, Settings2, Shield, Sparkles, Store, UserCircle, Users, Wand2, X, Images, PenLine, Gem,
 } from 'lucide-react';
 import logoBranco from '../assets/logo-branco.webp';
 import icone from '../assets/icone.webp';
@@ -78,6 +78,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     ] },
     { title: 'Marketing', icon: Megaphone, collapsible: true, items: [
       { to: '/portal/marketing', label: 'Campanhas', icon: Megaphone },
+      { to: '/portal/brand-kit', label: 'Brand Kit', icon: Gem },
       { to: '/portal/galeria', label: 'Galeria de criativos', icon: Images },
       { to: '/portal/solicitacoes', label: 'Solicitar material', icon: PenLine },
       { to: '/portal/studio', label: 'Marketing Studio', icon: Wand2, disabled: true },
@@ -105,6 +106,7 @@ export default function Shell({ area }: { area: 'portal' | 'admin' }) {
     ] },
     { title: 'Marketing', icon: Megaphone, collapsible: true, items: [
       { to: '/admin/marketing', label: 'Campanhas', icon: Megaphone, show: auth.can('content.edit') || auth.can('content.publish') },
+      { to: '/admin/brand-kit', label: 'Brand Kit', icon: Gem, show: auth.can('content.edit') || auth.can('content.publish') },
       { to: '/admin/galeria', label: 'Galeria de criativos', icon: Images, show: auth.can('content.edit') || auth.can('content.publish') },
       { to: '/admin/solicitacoes', label: 'Solicitações de material', icon: PenLine, show: auth.can('material_requests.manage') },
       { to: '/admin/studio', label: 'Marketing Studio', icon: Palette, disabled: true, show: auth.can('content.edit') || auth.can('content.publish') || auth.can('ai.configure') },

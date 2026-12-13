@@ -60,6 +60,8 @@ const AdminModelo = lazy(() => import('../features/admin/learning/AdminOnboardin
 const BoiIA = lazy(() => import('../features/ia/BoiIA'));
 const AdminIA = lazy(() => import('../features/admin/ia/AdminIA'));
 // Marketing Studio: telas preservadas no código, mas desligadas ("Em breve") até a liberação. Rotas abaixo mostram o aviso.
+const BrandKit = lazy(() => import('../features/brandkit/BrandKit'));
+const AdminBrandKit = lazy(() => import('../features/admin/brandkit/AdminBrandKit'));
 const Galeria = lazy(() => import('../features/galeria/Galeria'));
 const SolicitacoesLista = lazy(() => import('../features/galeria/Solicitacoes').then((m) => ({ default: m.SolicitacoesLista })));
 const SolicitacaoNova = lazy(() => import('../features/galeria/Solicitacoes').then((m) => ({ default: m.SolicitacaoNova })));
@@ -154,6 +156,7 @@ export default function App() {
               <Route path="/portal/certificados/:code" element={<Certificado />} />
               <Route path="/portal/jornada" element={<Jornada />} />
               <Route path="/portal/ia" element={<Suspense fallback={<Splash />}><BoiIA /></Suspense>} />
+              <Route path="/portal/brand-kit" element={<BrandKit />} />
               <Route path="/portal/galeria" element={<Galeria />} />
               <Route path="/portal/solicitacoes" element={<SolicitacoesLista />} />
               <Route path="/portal/solicitacoes/nova" element={<SolicitacaoNova />} />
@@ -191,6 +194,7 @@ export default function App() {
                 <Route path="/admin/onboarding/modelos/:id" element={<AdminModelo />} />
                 <Route path="/admin/onboarding/jornadas/:id" element={<AdminJornada />} />
                 <Route path="/admin/ia" element={<AdminIA />} />
+                <Route path="/admin/brand-kit" element={<AdminBrandKit />} />
                 <Route path="/admin/galeria" element={<AdminGaleria />} />
                 <Route path="/admin/galeria/:id" element={<AdminGaleriaItem />} />
                 <Route path="/admin/solicitacoes" element={<AdminSolicitacoes />} />

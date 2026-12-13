@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BarChart3, Images, PenLine, BookOpen, Bot, Building2, FileText, Home, LifeBuoy, Lightbulb, Map, MapPinned, Megaphone, Palette,
+  ArrowRight, BarChart3, Images, PenLine, Gem, BookOpen, Bot, Building2, FileText, Home, LifeBuoy, Lightbulb, Map, MapPinned, Megaphone, Palette,
   Rss, Route, Settings, Sparkles, Users, Wand2,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
@@ -41,6 +41,7 @@ export function PortalQuickLinks() {
       <h2 id="atalhos" className="section-title">Acesso rápido</h2>
       <Tiles tiles={[
         { to: '/portal/documentos', label: 'Documentos', desc: 'Manuais, contratos e materiais oficiais', icon: FileText },
+        { to: '/portal/brand-kit', label: 'Brand Kit', desc: 'Logos, cores, mascote e Brand Book', icon: Gem },
         { to: '/portal/galeria', label: 'Galeria de criativos', desc: 'Artes e vídeos prontos para baixar', icon: Images },
         { to: '/portal/solicitacoes', label: 'Solicitar material', desc: 'Peça uma arte ou vídeo sob medida', icon: PenLine },
         { to: '/portal/marketing', label: 'Campanhas', desc: 'Campanhas oficiais da franqueadora', icon: Megaphone },
@@ -73,6 +74,7 @@ function adminGroups(c: (k: string) => boolean): { title: string; tiles: Tile[] 
     ] },
     { title: 'Marketing e relacionamento', tiles: [
       { to: '/admin/marketing', label: 'Campanhas', desc: 'Campanhas e materiais', icon: Megaphone, show: edit },
+      { to: '/admin/brand-kit', label: 'Brand Kit', desc: 'Ativos de marca, importação e aprovação', icon: Gem, show: edit },
       { to: '/admin/galeria', label: 'Galeria de criativos', desc: 'Artes e vídeos para as franquias', icon: Images, show: edit },
       { to: '/admin/solicitacoes', label: 'Solicitações de material', desc: 'Pedidos de arte das franquias', icon: PenLine, show: c('material_requests.manage') },
       { to: '/admin/studio', label: 'Marketing Studio', desc: 'Brand Kit e modelos', icon: Palette, show: edit || c('ai.configure'), soon: true },
