@@ -143,3 +143,8 @@ Máximo pelos tetos: **US$ 132/mês** (62 + 30 + 30 + 5 + 5). Conferido por `pla
 **Marketing Studio sem Brand Kit:** o serviço está ligado, mas só funciona de verdade quando houver uma versão **publicada** do Brand Kit (hoje há 1 versão em rascunho, 0 publicadas).
 
 **Ponto de atenção:** a varredura de malware dos arquivos enviados continua `not_configured` (arquivos não são verificados por antivírus).
+
+### Boi IA: indexação e primeiro uso (13/12/2026)
+
+- Os 3 artigos dos manuais foram indexados pelo responsável: **27 trechos** (Documentação 12, Estabelecimento 8, Usuário 7), custo de US$ 0,0002. Continuam sem índice 6 fontes de demonstração (3 documentos e 3 aulas [DEMO]); são opcionais e saem na remoção dos dados demo.
+- O Boi IA já respondeu em produção: 2 chamadas ao modelo `gpt-5.4-mini`, ambas com sucesso (a chave da OpenAI funciona), custo de US$ 0,0026. A resposta que usou fonte citou o "Manual do Estabelecimento Boi Delivery".
