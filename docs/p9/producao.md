@@ -4,7 +4,7 @@
 |---|---|
 | Supabase | projeto `boi-delivery-portal-prod`, ref `khhjhhorzcmjbdzfbjsi`, sa-east-1 (São Paulo), organização Prime2B (Pro), compute Micro (≈ US$ 10/mês) |
 | Front | Netlify, equipe "Prime2B Dev.", projeto `boi-delivery-portal`: https://boi-delivery-portal.netlify.app |
-| Código publicado | commit `07e14f9` (branch `claude/p9`, com o novo menu do painel, ADR-0012; publicado em 13/12/2026), enviado por cópia limpa (`git archive`, sem arquivos locais ignorados) |
+| Código publicado | commit `90dc739` (branch `claude/p9`: menu do painel e do portal, Boi IA com tom natural, cadastro de franquias completo; publicado em 13/12/2026), enviado por cópia limpa (`git archive`, sem arquivos locais ignorados) |
 | Senha do banco | gerada aleatoriamente, não registrada no repositório; redefinir no painel se for necessária |
 
 ## Feito e verificado
@@ -188,3 +188,10 @@ Há 4 rascunhos de teste nas filas de revisão: 2 do primeiro teste (formais, po
 - **Removidos:** 3 documentos, 2 campanhas, 3 publicações, 1 banner, 1 curso (com aulas, avaliação e o certificado), 1 jornada de onboarding, 3 chamados, 2 sugestões, o território provisório, 52 notificações, os 3 usuários demo (e as conversas de teste deles) e o vínculo temporário de titular do responsável. Arquivos dos buckets `documents`, `campaigns` e `banners`: 0 restantes. Nenhuma audiência órfã.
 - **Mantido:** a franquia **Boi Delivery | Catanduva** (sem titular, sem território); o vínculo de superadmin do responsável (único usuário); os 3 artigos dos manuais e os 27 trechos indexados do Boi IA; o histórico de custo (20 registros do Boi IA, 6 do Mapa e as 4 tarefas da automação, que usam "SET NULL" e não dependem dos usuários demo); a trilha de auditoria; os **4 rascunhos de teste das automações** (2 no Boi Conecta e 2 no Marketing, nas filas de revisão), que não eram dados de demonstração e podem ser rejeitados no painel.
 - **Efeito:** o responsável deixou de ter acesso ao portal da franquia (não tem mais vínculo com ela). O território de Catanduva precisa ser definido de novo (centro e raio reais) em `/admin/territorios` e vinculado à franquia antes de usar o Mapa.
+
+## Cadastro de franquias completo publicado em produção (13/12/2026, autorizado pelo responsável)
+
+- **Banco:** migrations `20261219100000_franquias_completas` (7 colunas cadastrais validadas, índice único de CNPJ, UF entre as 27, função `create_franchise`) e `20261219110000_editorial_janela_meia_noite` (correção da janela da automação editorial para horários após 21h). Paridade de segurança local × produção **14/14**. Dado existente intacto: 1 franquia (Boi Delivery | Catanduva).
+- **Site:** commit `90dc739`; rotas `/admin/franquias`, `/admin/franquias/nova` e `/admin/franquias/:id` publicadas.
+- **Verificado em produção:** `create_franchise` sem login responde 401; anônimo não lê `franchises`; o pacote aponta só para o banco de produção e não contém chave secreta.
+- **Falta (do responsável):** completar a ficha da franquia de Catanduva (razão social, CNPJ, contato, endereço, contrato) em `/admin/franquias`, definir o território real e, no momento certo, convidar o titular.
