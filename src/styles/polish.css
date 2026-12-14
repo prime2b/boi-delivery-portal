@@ -105,3 +105,8 @@ a.card.quick, .quick { display: grid; grid-template-columns: auto 1fr auto; gap:
 .nav-sublink.is-disabled .nav-label { white-space: nowrap; }
 .quick.is-soon { opacity: .7; box-shadow: none; }
 .quick.is-soon .quick-ico { background: var(--text-muted); }
+
+/* Home: imagem da franquia antes da saudação */
+.home-id { display: flex; align-items: center; gap: var(--sp-5); padding-left: calc(88px * 0.09); }
+.home-id .mono-lg { --s: 80px; }
+@media (max-width: 480px) { .home-id { gap: var(--sp-3); } .home-id .mono-lg { --s: 56px; } }

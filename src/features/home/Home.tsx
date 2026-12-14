@@ -9,6 +9,7 @@ import { useSignedUrl } from './useSignedUrl';
 import FeedList from '../conecta/FeedList';
 import { PortalQuickLinks } from '../../components/QuickLinks';
 import { JourneyCard, LearningCard } from './LearningCards';
+import { FranchiseAvatar } from '../admin/franquias/logo';
 
 type Banner = { id: string; title: string; subtitle: string | null; image_path: string | null; link_route: string | null; link_label: string | null };
 
@@ -31,6 +32,12 @@ export default function Home() {
   const auth = useAuth();
   const uid = auth.session?.user.id;
   const franchise = auth.active.find((m) => m.role_scope === 'franchise');
+
+  // Imagem da própria franquia (RLS: só enxerga a linha de quem é membro). Franqueadora sem franquia mostra o monograma da marca.
+  const logo = useQuery({
+    queryKey: ['home-franchise-logo', franchise?.franchise_id], enabled: !!franchise?.franchise_id,
+    queryFn: async () => { const { data, error } = await supabase.from('franchises').select('logo_path').eq('id', franchise!.franchise_id!).maybeSingle(); if (error) throw error; return data?.logo_path ?? null; },
+  });
 
   // RLS devolve somente banners publicados, vigentes e da audiência do usuário.
   const banners = useQuery({
@@ -60,9 +67,12 @@ export default function Home() {
 
   return (
     <div className="stack" style={{ gap: 'var(--sp-5)' }}>
-      <div>
-        <h1>Olá{first ? `, ${first}` : ''}</h1>
-        <p className="muted">{franchise?.franchise_name ?? 'Franqueadora'} · {franchise?.role_name ?? auth.active[0]?.role_name}</p>
+      <div className="home-id">
+        <FranchiseAvatar name={franchise?.franchise_name ?? 'Boi Delivery'} logoPath={logo.data} size="lg" verified={!!franchise} />
+        <div>
+          <h1>Olá{first ? `, ${first}` : ''}</h1>
+          <p className="muted">{franchise?.franchise_name ?? 'Franqueadora'} · {franchise?.role_name ?? auth.active[0]?.role_name}</p>
+        </div>
       </div>
 
       {/* Sem espaço reservado durante o carregamento: a rede pode não ter banner, e o cartão de carregamento sumindo empurrava a página (CLS). */}

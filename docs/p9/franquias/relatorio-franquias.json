@@ -1,5 +1,5 @@
 {
- "data": "2026-12-14T00:43:48.027Z",
+ "data": "2026-12-14T00:59:32.719Z",
  "resultados": [
   {
    "name": "lista: indicadores, busca, filtros e franquia sem titular sinalizada",
@@ -63,6 +63,10 @@
   },
   {
    "name": "contrato anexado de novo com campos já preenchidos: explica e oferece substituir; trocar de arquivo atualiza o que foi preenchido pelo contrato",
+   "ok": true
+  },
+  {
+   "name": "home: a imagem da franquia aparece antes da saudação (titular); franqueadora vê o monograma da marca",
    "ok": true
   },
   {
@@ -137,6 +141,12 @@
   },
   {
    "tela": "contrato-lido",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "home-imagem",
    "largura": 1366,
    "violacoes": [],
    "rolagemHorizontalPx": 0

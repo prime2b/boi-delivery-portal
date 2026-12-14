@@ -345,6 +345,25 @@ async function inviteMail(mailpit, email) {
       await p.evaluate(() => sessionStorage.clear());
     });
 
+    await step('home: a imagem da franquia aparece antes da saudação (titular); franqueadora vê o monograma da marca', async () => {
+      await p.goto(`${BASE}/portal`); await p.getByRole('heading', { name: /^Olá/ }).waitFor();
+      await p.locator('.home-id .mono').waitFor();
+      if (await p.locator('.home-id .mono img').count()) throw new Error('franqueadora sem franquia não deveria ter imagem');
+      const png = fs.readFileSync(path.join(root, 'tests/fixtures/logo-franquia-teste.png'));
+      const lp = `${exFr}/e2e/logo.png`;
+      const up = await admin.storage.from('franchise-logos').upload(lp, png, { contentType: 'image/png', upsert: true }); if (up.error) throw up.error;
+      await must(admin.from('franchises').update({ logo_path: lp }).eq('id', exFr));
+      const tctx = await browser.newContext({ viewport: { width: 1366, height: 800 }, reducedMotion: 'reduce' });
+      const tp = await tctx.newPage(); await login(tp, ti.email);
+      await tp.getByRole('heading', { name: /^Olá/ }).waitFor();
+      await tp.locator('.home-id .mono img').waitFor({ timeout: 20000 });
+      const box = await tp.locator('.home-id .mono').boundingBox(); const h1 = await tp.getByRole('heading', { name: /^Olá/ }).boundingBox();
+      if (!box || !h1 || box.x + box.width > h1.x + 2) throw new Error('imagem não está antes da saudação');
+      await tp.getByRole('img', { name: /franquia cadastrada na rede/ }).waitFor();
+      await snap(tp, 'home-imagem', 1366);
+      await tctx.close();
+    });
+
     await step('quem não é da rede não abre o cadastro nem a ficha', async () => {
       const t = await (await browser.newContext({ viewport: { width: 1366, height: 800 } })).newPage();
       await login(t, ti.email);
@@ -370,7 +389,7 @@ async function inviteMail(mailpit, email) {
   }
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'relatorio-franquias.json'), JSON.stringify({ data: new Date().toISOString(), resultados: results, acessibilidade: axeReport }, null, 1));
-  for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.unlinkSync(path.join(out, f));
+  for (const f of fs.readdirSync(out)) if (f.endsWith('.png') && !(process.env.KEEP_SHOT && f.startsWith('home-imagem'))) fs.unlinkSync(path.join(out, f));
   const fails = results.filter((r) => !r.ok);
   const axeFails = axeReport.filter((a) => a.violacoes.length || a.rolagemHorizontalPx > 0);
   console.log(`\nFranquias P9: ${results.length - fails.length}/${results.length} passos ok · telas com problema: ${axeFails.length}/${axeReport.length}`);
