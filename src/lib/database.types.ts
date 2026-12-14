@@ -871,14 +871,14 @@ isOneToOne: false
                   ]
                 },"franchises": {
                   Row: {
-                    "activated_on": string | null,"address": string | null,"city": string | null,"cnpj": string | null,"contact_email": string | null,"contact_phone": string | null,"contract_signed_on": string | null,"created_at": string,"id": string,"legal_name": string | null,"name": string,"postal_code": string | null,"region_id": string | null,"state": string | null,"status": string,"updated_at": string
+                    "activated_on": string | null,"address": string | null,"city": string | null,"cnpj": string | null,"contact_email": string | null,"contact_phone": string | null,"contract_signed_on": string | null,"created_at": string,"id": string,"legal_name": string | null,"logo_path": string | null,"name": string,"postal_code": string | null,"region_id": string | null,"state": string | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activated_on"?: string | null,"address"?: string | null,"city"?: string | null,"cnpj"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"contract_signed_on"?: string | null,"created_at"?: string,"id"?: string,"legal_name"?: string | null,"name": string,"postal_code"?: string | null,"region_id"?: string | null,"state"?: string | null,"status"?: string,"updated_at"?: string
+                    "activated_on"?: string | null,"address"?: string | null,"city"?: string | null,"cnpj"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"contract_signed_on"?: string | null,"created_at"?: string,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name": string,"postal_code"?: string | null,"region_id"?: string | null,"state"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "activated_on"?: string | null,"address"?: string | null,"city"?: string | null,"cnpj"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"contract_signed_on"?: string | null,"created_at"?: string,"id"?: string,"legal_name"?: string | null,"name"?: string,"postal_code"?: string | null,"region_id"?: string | null,"state"?: string | null,"status"?: string,"updated_at"?: string
+                    "activated_on"?: string | null,"address"?: string | null,"city"?: string | null,"cnpj"?: string | null,"contact_email"?: string | null,"contact_phone"?: string | null,"contract_signed_on"?: string | null,"created_at"?: string,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name"?: string,"postal_code"?: string | null,"region_id"?: string | null,"state"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

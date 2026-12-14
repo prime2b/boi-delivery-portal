@@ -1,5 +1,5 @@
 {
- "data": "2026-12-14T00:20:42.215Z",
+ "data": "2026-12-14T00:43:48.027Z",
  "resultados": [
   {
    "name": "lista: indicadores, busca, filtros e franquia sem titular sinalizada",
@@ -42,6 +42,10 @@
    "ok": true
   },
   {
+   "name": "ficha: mostra a imagem enviada com o selo de cadastrada e permite trocar",
+   "ok": true
+  },
+  {
    "name": "ficha: edita dados (com máscara e validação), recusa nome de outra franquia e salva",
    "ok": true
   },
@@ -59,10 +63,6 @@
   },
   {
    "name": "contrato anexado de novo com campos já preenchidos: explica e oferece substituir; trocar de arquivo atualiza o que foi preenchido pelo contrato",
-   "ok": true
-  },
-  {
-   "name": "contrato real (arquivo local, fora do repositório): lê e preenche sem dados financeiros nem documentos",
    "ok": true
   },
   {
@@ -119,6 +119,12 @@
   },
   {
    "tela": "ficha-contrato",
+   "largura": 1366,
+   "violacoes": [],
+   "rolagemHorizontalPx": 0
+  },
+  {
+   "tela": "ficha-imagem",
    "largura": 1366,
    "violacoes": [],
    "rolagemHorizontalPx": 0

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Check, Mail, MapPin, Phone, Plus, Search, Sparkles, UserRound, X } from 'lucide-react';
+import { BadgeCheck, Check, Mail, MapPin, Phone, Plus, Search, Sparkles, UserRound, X } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { StatusBadge } from '../../../components/ui';
 import { completeness, maskCnpj, maskPhone, monogram, onlyDigits, STEPS, type FranchiseForm } from './fields';
@@ -15,7 +15,13 @@ export function StarMark({ className }: { className?: string }) {
   );
 }
 
-export const Mono = ({ name, size }: { name: string; size?: 'sm' | 'lg' }) => <span className={`mono${size ? ` mono-${size}` : ''}`} aria-hidden="true">{monogram(name)}</span>;
+/** Identidade da franquia: imagem enviada (se houver) ou monograma. `verified` mostra o selo de franquia cadastrada na rede. */
+export const Mono = ({ name, size, src, verified }: { name: string; size?: 'sm' | 'lg'; src?: string | null; verified?: boolean }) => (
+  <span className={`mono${size ? ` mono-${size}` : ''}${src ? ' mono-photo' : ''}${verified ? ' mono-verified-wrap' : ''}`} {...(verified ? { role: 'img', 'aria-label': `${name}: franquia cadastrada na rede` } : { 'aria-hidden': true })}>
+    {src ? <img src={src} alt="" /> : monogram(name)}
+    {verified && <span className="mono-verified" aria-hidden="true"><BadgeCheck /></span>}
+  </span>
+);
 
 // ---------------------------------------------------------------------------------------------- Território
 export type TerrChoice =
@@ -157,7 +163,7 @@ export function Switch({ id, checked, onChange, title, children }: { id: string;
 }
 
 // ---------------------------------------------------------------------------------------------- Ficha viva
-export function FranchisePreview({ v, territories, regionName }: { v: FranchiseForm; territories: TerrChoice[]; regionName?: string }) {
+export function FranchisePreview({ v, territories, regionName, logoUrl }: { v: FranchiseForm; territories: TerrChoice[]; regionName?: string; logoUrl?: string | null }) {
   const { pct, missing } = completeness(v, territories.length);
   const C = 2 * Math.PI * 24;
   const name = v.name.trim();
@@ -168,7 +174,7 @@ export function FranchisePreview({ v, territories, regionName }: { v: FranchiseF
       <StarMark className="fw-star" />
       <div className="fp-label"><Sparkles size={13} aria-hidden="true" />Ficha da franquia</div>
       <div className="fp-id">
-        <Mono name={name || '?'} />
+        <Mono name={name || '?'} src={logoUrl} />
         <div>
           <h3>{name || 'Nome da franquia'}</h3>
           <p>{place || 'Cidade e estado'}</p>

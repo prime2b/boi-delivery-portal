@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, FileText, Loader2, MailCheck, MapPinned, Pencil, Rocket, Route, UserPlus, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, BadgeCheck, FileText, ImagePlus, Loader2, MailCheck, MapPinned, Pencil, Rocket, Route, UserPlus, XCircle } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { friendlyError } from '../../../lib/errors';
 import { useAuth } from '../../../lib/auth';
@@ -14,6 +14,7 @@ import { inviteMember } from '../../members/api';
 import { EMPTY, franchiseSchema, maskCnpj, maskCpf, maskPhone, onlyDigits, STEPS, toPayload, UFS, type FranchiseForm } from './fields';
 import { IdentitySection, LocationSection } from './sections';
 import { attachContract, type ReadState } from './contracts';
+import { uploadLogo, useObjectUrl } from './logo';
 import { FIELD_LABEL, parseContract, type ContractFields } from './contractParse';
 import { readContractText } from './contractRead';
 import { FranchisePreview, Mono, Stepper, StarMark, Switch, TerritoryPicker, terrPayload, type TerrChoice } from './parts';
@@ -50,6 +51,9 @@ export default function FranquiaWizard() {
   const [read, setRead] = useState<ReadState>({ s: 'idle' });
   const foundRef = useRef<ContractFields>({});
   const autoRef = useRef<Partial<Record<keyof ContractFields, string>>>({});   // o que o próprio contrato preencheu (pode ser atualizado ao trocar o arquivo)
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoUp, setLogoUp] = useState<{ s: PostState; msg?: string }>({ s: 'skip' });
+  const logoPreview = useObjectUrl(logoFile);
   const [contractUp, setContractUp] = useState<{ s: PostState; msg?: string }>({ s: 'skip' });
   const headRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
@@ -127,6 +131,12 @@ export default function FranquiaWizard() {
     catch { setRead({ s: 'error' }); }
   }
 
+  async function runLogo(id: string, file: File) {
+    setLogoUp({ s: 'running' });
+    try { await uploadLogo(id, file); setLogoUp({ s: 'ok', msg: `${file.name} definida como imagem da franquia.` }); void qc.invalidateQueries({ queryKey: ['franchises'] }); }
+    catch (e) { setLogoUp({ s: 'error', msg: `${friendlyError(e)} Você pode enviar de novo aqui ou na ficha da franquia.` }); }
+  }
+
   async function runContract(id: string, file: File) {
     setContractUp({ s: 'running' });
     try { const v = await attachContract(id, file); setContractUp({ s: 'ok', msg: `${file.name} guardado como versão ${v}.` }); void qc.invalidateQueries({ queryKey: ['franchise-contracts', id] }); }
@@ -142,14 +152,15 @@ export default function FranquiaWizard() {
     const id = data as string;
     clearDraft();
     setCreated({ id, name: v.name.trim(), city: [v.city.trim(), v.state].join('/') });
-    setInvite({ s: v.invite_titular ? 'running' : 'skip' }); setOnb({ s: v.assign_onboarding ? 'running' : 'skip' }); setContractUp({ s: contractFile ? 'running' : 'skip' });
+    setInvite({ s: v.invite_titular ? 'running' : 'skip' }); setOnb({ s: v.assign_onboarding ? 'running' : 'skip' }); setContractUp({ s: contractFile ? 'running' : 'skip' }); setLogoUp({ s: logoFile ? 'running' : 'skip' });
     setPhase('done');
     void qc.invalidateQueries({ queryKey: ['franchises'] }); void qc.invalidateQueries({ queryKey: ['territories-picker'] }); void qc.invalidateQueries({ queryKey: ['territories'] });
     if (v.invite_titular) void runInvite(id, v);
     if (v.assign_onboarding) void runOnboarding(id, v);
     if (contractFile) void runContract(id, contractFile);
+    if (logoFile) void runLogo(id, logoFile);
   }
-  function again() { clearDraft(); form.reset(EMPTY); setTerr([]); setStep(0); setReached(0); setCreated(null); setInvite({ s: 'skip' }); setOnb({ s: 'skip' }); setContractFile(null); setRead({ s: 'idle' }); foundRef.current = {}; autoRef.current = {}; setContractUp({ s: 'skip' }); setRunError(null); setPhase('form'); }
+  function again() { clearDraft(); form.reset(EMPTY); setTerr([]); setStep(0); setReached(0); setCreated(null); setInvite({ s: 'skip' }); setOnb({ s: 'skip' }); setContractFile(null); setLogoFile(null); setLogoUp({ s: 'skip' }); setRead({ s: 'idle' }); foundRef.current = {}; autoRef.current = {}; setContractUp({ s: 'skip' }); setRunError(null); setPhase('form'); }
 
   const crumbs = [{ to: '/admin', label: 'Administração' }, { to: '/admin/franquias', label: 'Franquias' }, { label: 'Nova franquia' }];
   const place = [values.city.trim(), values.state].filter(Boolean).join('/');
@@ -157,8 +168,8 @@ export default function FranquiaWizard() {
 
   // ------------------------------------------------------------------ Sucesso / execução
   if (phase !== 'form' && created) {
-    const pending = invite.s === 'running' || onb.s === 'running' || contractUp.s === 'running';
-    const failed = invite.s === 'error' || onb.s === 'error' || contractUp.s === 'error';
+    const pending = invite.s === 'running' || onb.s === 'running' || contractUp.s === 'running' || logoUp.s === 'running';
+    const failed = invite.s === 'error' || onb.s === 'error' || contractUp.s === 'error' || logoUp.s === 'error';
     const item = (icon: React.ReactNode, title: string, s: PostState, msg: string | undefined, retry?: () => void) => s === 'skip' ? null : (
       <li data-s={s === 'running' ? 'run' : s}>
         <span className="st">{s === 'running' ? <Loader2 size={18} className="spin" aria-hidden="true" /> : s === 'ok' ? <CheckCircle2 size={18} aria-hidden="true" /> : <XCircle size={18} aria-hidden="true" />}</span>
@@ -172,13 +183,14 @@ export default function FranquiaWizard() {
         <div className="fw-card" style={{ maxWidth: 760, margin: '0 auto' }}>
           <div className="fw-pane" style={{ paddingTop: 'var(--sp-6)' }}>
             <div className="fw-done" role="status" aria-live="polite">
-              <div className="burst"><StarMark className="burst-star" /><Mono name={created.name} size="lg" /></div>
+              <div className="burst"><StarMark className="burst-star" /><Mono name={created.name} size="lg" src={logoPreview} verified /></div>
               <div className="fw-eyebrow" style={{ color: 'var(--brand-primary)' }}>{failed ? 'Quase tudo pronto' : pending ? 'Finalizando' : 'Tudo pronto'}</div>
-              <h2>{created.name} está na rede</h2>
+              <h2>{created.name} está na rede <BadgeCheck className="fw-verified" size={26} aria-label="Franquia cadastrada" /></h2>
               <p className="muted" style={{ maxWidth: 52 + 'ch' }}>{failed ? 'A franquia foi criada, mas um passo precisa de atenção abaixo. Nada foi perdido.' : `${created.city} agora faz parte da rede Boi Delivery.`}</p>
             </div>
             <ul className="fw-run" aria-label="Resultado do cadastro">
               <li data-s="ok"><span className="st"><CheckCircle2 size={18} aria-hidden="true" /></span><span><b className="small">Franquia cadastrada</b><small>{terr.length ? `${terr.length} território${terr.length > 1 ? 's' : ''} vinculado${terr.length > 1 ? 's' : ''}${newTerr ? ` (${newTerr} novo${newTerr > 1 ? 's' : ''})` : ''}.` : 'Sem território por enquanto: atribua em Territórios.'}</small></span><Building2 size={18} aria-hidden="true" /></li>
+              {item(<ImagePlus size={18} />, 'Imagem da franquia', logoUp.s, logoUp.msg, logoFile ? () => void runLogo(created.id, logoFile) : undefined)}
               {item(<FileText size={18} />, 'Contrato', contractUp.s, contractUp.msg, contractFile ? () => void runContract(created.id, contractFile) : undefined)}
               {item(<MailCheck size={18} />, 'Convite ao titular', invite.s, invite.msg, () => void runInvite(created.id, getValues()))}
               {item(<Route size={18} />, 'Jornada de implantação', onb.s, onb.msg, () => void runOnboarding(created.id, getValues()))}
@@ -218,7 +230,7 @@ export default function FranquiaWizard() {
           <div className="fw-pane" key={step}>
             {runError && <Alert tone="danger" title="Não foi possível criar a franquia.">{runError} Nada foi gravado.</Alert>}
 
-            {step === 0 && <IdentitySection form={form} takenNames={takenNames} contract={{ file: contractFile, onFile: (f) => void chooseContract(f), read, onReplace: () => applyContract(true) }} />}
+            {step === 0 && <IdentitySection form={form} takenNames={takenNames} logo={{ file: logoFile, onFile: setLogoFile }} contract={{ file: contractFile, onFile: (f) => void chooseContract(f), read, onReplace: () => applyContract(true) }} />}
 
             {step === 1 && (
               <>
@@ -323,7 +335,7 @@ export default function FranquiaWizard() {
             </div>
           </div>
         </form>
-        <div className="fw-preview"><FranchisePreview v={values} territories={terr} regionName={regionName} /></div>
+        <div className="fw-preview"><FranchisePreview v={values} territories={terr} regionName={regionName} logoUrl={logoPreview} /></div>
       </div>
     </>
   );

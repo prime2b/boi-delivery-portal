@@ -5,13 +5,14 @@ import { Building2, CalendarDays, FileText, Hash, Mail, MapPinned, Phone, Plus }
 import { supabase } from '../../../lib/supabase';
 import { friendlyError } from '../../../lib/errors';
 import { Alert, FieldError } from '../../../components/ui';
+import { LogoPicker } from './logo';
 import { ContractPicker, type ReadState } from './contracts';
 import { maskCep, maskCnpj, maskCpf, maskPhone, UFS, type FranchiseForm } from './fields';
 
 type F = UseFormReturn<FranchiseForm>;
 
 /** Identificação: nome, razão social, CNPJ, contato e contrato. Usada no cadastro e na edição da ficha. */
-export function IdentitySection({ form, takenNames = [], contract }: { form: F; takenNames?: string[]; contract?: { file: File | null; onFile: (f: File | null) => void; read?: ReadState; onReplace?: () => void } }) {
+export function IdentitySection({ form, takenNames = [], contract, logo }: { form: F; takenNames?: string[]; logo?: { file: File | null; onFile: (f: File | null) => void }; contract?: { file: File | null; onFile: (f: File | null) => void; read?: ReadState; onReplace?: () => void } }) {
   const { register, setValue, control, formState: { errors } } = form;
   const name = (useWatch({ control, name: 'name' }) ?? '').trim().toLowerCase();
   const dup = name.length >= 2 && takenNames.includes(name);
@@ -47,6 +48,7 @@ export function IdentitySection({ form, takenNames = [], contract }: { form: F; 
             <span id="f-cpf-h" className="hint">Para franquia aberta em pessoa física (sem CNPJ). Guardado em área restrita: só quem gerencia a rede vê.</span>
             <FieldError id="f-cpf-e" message={errors.cpf?.message} />
           </div>
+          {logo && <LogoPicker file={logo.file} onFile={logo.onFile} name={form.getValues('name')} />}
         </div>
       </div>
       <div className="fw-section">

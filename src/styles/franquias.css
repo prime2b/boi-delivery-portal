@@ -7,6 +7,12 @@
   color: var(--brand-on-primary); font-family: var(--font-heading); font-weight: 800; font-size: calc(var(--s) * 0.38); letter-spacing: 0.02em;
   box-shadow: 0 0 0 calc(var(--s) * 0.045) var(--surface), 0 0 0 calc(var(--s) * 0.09) var(--brand-accent);
 }
+.mono-photo { background: var(--surface); overflow: visible; }
+.mono-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.mono-verified-wrap { position: relative; }
+.mono-verified { position: absolute; right: calc(var(--s) * -0.06); bottom: calc(var(--s) * -0.06); width: calc(var(--s) * 0.38); height: calc(var(--s) * 0.38); min-width: 16px; min-height: 16px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--success); box-shadow: 0 1px 4px color-mix(in srgb, var(--brand-primary) 30%, transparent); }
+.mono-verified svg { width: 100%; height: 100%; fill: var(--success-bg); }
+.fw-done h2 .fw-verified { color: var(--success); vertical-align: -3px; margin-left: 4px; }
 .mono-sm { --s: 36px; }
 .mono-lg { --s: 88px; }
 .on-dark .mono { box-shadow: 0 0 0 calc(var(--s) * 0.045) var(--brand-primary), 0 0 0 calc(var(--s) * 0.09) var(--brand-accent); }

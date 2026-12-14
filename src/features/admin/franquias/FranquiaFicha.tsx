@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Ban, CheckCircle2, MapPin, Pause, Pencil, Play, Route as RouteIcon } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, ImagePlus, MapPin, Pause, Pencil, Play, Route as RouteIcon } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { friendlyError } from '../../../lib/errors';
 import { useAuth } from '../../../lib/auth';
@@ -13,11 +13,12 @@ import { listMembers } from '../../members/api';
 import InviteDialog, { type RoleOption } from '../../members/InviteDialog';
 import { completeness, EMPTY, franchiseSchema, maskCep, maskCnpj, maskCpf, maskPhone, toPayload, UFS, type FranchiseForm } from './fields';
 import { ContractSection } from './contracts';
+import { FranchiseAvatar, logoProblem, uploadLogo } from './logo';
 import { IdentitySection, LocationSection } from './sections';
-import { Mono, StarMark } from './parts';
+import { StarMark } from './parts';
 
 type Row = {
-  cpf?: string | null;
+  cpf?: string | null; logo_path?: string | null;
   id: string; name: string; legal_name: string | null; cnpj: string | null; contact_email: string | null; contact_phone: string | null; postal_code: string | null; address: string | null;
   contract_signed_on: string | null; city: string | null; state: string | null; region_id: string | null; status: string; activated_on: string | null; created_at: string; regions: { name: string } | null;
 };
@@ -34,6 +35,9 @@ export default function FranquiaFicha() {
   const qc = useQueryClient();
   const canEdit = auth.can('network.manage');
   const [editing, setEditing] = useState(false);
+  const logoInput = useRef<HTMLInputElement>(null);
+  const [logoErr, setLogoErr] = useState<string | null>(null);
+  const sendLogo = useMutation({ mutationFn: (file: File) => uploadLogo(id, file), onSuccess: async () => { setLogoErr(null); await qc.invalidateQueries({ queryKey: ['franchise', id] }); await qc.invalidateQueries({ queryKey: ['franchises'] }); } });
   const [confirm, setConfirm] = useState<'suspended' | 'closed' | 'active' | null>(null);
 
   const q = useQuery({ queryKey: ['franchise', id], queryFn: async () => { const { data, error } = await supabase.from('franchises').select('*, regions(name)').eq('id', id).maybeSingle(); if (error) throw error;
@@ -90,7 +94,7 @@ export default function FranquiaFicha() {
       <PageHead title="Ficha da franquia" crumbs={crumbs} actions={<Link to="/admin/franquias" className="btn btn-secondary"><ArrowLeft size={16} aria-hidden="true" />Todas as franquias</Link>} />
       <section className="ff-hero on-dark" aria-label={`Resumo de ${f.name}`}>
         <StarMark className="fw-star" />
-        <Mono name={f.name} size="lg" />
+        <FranchiseAvatar name={f.name} logoPath={f.logo_path} size="lg" verified />
         <div style={{ minWidth: 0 }}>
           <h1>{f.name}</h1>
           <div className="meta">
@@ -103,11 +107,15 @@ export default function FranquiaFicha() {
         {canEdit && (
           <div className="actions">
             <button className="btn btn-secondary" onClick={() => { form.reset(toForm(f)); setEditing(true); }}><Pencil size={16} aria-hidden="true" />Editar dados</button>
+            <input ref={logoInput} type="file" className="sr-only" aria-label="Escolher imagem da franquia" accept="image/png,image/jpeg,image/webp" data-testid="logo-upload"
+              onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; const p = logoProblem(file); setLogoErr(p); if (!p) sendLogo.mutate(file); }} />
+            <button className="btn btn-secondary" disabled={sendLogo.isPending} onClick={() => logoInput.current?.click()}><ImagePlus size={16} aria-hidden="true" />{sendLogo.isPending ? 'Enviando…' : f.logo_path ? 'Trocar imagem' : 'Enviar imagem'}</button>
             {f.status === 'active' ? <button className="btn btn-secondary" onClick={() => setConfirm('suspended')}><Pause size={16} aria-hidden="true" />Suspender</button> : <button className="btn btn-accent" onClick={() => setConfirm('active')}><Play size={16} aria-hidden="true" />Reativar</button>}
           </div>
         )}
       </section>
 
+      {(logoErr || sendLogo.error) && <div style={{ marginBottom: 'var(--sp-4)' }}><Alert tone="danger">{logoErr ?? friendlyError(sendLogo.error)}</Alert></div>}
       {f.status !== 'active' && <div style={{ marginBottom: 'var(--sp-4)' }}><Alert tone="warning" title={f.status === 'suspended' ? 'Franquia suspensa.' : 'Franquia encerrada.'}>Os membros não conseguem acessar o portal enquanto ela não for reativada.</Alert></div>}
       {!hasTitular && f.status === 'active' && <div style={{ marginBottom: 'var(--sp-4)' }}><Alert tone="info" title="Sem titular.">Ninguém desta franquia consegue acessar o portal ainda. Convide o titular em “Equipe”.</Alert></div>}
 

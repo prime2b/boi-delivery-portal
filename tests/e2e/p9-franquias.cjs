@@ -180,6 +180,11 @@ async function inviteMail(mailpit, email) {
       await p.getByText(`Enviar convite para`).waitFor(); await p.getByText('Um e-mail real será enviado ao titular.').waitFor();
       await p.getByText(/dono atual passa a dividir o território/).first().waitFor();
       await p.getByRole('button', { name: 'Editar Identificação' }).click(); await p.getByRole('heading', { name: 'Quem é a franquia' }).waitFor();
+      // Imagem da franquia: tipo inválido é recusado; PNG válido aparece como prévia.
+      await p.getByLabel('Imagem da franquia').setInputFiles({ name: 'x.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') });
+      await p.getByText('Use uma imagem PNG, JPG ou WebP.').waitFor();
+      await p.getByLabel('Imagem da franquia').setInputFiles(path.join(root, 'tests/fixtures/logo-franquia-teste.png'));
+      await p.getByTestId('logo-chosen').waitFor();
       // Contrato: tipo inválido é recusado; PDF válido é anexado e aparece na revisão.
       await p.getByLabel('Arquivo do contrato').setInputFiles({ name: 'virus.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('x') });
       await p.getByText('Use um arquivo PDF, Word (.docx) ou imagem (PNG/JPG).').waitFor();
@@ -199,6 +204,8 @@ async function inviteMail(mailpit, email) {
       await ok.waitFor({ timeout: 5000 });
       await p.getByText('Convite enviado para').waitFor({ timeout: 30000 });
       await p.getByText(/Contrato Catanduva\.pdf guardado como versão 1/).waitFor({ timeout: 30000 });
+      await p.getByText(/logo-franquia-teste\.png definida como imagem da franquia/).waitFor({ timeout: 30000 });
+      await p.getByRole('img', { name: /franquia cadastrada na rede/ }).waitFor(); await p.getByLabel('Franquia cadastrada', { exact: true }).waitFor();
       await snap(p, 'sucesso', 1366);
       const row = (await must(admin.from('franchises').select('*').eq('name', newName)))[0];
       newId = row.id;
@@ -210,6 +217,8 @@ async function inviteMail(mailpit, email) {
       const inv = await must(admin.from('invitations').select('email, status').eq('franchise_id', newId));
       if (!inv.length || inv[0].email !== titularEmail) throw new Error('convite do titular não foi criado');
       const mail = await inviteMail(env.MAILPIT_URL, titularEmail); if (!mail) throw new Error('e-mail do convite não chegou');
+      const lg = (await must(admin.from('franchises').select('logo_path').eq('id', newId)))[0]; if (!lg.logo_path || !lg.logo_path.startsWith(`${newId}/`)) throw new Error('logo_path não gravado');
+      const lpub = await fetch(`${env.API_URL}/storage/v1/object/public/franchise-logos/${lg.logo_path}`); if (lpub.ok) throw new Error('imagem acessível publicamente');
       const ct = await must(admin.from('franchise_contracts').select('version, file_name, mime, size_bytes, storage_path').eq('franchise_id', newId));
       if (ct.length !== 1 || ct[0].version !== 1 || ct[0].mime !== 'application/pdf' || !ct[0].storage_path.startsWith(`${newId}/`)) throw new Error(`contrato não registrado: ${JSON.stringify(ct)}`);
       const pub = await fetch(`${env.API_URL}/storage/v1/object/public/franchise-contracts/${ct[0].storage_path}`); if (pub.ok) throw new Error('contrato acessível publicamente');
@@ -237,6 +246,17 @@ async function inviteMail(mailpit, email) {
       await sec.getByTestId('contract-upload').setInputFiles({ name: 'Contrato v2.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('PK\x03\x04 teste ' + run) });
       await sec.getByText(/Versão 2 \(atual\)/).waitFor({ timeout: 20000 }); await sec.getByText('Contrato v2.docx').waitFor();
       await snap(p, 'ficha-contrato', 1366);
+    });
+
+    await step('ficha: mostra a imagem enviada com o selo de cadastrada e permite trocar', async () => {
+      await p.getByRole('region', { name: `Resumo de ${newName}` }).locator('.mono img').waitFor({ timeout: 20000 });
+      await p.getByRole('region', { name: `Resumo de ${newName}` }).getByRole('img', { name: /franquia cadastrada na rede/ }).waitFor();
+      await p.getByTestId('logo-upload').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+      await p.getByText('Use uma imagem PNG, JPG ou WebP.').waitFor();
+      await p.getByTestId('logo-upload').setInputFiles(path.join(root, 'tests/fixtures/logo-franquia-teste.png'));
+      await p.waitForTimeout(1500);
+      const lg2 = (await must(admin.from('franchises').select('logo_path').eq('id', newId)))[0].logo_path; if (!lg2) throw new Error('imagem não gravada');
+      await snap(p, 'ficha-imagem', 1366);
     });
 
     await step('ficha: edita dados (com máscara e validação), recusa nome de outra franquia e salva', async () => {

@@ -8,9 +8,9 @@ import { useAuth } from '../../lib/auth';
 import { fmtDate } from '../../lib/format';
 import { Alert, PageHead, QueryState, StatusBadge } from '../../components/ui';
 import { listMembers } from '../members/api';
-import { Mono } from './franquias/parts';
+import { FranchiseAvatar } from './franquias/logo';
 
-type Row = { id: string; name: string; city: string | null; state: string | null; status: string; region_id: string | null; activated_on: string | null; regions: { name: string } | null; franchise_territories: { territory_id: string }[] };
+type Row = { id: string; name: string; logo_path: string | null; city: string | null; state: string | null; status: string; region_id: string | null; activated_on: string | null; regions: { name: string } | null; franchise_territories: { territory_id: string }[] };
 const FILTERS = [['all', 'Todas'], ['active', 'Ativas'], ['no-titular', 'Sem titular'], ['inactive', 'Suspensas e encerradas']] as const;
 type Filter = (typeof FILTERS)[number][0];
 const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -22,7 +22,7 @@ export default function Franquias() {
   const [filter, setFilter] = useState<Filter>('all');
   const [regionName, setRegionName] = useState('');
   const canCreate = auth.can('network.manage');
-  const list = useQuery({ queryKey: ['franchises', 'list'], queryFn: async () => { const { data, error } = await supabase.from('franchises').select('id,name,city,state,status,region_id,activated_on,regions(name),franchise_territories(territory_id)').order('name'); if (error) throw error; return data as unknown as Row[]; } });
+  const list = useQuery({ queryKey: ['franchises', 'list'], queryFn: async () => { const { data, error } = await supabase.from('franchises').select('id,name,logo_path,city,state,status,region_id,activated_on,regions(name),franchise_territories(territory_id)').order('name'); if (error) throw error; return data as unknown as Row[]; } });
   const members = useQuery({ queryKey: ['members', 'all'], queryFn: () => listMembers() });
   const regions = useQuery({ queryKey: ['regions'], queryFn: async () => { const { data, error } = await supabase.from('regions').select('id,name').order('name'); if (error) throw error; return data; } });
   const addRegion = useMutation({
@@ -86,7 +86,7 @@ export default function Franquias() {
                     const t = titular.get(f.id);
                     return (
                       <tr key={f.id} className="fl-row">
-                        <td><div className="fl-name"><Mono name={f.name} size="sm" /><div><Link to={`/admin/franquias/${f.id}`}>{f.name}</Link><div className="xs muted">{[f.city, f.state].filter(Boolean).join('/') || '—'}</div></div></div></td>
+                        <td><div className="fl-name"><FranchiseAvatar name={f.name} logoPath={f.logo_path} size="sm" /><div><Link to={`/admin/franquias/${f.id}`}>{f.name}</Link><div className="xs muted">{[f.city, f.state].filter(Boolean).join('/') || '—'}</div></div></div></td>
                         <td>{f.regions?.name ?? '—'}</td>
                         <td>{!members.data ? '…' : t ? <span className="small">{t.label}{t.pending && <span className="badge badge-info" style={{ marginLeft: 6 }}>Convite pendente</span>}</span> : f.status === 'active' ? <span className="fl-warn"><AlertTriangle size={13} aria-hidden="true" />Sem titular</span> : '—'}</td>
                         <td>{f.franchise_territories.length || <span className="muted">0</span>}</td>
