@@ -246,10 +246,15 @@ async function inviteMail(mailpit, email) {
       await p.getByLabel(/Nome da franquia/).fill(newName); await p.getByLabel(/Telefone/).fill('1733221100');
       if ((await p.getByLabel(/Telefone/).inputValue()) !== '(17) 3322-1100') throw new Error('máscara de telefone fixo');
       await p.getByLabel('Contrato assinado em').fill('2026-12-01');
+      await p.getByLabel('CPF do franqueado').fill('52998224726'); await p.getByRole('button', { name: 'Salvar alterações' }).click(); await p.getByText('CPF inválido. Confira os 11 dígitos.').waitFor();
+      await p.getByLabel('CPF do franqueado').fill('52998224725'); if ((await p.getByLabel('CPF do franqueado').inputValue()) !== '529.982.247-25') throw new Error('máscara de CPF');
       await p.getByRole('button', { name: 'Salvar alterações' }).click(); await p.getByRole('heading', { name: 'Editar dados da franquia' }).waitFor({ state: 'detached' });
       await p.getByText('(17) 3322-1100').waitFor(); await p.getByText('01/12/2026').first().waitFor();
       const row = (await must(admin.from('franchises').select('contact_phone, contract_signed_on').eq('id', newId)))[0];
       if (row.contact_phone !== '1733221100' || row.contract_signed_on !== '2026-12-01') throw new Error('edição não gravada');
+      const pv = await must(admin.from('franchise_private').select('cpf').eq('franchise_id', newId)); if (pv[0]?.cpf !== '52998224725') throw new Error('CPF não gravado na tabela restrita');
+      await p.getByText('529.982.247-25').first().waitFor();
+      const pubRow = await must(admin.from('franchises').select('*').eq('id', newId)); if (JSON.stringify(pubRow).includes('52998224725')) throw new Error('CPF vazou para a linha da franquia');
     });
 
     await step('ficha: suspender pede confirmação, bloqueia e reativar devolve; encerrar fica separado', async () => {
@@ -311,7 +316,10 @@ async function inviteMail(mailpit, email) {
       await p.getByText('Li o contrato e preenchi o cadastro.').waitFor({ timeout: 60000 });
       if ((await p.getByLabel(/Nome da franquia/).inputValue()) !== 'Boi Delivery | Catanduva') throw new Error('nome não preenchido');
       if ((await p.getByLabel('Contrato assinado em').inputValue()) !== '2026-12-13') throw new Error('data não preenchida');
-      const html = await p.content(); if (/412\.077|46933387|6\.500/.test(html)) throw new Error('dado sensível/financeiro na tela');
+      const html = await p.content(); if (/46933387|6\.500|royalt/i.test(html)) throw new Error('RG ou dado financeiro na tela');
+      await p.getByRole('button', { name: /Continuar/ }).click(); await p.getByRole('heading', { name: 'Onde a franquia atua' }).waitFor(); await p.getByRole('button', { name: /Voltar/ }).click(); await p.getByRole('heading', { name: 'Quem é a franquia' }).waitFor();
+      if ((await p.getByLabel('CPF do franqueado').inputValue()) !== '412.077.818-51') throw new Error('CPF do franqueado não preenchido');
+      if ((await p.getByLabel(/Razão social/).inputValue()) !== 'Rodrigo Bertucci do Amaral') throw new Error('nome do franqueado não entrou como razão social');
       await p.getByRole('button', { name: /Continuar/ }).click(); await p.getByRole('heading', { name: 'Onde a franquia atua' }).waitFor();
       if ((await p.locator('#f-cidade').inputValue()) !== 'Catanduva') throw new Error('cidade não preenchida');
       await p.evaluate(() => sessionStorage.clear());

@@ -1,15 +1,15 @@
 // Leitura do contrato de franquia no navegador: texto do PDF/Word → campos do cadastro.
 // Regras simples e conferíveis (sem serviço externo, sem IA): só preenche o que acha com segurança e o responsável revisa tudo.
-import { isValidCnpj, maskCep, maskCnpj, maskPhone, onlyDigits, UFS, type FranchiseForm } from './fields';
+import { isValidCnpj, isValidCpf, maskCep, maskCnpj, maskCpf, maskPhone, onlyDigits, UFS, type FranchiseForm } from './fields';
 
 /** CNPJ e CEP da franqueadora (Boi Delivery Franchising LTDA): aparecem em todo contrato e não são da franquia. */
 const FRANQUEADORA_CNPJ = '67590817000138';
 const FRANQUEADORA_CEP = '15014400';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-export type ContractFields = Partial<Pick<FranchiseForm, 'name' | 'legal_name' | 'cnpj' | 'contact_email' | 'contact_phone' | 'contract_signed_on' | 'postal_code' | 'address' | 'city' | 'state' | 'titular_name'>>;
+export type ContractFields = Partial<Pick<FranchiseForm, 'name' | 'legal_name' | 'cnpj' | 'cpf' | 'contact_email' | 'contact_phone' | 'contract_signed_on' | 'postal_code' | 'address' | 'city' | 'state' | 'titular_name'>>;
 export const FIELD_LABEL: Record<keyof ContractFields, string> = {
-  name: 'Nome da franquia', legal_name: 'Razão social', cnpj: 'CNPJ', contact_email: 'E-mail', contact_phone: 'Telefone', contract_signed_on: 'Data do contrato',
+  name: 'Nome da franquia', legal_name: 'Razão social', cnpj: 'CNPJ', cpf: 'CPF do franqueado', contact_email: 'E-mail', contact_phone: 'Telefone', contract_signed_on: 'Data do contrato',
   postal_code: 'CEP', address: 'Endereço', city: 'Cidade', state: 'Estado', titular_name: 'Nome do titular',
 };
 
@@ -73,6 +73,10 @@ export function parseContract(raw: string): ContractFields {
   if (terr && UFS.some(([c]) => c === terr[2])) { out.city = clean(terr[1]!); out.state = terr[2]!; }
   const franq = /QUALIFICA\S{1,4}O\s+DO\s+FRANQUEAD[OA]\s*:\s*(\p{Lu}[\p{L} ]{4,80}?)\s*,\s*brasileir/u.exec(text);
   if (franq && !out.titular_name) out.titular_name = clean(franq[1]!);
+  // Franqueado pessoa física: CPF logo após o nome, dentro do item de qualificação do franqueado (nunca o RG nem o CPF de quem assinou no log).
+  const bloco = /QUALIFICA\S{1,4}O\s+DO\s+FRANQUEAD[OA]\s*:(.{0,500}?)(?:ITEM\s*3|doravante)/u.exec(body)?.[1] ?? '';
+  const cpf = /CPF[^\d]{0,12}(\d{3}\.?\d{3}\.?\d{3}-?\d{2})/.exec(bloco);
+  if (cpf && isValidCpf(cpf[1]!)) { out.cpf = maskCpf(cpf[1]!); if (!out.cnpj && !out.legal_name && franq) out.legal_name = clean(franq[1]!); }
   if (unit && !out.city) out.city = clean(unit[1]!);
   if (out.city) out.name = `Boi Delivery | ${out.city}`;
   return out;

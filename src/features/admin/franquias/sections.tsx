@@ -6,7 +6,7 @@ import { supabase } from '../../../lib/supabase';
 import { friendlyError } from '../../../lib/errors';
 import { Alert, FieldError } from '../../../components/ui';
 import { ContractPicker, type ReadState } from './contracts';
-import { maskCep, maskCnpj, maskPhone, UFS, type FranchiseForm } from './fields';
+import { maskCep, maskCnpj, maskCpf, maskPhone, UFS, type FranchiseForm } from './fields';
 
 type F = UseFormReturn<FranchiseForm>;
 
@@ -15,7 +15,7 @@ export function IdentitySection({ form, takenNames = [], contract }: { form: F; 
   const { register, setValue, control, formState: { errors } } = form;
   const name = (useWatch({ control, name: 'name' }) ?? '').trim().toLowerCase();
   const dup = name.length >= 2 && takenNames.includes(name);
-  const mask = (field: 'cnpj' | 'contact_phone', fn: (v: string) => string) => register(field, { onChange: (e) => setValue(field, fn(e.target.value), { shouldValidate: true, shouldDirty: true }) });
+  const mask = (field: 'cnpj' | 'cpf' | 'contact_phone', fn: (v: string) => string) => register(field, { onChange: (e) => setValue(field, fn(e.target.value), { shouldValidate: true, shouldDirty: true }) });
   return (
     <>
       <div className="fw-section">
@@ -39,6 +39,13 @@ export function IdentitySection({ form, takenNames = [], contract }: { form: F; 
             <div className="input-icon"><Hash size={18} aria-hidden="true" />
               <input id="f-cnpj" className="input" inputMode="numeric" autoComplete="off" placeholder="00.000.000/0000-00" aria-invalid={!!errors.cnpj} aria-describedby="f-cnpj-e" {...mask('cnpj', maskCnpj)} /></div>
             <FieldError id="f-cnpj-e" message={errors.cnpj?.message} />
+          </div>
+          <div className="field">
+            <label htmlFor="f-cpf">CPF do franqueado</label>
+            <div className="input-icon"><Hash size={18} aria-hidden="true" />
+              <input id="f-cpf" className="input" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" aria-invalid={!!errors.cpf} aria-describedby="f-cpf-h f-cpf-e" {...mask('cpf', maskCpf)} /></div>
+            <span id="f-cpf-h" className="hint">Para franquia aberta em pessoa física (sem CNPJ). Guardado em área restrita: só quem gerencia a rede vê.</span>
+            <FieldError id="f-cpf-e" message={errors.cpf?.message} />
           </div>
         </div>
       </div>

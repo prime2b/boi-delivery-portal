@@ -823,6 +823,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"franchise_private": {
+                  Row: {
+                    "cpf": string | null,"franchise_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cpf"?: string | null,"franchise_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cpf"?: string | null,"franchise_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "franchise_private_franchise_id_fkey"
+      columns: ["franchise_id"]
+isOneToOne: true
+      referencedRelation: "franchises"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"franchise_territories": {
                   Row: {
                     "created_at": string,"exclusive": boolean,"franchise_id": string,"territory_id": string

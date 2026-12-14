@@ -11,17 +11,18 @@ import { fmtDate } from '../../../lib/format';
 import { Alert, Modal, PageHead, QueryState, StateBox, StatusBadge } from '../../../components/ui';
 import { listMembers } from '../../members/api';
 import InviteDialog, { type RoleOption } from '../../members/InviteDialog';
-import { completeness, EMPTY, franchiseSchema, maskCep, maskCnpj, maskPhone, toPayload, UFS, type FranchiseForm } from './fields';
+import { completeness, EMPTY, franchiseSchema, maskCep, maskCnpj, maskCpf, maskPhone, toPayload, UFS, type FranchiseForm } from './fields';
 import { ContractSection } from './contracts';
 import { IdentitySection, LocationSection } from './sections';
 import { Mono, StarMark } from './parts';
 
 type Row = {
+  cpf?: string | null;
   id: string; name: string; legal_name: string | null; cnpj: string | null; contact_email: string | null; contact_phone: string | null; postal_code: string | null; address: string | null;
   contract_signed_on: string | null; city: string | null; state: string | null; region_id: string | null; status: string; activated_on: string | null; created_at: string; regions: { name: string } | null;
 };
 const toForm = (r: Row): FranchiseForm => ({
-  ...EMPTY, name: r.name, legal_name: r.legal_name ?? '', cnpj: r.cnpj ? maskCnpj(r.cnpj) : '', contact_email: r.contact_email ?? '', contact_phone: r.contact_phone ? maskPhone(r.contact_phone) : '',
+  ...EMPTY, name: r.name, legal_name: r.legal_name ?? '', cnpj: r.cnpj ? maskCnpj(r.cnpj) : '', cpf: r.cpf ? maskCpf(r.cpf) : '', contact_email: r.contact_email ?? '', contact_phone: r.contact_phone ? maskPhone(r.contact_phone) : '',
   contract_signed_on: r.contract_signed_on ?? '', city: r.city ?? '', state: r.state ?? '', region_id: r.region_id ?? '', postal_code: r.postal_code ? maskCep(r.postal_code) : '', address: r.address ?? '',
   status: r.status as FranchiseForm['status'], activated_on: r.activated_on ?? '',
 });
@@ -35,7 +36,11 @@ export default function FranquiaFicha() {
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState<'suspended' | 'closed' | 'active' | null>(null);
 
-  const q = useQuery({ queryKey: ['franchise', id], queryFn: async () => { const { data, error } = await supabase.from('franchises').select('*, regions(name)').eq('id', id).maybeSingle(); if (error) throw error; return data as unknown as Row | null; } });
+  const q = useQuery({ queryKey: ['franchise', id], queryFn: async () => { const { data, error } = await supabase.from('franchises').select('*, regions(name)').eq('id', id).maybeSingle(); if (error) throw error;
+    if (!data) return null;
+    // CPF fica em tabela restrita: só quem gerencia a rede consegue ler (para os demais a consulta volta vazia).
+    const priv = await supabase.from('franchise_private').select('cpf').eq('franchise_id', id).maybeSingle();
+    return { ...(data as unknown as Row), cpf: priv.data?.cpf ?? null }; } });
   const terr = useQuery({ queryKey: ['franchise-territories', id], queryFn: async () => { const { data, error } = await supabase.from('franchise_territories').select('exclusive, territories(id,name,city,state,radius_m)').eq('franchise_id', id); if (error) throw error; return data as unknown as { exclusive: boolean; territories: { id: string; name: string; city: string; state: string; radius_m: number | null } }[]; } });
   const members = useQuery({ queryKey: ['members', 'franchise', id], queryFn: () => listMembers(id) });
   const roles = useQuery({ queryKey: ['roles', 'franchise'], queryFn: async () => { const { data, error } = await supabase.from('roles').select('key,name,scope').eq('scope', 'franchise').order('rank'); if (error) throw error; return data as RoleOption[]; } });
@@ -53,6 +58,8 @@ export default function FranquiaFicha() {
       const p = toPayload(v);
       const { error } = await supabase.from('franchises').update({ name: p.name, legal_name: nil(p.legal_name), cnpj: nil(p.cnpj), contact_email: nil(p.contact_email.toLowerCase()), contact_phone: nil(p.contact_phone), postal_code: nil(p.postal_code), address: nil(p.address), contract_signed_on: nil(p.contract_signed_on), city: nil(p.city), state: nil(p.state), region_id: nil(p.region_id), activated_on: nil(p.activated_on) }).eq('id', id);
       if (error) throw error;
+      const priv = await supabase.from('franchise_private').upsert({ franchise_id: id, cpf: nil(p.cpf) }, { onConflict: 'franchise_id' });
+      if (priv.error) throw priv.error;
     },
     onSuccess: async () => { setEditing(false); await qc.invalidateQueries({ queryKey: ['franchise', id] }); await qc.invalidateQueries({ queryKey: ['franchises'] }); },
   });
@@ -108,7 +115,7 @@ export default function FranquiaFicha() {
         <div className="ff-stack">
           <section className="card card-pad ff-card stack" aria-labelledby="ff-dados">
             <div className="row-between"><h2 id="ff-dados">Dados cadastrais</h2>{canEdit && <button className="btn btn-ghost btn-sm" onClick={() => { form.reset(toForm(f)); setEditing(true); }}><Pencil size={13} aria-hidden="true" />Editar</button>}</div>
-            {dl([['Razão social', f.legal_name], ['CNPJ', f.cnpj ? maskCnpj(f.cnpj) : null], ['E-mail', f.contact_email], ['Telefone', f.contact_phone ? maskPhone(f.contact_phone) : null], ['Contrato assinado', f.contract_signed_on ? fmtDate(f.contract_signed_on) : null], ['Ativação', f.activated_on ? fmtDate(f.activated_on) : null], ['Cidade', place || null], ['Estado', UFS.find(([c]) => c === f.state)?.[1]], ['Região', f.regions?.name], ['Endereço', [f.address, f.postal_code ? maskCep(f.postal_code) : ''].filter(Boolean).join(' · ') || null], ['Cadastrada em', fmtDate(f.created_at)]])}
+            {dl([['Razão social', f.legal_name], ['CNPJ', f.cnpj ? maskCnpj(f.cnpj) : null], ...(canEdit ? [['CPF do franqueado', f.cpf ? maskCpf(f.cpf) : null] as [string, string | null]] : []), ['E-mail', f.contact_email], ['Telefone', f.contact_phone ? maskPhone(f.contact_phone) : null], ['Contrato assinado', f.contract_signed_on ? fmtDate(f.contract_signed_on) : null], ['Ativação', f.activated_on ? fmtDate(f.activated_on) : null], ['Cidade', place || null], ['Estado', UFS.find(([c]) => c === f.state)?.[1]], ['Região', f.regions?.name], ['Endereço', [f.address, f.postal_code ? maskCep(f.postal_code) : ''].filter(Boolean).join(' · ') || null], ['Cadastrada em', fmtDate(f.created_at)]])}
           </section>
 
           <section className="card card-pad ff-card stack" aria-labelledby="ff-terr">

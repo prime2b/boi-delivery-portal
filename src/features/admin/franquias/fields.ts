@@ -14,6 +14,10 @@ export const maskCnpj = (v: string) => {
   const d = onlyDigits(v).slice(0, 14);
   return d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
 };
+export const maskCpf = (v: string) => {
+  const d = onlyDigits(v).slice(0, 11);
+  return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2');
+};
 export const maskPhone = (v: string) => {
   const d = onlyDigits(v).slice(0, 11);
   if (d.length <= 2) return d.length ? `(${d}` : '';
@@ -35,6 +39,14 @@ export function isValidCnpj(value: string): boolean {
   return dv(12) === Number(c[12]) && dv(13) === Number(c[13]);
 }
 
+/** CPF válido: 11 dígitos, não todos iguais, dois dígitos verificadores (mesma regra do banco). */
+export function isValidCpf(value: string): boolean {
+  const c = onlyDigits(value);
+  if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
+  const dv = (n: number) => { const s = (c.slice(0, n).split('').reduce((a, x, i) => a + Number(x) * (n + 1 - i), 0) * 10) % 11; return s === 10 ? 0 : s; };
+  return dv(9) === Number(c[9]) && dv(10) === Number(c[10]);
+}
+
 const optionalText = (max: number, msg = `Use até ${max} caracteres.`) => z.string().trim().max(max, msg);
 
 export const franchiseSchema = z.object({
@@ -42,6 +54,7 @@ export const franchiseSchema = z.object({
   name: z.string().trim().min(2, 'Informe o nome da franquia.').max(120, 'Use até 120 caracteres.'),
   legal_name: optionalText(160),
   cnpj: z.string().refine((v) => onlyDigits(v) === '' || isValidCnpj(v), 'CNPJ inválido. Confira os 14 dígitos.'),
+  cpf: z.string().refine((v) => onlyDigits(v) === '' || isValidCpf(v), 'CPF inválido. Confira os 11 dígitos.'),
   contact_email: z.string().trim().refine((v) => v === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Informe um e-mail válido.'),
   contact_phone: z.string().refine((v) => onlyDigits(v) === '' || [10, 11].includes(onlyDigits(v).length), 'Telefone com DDD (10 ou 11 dígitos).'),
   contract_signed_on: z.string(),
@@ -67,14 +80,14 @@ export const franchiseSchema = z.object({
 export type FranchiseForm = z.infer<typeof franchiseSchema>;
 
 export const STEPS = [
-  { id: 'identificacao', title: 'Identificação', hint: 'Nome, CNPJ e contato', fields: ['name', 'legal_name', 'cnpj', 'contact_email', 'contact_phone', 'contract_signed_on'] },
+  { id: 'identificacao', title: 'Identificação', hint: 'Nome, CNPJ e contato', fields: ['name', 'legal_name', 'cnpj', 'cpf', 'contact_email', 'contact_phone', 'contract_signed_on'] },
   { id: 'localizacao', title: 'Localização', hint: 'Cidade, região e território', fields: ['city', 'state', 'region_id', 'postal_code', 'address'] },
   { id: 'ativacao', title: 'Ativação e titular', hint: 'Status, convite e jornada', fields: ['status', 'activated_on', 'invite_titular', 'titular_name', 'titular_email', 'assign_onboarding', 'onboarding_version'] },
   { id: 'revisao', title: 'Revisão', hint: 'Confira e crie', fields: [] },
 ] as const satisfies readonly { id: string; title: string; hint: string; fields: readonly (keyof FranchiseForm)[] }[];
 
 export const EMPTY: FranchiseForm = {
-  name: '', legal_name: '', cnpj: '', contact_email: '', contact_phone: '', contract_signed_on: '',
+  name: '', legal_name: '', cnpj: '', cpf: '', contact_email: '', contact_phone: '', contract_signed_on: '',
   city: '', state: '', region_id: '', postal_code: '', address: '',
   status: 'active', activated_on: '', invite_titular: false, titular_name: '', titular_email: '', assign_onboarding: false, onboarding_version: '',
 };
@@ -82,7 +95,7 @@ export const EMPTY: FranchiseForm = {
 /** Itens opcionais que deixam a ficha mais completa (mostrado na pré-visualização). Não bloqueia o cadastro. */
 export function completeness(v: FranchiseForm, territories: number): { pct: number; missing: string[] } {
   const checks: [string, boolean][] = [
-    ['Nome da franquia', v.name.trim().length >= 2], ['Razão social', v.legal_name.trim().length >= 2], ['CNPJ', isValidCnpj(v.cnpj)],
+    ['Nome da franquia', v.name.trim().length >= 2], ['Razão social', v.legal_name.trim().length >= 2], ['CNPJ ou CPF', isValidCnpj(v.cnpj) || isValidCpf(v.cpf)],
     ['E-mail de contato', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.contact_email)], ['Telefone', [10, 11].includes(onlyDigits(v.contact_phone).length)],
     ['Contrato assinado em', !!v.contract_signed_on], ['Cidade e estado', v.city.trim().length >= 2 && !!v.state], ['Região', !!v.region_id],
     ['Endereço', v.address.trim().length >= 3 && onlyDigits(v.postal_code).length === 8], ['Território', territories > 0],
@@ -95,7 +108,7 @@ export function completeness(v: FranchiseForm, territories: number): { pct: numb
 /** Linha enviada ao banco (só dígitos nos campos numéricos; vazio vira nulo no servidor). */
 export function toPayload(v: FranchiseForm) {
   return {
-    name: v.name.trim(), legal_name: v.legal_name.trim(), cnpj: onlyDigits(v.cnpj), contact_email: v.contact_email.trim(), contact_phone: onlyDigits(v.contact_phone),
+    name: v.name.trim(), legal_name: v.legal_name.trim(), cnpj: onlyDigits(v.cnpj), cpf: onlyDigits(v.cpf), contact_email: v.contact_email.trim(), contact_phone: onlyDigits(v.contact_phone),
     postal_code: onlyDigits(v.postal_code), address: v.address.trim(), contract_signed_on: v.contract_signed_on, city: v.city.trim(), state: v.state,
     region_id: v.region_id, status: v.status, activated_on: v.activated_on,
   };

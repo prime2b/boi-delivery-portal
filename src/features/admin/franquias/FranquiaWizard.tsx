@@ -11,7 +11,7 @@ import { fmtDate } from '../../../lib/format';
 import { fmtSize } from '../../../lib/storage';
 import { Alert, FieldError, PageHead, StateBox } from '../../../components/ui';
 import { inviteMember } from '../../members/api';
-import { EMPTY, franchiseSchema, maskCnpj, maskPhone, onlyDigits, STEPS, toPayload, UFS, type FranchiseForm } from './fields';
+import { EMPTY, franchiseSchema, maskCnpj, maskCpf, maskPhone, onlyDigits, STEPS, toPayload, UFS, type FranchiseForm } from './fields';
 import { IdentitySection, LocationSection } from './sections';
 import { attachContract, type ReadState } from './contracts';
 import { FIELD_LABEL, parseContract, type ContractFields } from './contractParse';
@@ -292,7 +292,7 @@ export default function FranquiaWizard() {
             {step === 3 && (
               <>
                 <div className="rv-grid">
-                  {reviewCard('Identificação', 0, [['Nome', values.name.trim()], ['Razão social', values.legal_name.trim() || null], ['CNPJ', onlyDigits(values.cnpj) ? maskCnpj(values.cnpj) : null], ['E-mail', values.contact_email.trim() || null], ['Telefone', onlyDigits(values.contact_phone) ? maskPhone(values.contact_phone) : null], ['Contrato assinado em', values.contract_signed_on ? fmtDate(values.contract_signed_on) : null], ['Arquivo do contrato', contractFile ? `${contractFile.name} (${fmtSize(contractFile.size)})` : null]])}
+                  {reviewCard('Identificação', 0, [['Nome', values.name.trim()], ['Razão social', values.legal_name.trim() || null], ['CNPJ', onlyDigits(values.cnpj) ? maskCnpj(values.cnpj) : null], ['CPF do franqueado', onlyDigits(values.cpf) ? maskCpf(values.cpf) : null], ['E-mail', values.contact_email.trim() || null], ['Telefone', onlyDigits(values.contact_phone) ? maskPhone(values.contact_phone) : null], ['Contrato assinado em', values.contract_signed_on ? fmtDate(values.contract_signed_on) : null], ['Arquivo do contrato', contractFile ? `${contractFile.name} (${fmtSize(contractFile.size)})` : null]])}
                   {reviewCard('Localização', 1, [['Cidade', place || null], ['Estado', UFS.find(([c]) => c === values.state)?.[1] ?? null], ['Região', regionName ?? null], ['Endereço', [values.address.trim(), values.postal_code].filter(Boolean).join(' · ') || null], ['Territórios', terr.length ? terr.map((t) => `${t.name}${t.kind === 'new' ? ' (novo)' : t.shared ? ' (compartilhado)' : ''}`).join(', ') : null]])}
                   {reviewCard('Ativação', 2, [['Status', values.status === 'active' ? 'Ativa' : 'Suspensa'], ['Ativação', values.activated_on ? fmtDate(values.activated_on) : null], ['Titular', values.invite_titular ? (values.titular_name.trim() ? `${values.titular_name.trim()} · ${values.titular_email.trim()}` : values.titular_email.trim()) : 'convidar depois'], ['Jornada', values.assign_onboarding ? (templates.data ?? []).find((t) => t.id === values.onboarding_version)?.label ?? null : 'atribuir depois']])}
                   <section className="rv-card" aria-label="O que vai acontecer">

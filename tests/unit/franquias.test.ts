@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeness, EMPTY, franchiseSchema, isValidCnpj, maskCep, maskCnpj, maskPhone, monogram, onlyDigits, toPayload } from '../../src/features/admin/franquias/fields';
+import { completeness, EMPTY, franchiseSchema, isValidCnpj, isValidCpf, maskCpf, maskCep, maskCnpj, maskPhone, monogram, onlyDigits, toPayload } from '../../src/features/admin/franquias/fields';
 
 describe('CNPJ', () => {
   it('aceita CNPJ válido, com ou sem máscara', () => {
@@ -67,7 +67,7 @@ describe('payload e ficha', () => {
     expect(completeness(EMPTY, 0).pct).toBe(0);
     const base = completeness({ ...EMPTY, name: 'Boi Delivery | Catanduva', city: 'Catanduva', state: 'SP' }, 0);
     expect(base.pct).toBeGreaterThan(0);
-    expect(base.missing).toContain('CNPJ');
+    expect(base.missing).toContain('CNPJ ou CPF');
     expect(completeness({ ...EMPTY, name: 'Boi Delivery | Catanduva', city: 'Catanduva', state: 'SP', cnpj: '11.222.333/0001-81' }, 1).pct).toBeGreaterThan(base.pct);
   });
   it('monograma ignora "Boi Delivery" e conectivos', () => {
@@ -75,5 +75,14 @@ describe('payload e ficha', () => {
     expect(monogram('Boi Delivery São José do Rio Preto')).toBe('SJ');
     expect(monogram('Franquia Centro')).toBe('FC');
     expect(monogram('')).toBe('?');
+  });
+});
+
+describe('CPF', () => {
+  it('valida dígitos verificadores e máscara', () => {
+    expect(isValidCpf('529.982.247-25')).toBe(true);
+    expect(isValidCpf('52998224726')).toBe(false);
+    expect(isValidCpf('111.111.111-11')).toBe(false);
+    expect(maskCpf('52998224725')).toBe('529.982.247-25');
   });
 });
