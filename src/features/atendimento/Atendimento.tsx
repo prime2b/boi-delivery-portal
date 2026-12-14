@@ -25,7 +25,15 @@ function NewTicket() {
     onSuccess: async (id) => { await qc.invalidateQueries({ queryKey: ['my-tickets'] }); setOpen(false); nav(`/portal/atendimento/${id}`); },
   });
   const valid = f.franchise && f.category && f.subject.trim().length >= 4 && f.body.trim().length >= 3;
-  if (franchises.length === 0) return null;
+  if (franchises.length === 0) {
+    // Só membros de uma franquia abrem chamado (o servidor exige vínculo ativo). Em vez de esconder o botão, explica o motivo.
+    return (
+      <div className="stack" style={{ alignItems: 'flex-end', gap: 4 }}>
+        <button className="btn btn-primary" disabled aria-describedby="t-sem-franquia"><Plus size={16} aria-hidden="true" />Abrir chamado</button>
+        <span id="t-sem-franquia" className="xs muted" style={{ maxWidth: '34ch', textAlign: 'right' }}>Seu acesso não está vinculado a uma franquia. Chamados são abertos por membros de uma franquia; peça o vínculo à franqueadora.</span>
+      </div>
+    );
+  }
   return (
     <>
       <button className="btn btn-primary" onClick={() => setOpen(true)}><Plus size={16} aria-hidden="true" />Abrir chamado</button>

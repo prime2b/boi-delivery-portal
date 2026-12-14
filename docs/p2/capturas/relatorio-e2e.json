@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T03:16:44.489Z",
+ "data": "2026-12-14T00:54:34.587Z",
  "resultados": [
   {
    "name": "admin entra com MFA",
@@ -31,6 +31,10 @@
   },
   {
    "name": "franqueado abre chamado",
+   "ok": true
+  },
+  {
+   "name": "quem não é de uma franquia vê o botão desativado com o motivo (em vez de sumir)",
    "ok": true
   },
   {

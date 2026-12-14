@@ -185,6 +185,13 @@ async function login(page, email, mfaSecret) {
       await tp.getByText('Qual documento devo pedir ao açougue?').waitFor();
     });
 
+    await step('quem não é de uma franquia vê o botão desativado com o motivo (em vez de sumir)', async () => {
+      await ap.goto(`${BASE}/portal/atendimento`);
+      const b = ap.getByRole('button', { name: 'Abrir chamado' }); await b.waitFor();
+      if (!(await b.isDisabled())) throw new Error('botão deveria estar desativado sem vínculo com franquia');
+      await ap.getByText('Seu acesso não está vinculado a uma franquia.').waitFor();
+    });
+
     await step('atendimento responde com nota interna e resposta pública', async () => {
       await ap.goto(`${BASE}/admin/atendimento`);
       await ap.getByRole('link', { name: `Dúvida sobre credenciamento ${run}` }).click();

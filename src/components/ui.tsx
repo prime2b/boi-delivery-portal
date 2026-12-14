@@ -54,12 +54,12 @@ export function LoadingRows({ rows = 3, label = 'Carregando' }: { rows?: number;
   return <div className="card-body stack" role="status" aria-busy="true" aria-label={label}>{Array.from({ length: rows }, (_, i) => <Skeleton key={i} h={40} />)}</div>;
 }
 
-export function QueryState({ isPending, error, onRetry, empty, emptyTitle, emptyText, children }: {
-  isPending: boolean; error: unknown; onRetry: () => void; empty: boolean; emptyTitle: string; emptyText: string; children: ReactNode;
+export function QueryState({ isPending, error, onRetry, empty, emptyTitle, emptyText, emptyAction, children }: {
+  isPending: boolean; error: unknown; onRetry: () => void; empty: boolean; emptyTitle: string; emptyText: string; emptyAction?: ReactNode; children: ReactNode;
 }) {
   if (isPending) return <LoadingRows />;
   if (error) return <StateBox kind="error" title="Não foi possível carregar" text="O servidor não respondeu como esperado. Nenhum dado foi alterado." action={<button className="btn btn-secondary" onClick={onRetry}>Tentar novamente</button>} />;
-  if (empty) return <StateBox kind="empty" title={emptyTitle} text={emptyText} />;
+  if (empty) return <StateBox kind="empty" title={emptyTitle} text={emptyText} action={emptyAction} />;
   return <>{children}</>;
 }
 
