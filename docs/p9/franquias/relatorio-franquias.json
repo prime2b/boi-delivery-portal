@@ -1,5 +1,5 @@
 {
- "data": "2026-12-13T23:29:05.771Z",
+ "data": "2026-12-14T00:13:05.677Z",
  "resultados": [
   {
    "name": "lista: indicadores, busca, filtros e franquia sem titular sinalizada",
@@ -55,6 +55,14 @@
   },
   {
    "name": "contrato com texto: ao anexar, o sistema lê o PDF e preenche o cadastro (sem sobrescrever o que já foi digitado)",
+   "ok": true
+  },
+  {
+   "name": "contrato anexado de novo com campos já preenchidos: explica e oferece substituir; trocar de arquivo atualiza o que foi preenchido pelo contrato",
+   "ok": true
+  },
+  {
+   "name": "contrato real (arquivo local, fora do repositório): lê e preenche sem dados financeiros nem documentos",
    "ok": true
   },
   {

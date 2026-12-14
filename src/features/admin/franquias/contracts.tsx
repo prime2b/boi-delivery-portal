@@ -37,8 +37,8 @@ export async function attachContract(franchiseId: string, file: File): Promise<n
 }
 
 /** Campo de arquivo do assistente: escolhe o contrato; o envio acontece depois que a franquia for criada. */
-export type ReadState = { s: 'idle' | 'reading' | 'done' | 'none' | 'error'; filled?: string[] };
-export function ContractPicker({ file, onFile, read }: { file: File | null; onFile: (f: File | null) => void; read?: ReadState }) {
+export type ReadState = { s: 'idle' | 'reading' | 'done' | 'kept' | 'none' | 'error'; filled?: string[]; kept?: string[] };
+export function ContractPicker({ file, onFile, read, onReplace }: { file: File | null; onFile: (f: File | null) => void; read?: ReadState; onReplace?: () => void }) {
   const ref = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
   return (
@@ -56,8 +56,9 @@ export function ContractPicker({ file, onFile, read }: { file: File | null; onFi
       <span id="f-contrato-arquivo-h" className="hint">PDF, Word (.docx) ou imagem, até 50 MB. Fica guardado em área privada, visível só para quem gerencia a rede. O envio acontece ao criar a franquia.</span>
       {problem && <span className="field-error" role="alert">{problem}</span>}
       {read?.s === 'reading' && <span className="hint" role="status"><Loader2 size={13} className="spin" aria-hidden="true" /> Lendo o contrato para preencher o cadastro…</span>}
-      {read?.s === 'done' && <Alert tone="success" title="Li o contrato e preenchi o cadastro.">Preenchido: {read.filled?.join(', ')}. Confira cada campo nas próximas etapas antes de criar a franquia: a leitura é automática e pode errar. O que você já tinha digitado foi mantido.</Alert>}
-      {read?.s === 'none' && <Alert tone="info" title="Não encontrei dados para preencher.">O arquivo é uma imagem digitalizada ou não segue o formato esperado. Preencha o cadastro à mão; o contrato será guardado normalmente.</Alert>}
+      {read?.s === 'done' && <Alert tone="success" title="Li o contrato e preenchi o cadastro.">Preenchido: {read.filled?.join(', ')}.{read.kept?.length ? ` Mantive o que você já tinha digitado em: ${read.kept.join(', ')}.` : ''} Confira cada campo nas próximas etapas antes de criar a franquia: a leitura é automática e pode errar.</Alert>}
+      {read?.s === 'kept' && <Alert tone="info" title="Li o contrato, mas os campos já estavam preenchidos.">Mantive o que está na tela ({read.kept?.join(', ')}). <button type="button" className="btn btn-secondary btn-sm" onClick={onReplace}>Usar os dados do contrato</button></Alert>}
+      {read?.s === 'none' && <Alert tone="info" title="Não encontrei dados para preencher.">O texto do arquivo não trouxe os campos esperados (ou é uma imagem sem texto). Preencha o cadastro à mão; o contrato será guardado normalmente.</Alert>}
       {read?.s === 'error' && <Alert tone="warning" title="Não consegui ler o arquivo.">Preencha o cadastro à mão; o contrato será guardado normalmente.</Alert>}
     </div>
   );

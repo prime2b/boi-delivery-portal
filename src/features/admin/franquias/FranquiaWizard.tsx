@@ -48,6 +48,8 @@ export default function FranquiaWizard() {
   const [onb, setOnb] = useState<{ s: PostState; msg?: string }>({ s: 'skip' });
   const [contractFile, setContractFile] = useState<File | null>(null);   // não vai para o rascunho (arquivo não cabe no sessionStorage)
   const [read, setRead] = useState<ReadState>({ s: 'idle' });
+  const foundRef = useRef<ContractFields>({});
+  const autoRef = useRef<Partial<Record<keyof ContractFields, string>>>({});   // o que o próprio contrato preencheu (pode ser atualizado ao trocar o arquivo)
   const [contractUp, setContractUp] = useState<{ s: PostState; msg?: string }>({ s: 'skip' });
   const headRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
@@ -105,22 +107,24 @@ export default function FranquiaWizard() {
     setOnb(error ? { s: 'error', msg: friendlyError(error) } : { s: 'ok', msg: 'Jornada de implantação atribuída.' });
   }
 
-  // Ao anexar o contrato, lê o texto no navegador e preenche só os campos que ainda estão vazios.
+  function applyContract(overwrite: boolean) {
+    const found = foundRef.current; const filled: string[] = []; const kept: string[] = [];
+    for (const k of Object.keys(found) as (keyof ContractFields)[]) {
+      const v = found[k]; if (!v) continue;
+      const cur = String(getValues(k) ?? '');
+      if (cur === v) continue;
+      if (!cur.trim() || overwrite || autoRef.current[k] === cur) { setValue(k, v, { shouldDirty: true, shouldValidate: true }); autoRef.current[k] = v; filled.push(FIELD_LABEL[k]); }
+      else kept.push(FIELD_LABEL[k]);
+    }
+    setRead(filled.length ? { s: 'done', filled, kept } : kept.length ? { s: 'kept', kept } : Object.keys(found).length ? { s: 'done', filled: ['tudo já estava igual ao contrato'], kept: [] } : { s: 'none' });
+  }
+  // Ao anexar o contrato, lê o texto no navegador e preenche os campos vazios (não sobrescreve o que você digitou).
   async function chooseContract(f: File | null) {
     setContractFile(f); setRead({ s: 'idle' });
     if (!f) return;
     setRead({ s: 'reading' });
-    try {
-      const found = parseContract(await readContractText(f));
-      const filled: string[] = [];
-      for (const k of Object.keys(found) as (keyof ContractFields)[]) {
-        const v = found[k]; const cur = getValues(k);
-        if (!v || (typeof cur === 'string' && cur.trim())) continue;
-        setValue(k, v, { shouldDirty: true, shouldValidate: true }); filled.push(FIELD_LABEL[k]);
-      }
-      if (filled.length && !getValues('titular_name').trim() && found.titular_name) setValue('titular_name', found.titular_name);
-      setRead(filled.length ? { s: 'done', filled } : { s: 'none' });
-    } catch { setRead({ s: 'error' }); }
+    try { foundRef.current = parseContract(await readContractText(f)); applyContract(false); }
+    catch { setRead({ s: 'error' }); }
   }
 
   async function runContract(id: string, file: File) {
@@ -145,7 +149,7 @@ export default function FranquiaWizard() {
     if (v.assign_onboarding) void runOnboarding(id, v);
     if (contractFile) void runContract(id, contractFile);
   }
-  function again() { clearDraft(); form.reset(EMPTY); setTerr([]); setStep(0); setReached(0); setCreated(null); setInvite({ s: 'skip' }); setOnb({ s: 'skip' }); setContractFile(null); setRead({ s: 'idle' }); setContractUp({ s: 'skip' }); setRunError(null); setPhase('form'); }
+  function again() { clearDraft(); form.reset(EMPTY); setTerr([]); setStep(0); setReached(0); setCreated(null); setInvite({ s: 'skip' }); setOnb({ s: 'skip' }); setContractFile(null); setRead({ s: 'idle' }); foundRef.current = {}; autoRef.current = {}; setContractUp({ s: 'skip' }); setRunError(null); setPhase('form'); }
 
   const crumbs = [{ to: '/admin', label: 'Administração' }, { to: '/admin/franquias', label: 'Franquias' }, { label: 'Nova franquia' }];
   const place = [values.city.trim(), values.state].filter(Boolean).join('/');
@@ -214,7 +218,7 @@ export default function FranquiaWizard() {
           <div className="fw-pane" key={step}>
             {runError && <Alert tone="danger" title="Não foi possível criar a franquia.">{runError} Nada foi gravado.</Alert>}
 
-            {step === 0 && <IdentitySection form={form} takenNames={takenNames} contract={{ file: contractFile, onFile: (f) => void chooseContract(f), read }} />}
+            {step === 0 && <IdentitySection form={form} takenNames={takenNames} contract={{ file: contractFile, onFile: (f) => void chooseContract(f), read, onReplace: () => applyContract(true) }} />}
 
             {step === 1 && (
               <>

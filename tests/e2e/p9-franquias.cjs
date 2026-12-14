@@ -289,6 +289,34 @@ async function inviteMail(mailpit, email) {
       await p.evaluate(() => sessionStorage.clear());
     });
 
+    await step('contrato anexado de novo com campos já preenchidos: explica e oferece substituir; trocar de arquivo atualiza o que foi preenchido pelo contrato', async () => {
+      await p.goto(`${BASE}/admin/franquias/nova`); await p.evaluate(() => sessionStorage.clear()); await p.reload();
+      await p.getByRole('heading', { name: 'Quem é a franquia' }).waitFor();
+      const pdf = path.join(root, 'tests/fixtures/contrato-franquia-teste.pdf');
+      await p.getByLabel('Arquivo do contrato').setInputFiles(pdf); await p.getByText('Li o contrato e preenchi o cadastro.').waitFor({ timeout: 30000 });
+      await p.getByLabel(/Nome da franquia/).fill('Nome digitado à mão');
+      await p.getByLabel('Arquivo do contrato').setInputFiles(pdf);
+      await p.getByText('Li o contrato, mas os campos já estavam preenchidos.').waitFor({ timeout: 30000 });
+      if ((await p.getByLabel(/Nome da franquia/).inputValue()) !== 'Nome digitado à mão') throw new Error('sobrescreveu o que foi digitado');
+      await p.getByRole('button', { name: 'Usar os dados do contrato' }).click();
+      await p.getByText('Li o contrato e preenchi o cadastro.').waitFor();
+      if ((await p.getByLabel(/Nome da franquia/).inputValue()) !== 'Boi Delivery | Marilia') throw new Error('não substituiu pelo contrato');
+      await p.evaluate(() => sessionStorage.clear());
+    });
+
+    if (process.env.CONTRATO_REAL) await step('contrato real (arquivo local, fora do repositório): lê e preenche sem dados financeiros nem documentos', async () => {
+      await p.goto(`${BASE}/admin/franquias/nova`); await p.evaluate(() => sessionStorage.clear()); await p.reload();
+      await p.getByRole('heading', { name: 'Quem é a franquia' }).waitFor();
+      await p.getByLabel('Arquivo do contrato').setInputFiles(process.env.CONTRATO_REAL);
+      await p.getByText('Li o contrato e preenchi o cadastro.').waitFor({ timeout: 60000 });
+      if ((await p.getByLabel(/Nome da franquia/).inputValue()) !== 'Boi Delivery | Catanduva') throw new Error('nome não preenchido');
+      if ((await p.getByLabel('Contrato assinado em').inputValue()) !== '2026-12-13') throw new Error('data não preenchida');
+      const html = await p.content(); if (/412\.077|46933387|6\.500/.test(html)) throw new Error('dado sensível/financeiro na tela');
+      await p.getByRole('button', { name: /Continuar/ }).click(); await p.getByRole('heading', { name: 'Onde a franquia atua' }).waitFor();
+      if ((await p.locator('#f-cidade').inputValue()) !== 'Catanduva') throw new Error('cidade não preenchida');
+      await p.evaluate(() => sessionStorage.clear());
+    });
+
     await step('quem não é da rede não abre o cadastro nem a ficha', async () => {
       const t = await (await browser.newContext({ viewport: { width: 1366, height: 800 } })).newPage();
       await login(t, ti.email);
