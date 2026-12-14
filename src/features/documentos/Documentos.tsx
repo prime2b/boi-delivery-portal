@@ -10,7 +10,7 @@ import { Alert, PageHead, QueryState } from '../../components/ui';
 import Favorite, { useFavorites } from '../../components/Favorite';
 
 type Row = {
-  id: string; title: string; description: string | null; category_id: string | null; published_at: string | null;
+  id: string; title: string; meeting_date: string | null; description: string | null; category_id: string | null; published_at: string | null;
   document_categories: { name: string } | null;
   version: { id: string; version: number; file_name: string; mime: string; size_bytes: number; valid_from: string; requires_read: boolean } | null;
 };
@@ -26,7 +26,7 @@ export default function Documentos() {
     queryKey: ['portal-documents', uid],
     queryFn: async () => {
       const { data, error } = await supabase.from('documents')
-        .select('id,title,description,category_id,published_at,document_categories(name),version:document_versions!documents_current_version_fk(id,version,file_name,mime,size_bytes,valid_from,requires_read)')
+        .select('id,title,description,category_id,meeting_date,published_at,document_categories(name),version:document_versions!documents_current_version_fk(id,version,file_name,mime,size_bytes,valid_from,requires_read)')
         .eq('status', 'published').order('published_at', { ascending: false });
       if (error) throw error;
       return data as unknown as Row[];
@@ -71,6 +71,7 @@ export default function Documentos() {
                   <tr key={d.id}>
                     <td><div className="row" style={{ flexWrap: 'nowrap' }}><FileText size={20} aria-hidden="true" style={{ color: 'var(--brand-primary)', flex: 'none' }} />
                       <div><Link to={`/portal/documentos/${d.id}`} style={{ fontWeight: 600 }}>{d.title}</Link>
+                        {d.meeting_date && <div className="xs"><span className="badge badge-accent">Reunião de {fmtDate(d.meeting_date)}</span></div>}
                         {d.version && <div className="xs muted">{d.version.file_name} · {fmtSize(d.version.size_bytes)}</div>}</div></div></td>
                     <td>{d.document_categories?.name ?? '—'}</td>
                     <td>{d.version ? <><span className="badge">v{d.version.version}</span> <span className="xs muted">desde {fmtDate(d.version.valid_from)}</span></> : '—'}</td>

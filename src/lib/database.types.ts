@@ -611,14 +611,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "category_id": string | null,"created_at": string,"created_by": string | null,"current_version_id": string | null,"description": string | null,"id": string,"published_at": string | null,"status": string,"title": string,"updated_at": string
+                    "category_id": string | null,"created_at": string,"created_by": string | null,"current_version_id": string | null,"description": string | null,"id": string,"meeting_date": string | null,"published_at": string | null,"status": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"published_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string
+                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"meeting_date"?: string | null,"published_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"published_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"description"?: string | null,"id"?: string,"meeting_date"?: string | null,"published_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

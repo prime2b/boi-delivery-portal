@@ -26,7 +26,7 @@ export default function AdminDocumento() {
     queryKey: ['admin-document', id],
     queryFn: async () => {
       const [d, v] = await Promise.all([
-        supabase.from('documents').select('id,title,description,category_id,status,current_version_id').eq('id', id).maybeSingle(),
+        supabase.from('documents').select('id,title,description,category_id,meeting_date,status,current_version_id').eq('id', id).maybeSingle(),
         supabase.from('document_versions').select('id,version,storage_path,file_name,size_bytes,valid_from,requires_read,notes,scan_status,created_at').eq('document_id', id).order('version', { ascending: false }),
       ]);
       if (d.error) throw d.error;
@@ -39,7 +39,8 @@ export default function AdminDocumento() {
     queryKey: ['document-stats', id], enabled: !!doc.data?.doc?.current_version_id,
     queryFn: async () => { const { data, error } = await supabase.rpc('document_read_stats', { p_document: id }); if (error) throw error; return data; },
   });
-  const [meta, setMeta] = useState({ title: '', description: '', category_id: '' });
+  const [meta, setMeta] = useState({ title: '', description: '', category_id: '', meeting_date: '' });
+  const isAta = (cats.data ?? []).find((c) => c.id === meta.category_id)?.name === 'Ata de reunião';
   const [aud, setAud] = useState<AudienceValue>({ kind: 'all', targets: [] });
   const [file, setFile] = useState<File | null>(null);
   const [nv, setNv] = useState({ valid_from: todaySP(), requires_read: false, notes: '' });
@@ -48,14 +49,14 @@ export default function AdminDocumento() {
   const [synced, setSynced] = useState<unknown>(null);
   if (doc.data && doc.data !== synced) {
     setSynced(doc.data);
-    if (doc.data?.doc) setMeta({ title: doc.data.doc.title, description: doc.data.doc.description ?? '', category_id: doc.data.doc.category_id ?? '' });
+    if (doc.data?.doc) setMeta({ title: doc.data.doc.title, description: doc.data.doc.description ?? '', category_id: doc.data.doc.category_id ?? '', meeting_date: doc.data.doc.meeting_date ?? '' });
     if (doc.data?.audience) setAud(doc.data.audience);
   }
   const inv = async () => { await qc.invalidateQueries({ queryKey: ['admin-document', id] }); await qc.invalidateQueries({ queryKey: ['admin-documents'] }); await qc.invalidateQueries({ queryKey: ['document-stats', id] }); };
 
   const saveMeta = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from('documents').update({ title: meta.title.trim(), description: meta.description.trim() || null, category_id: meta.category_id || null }).eq('id', id);
+      const { error } = await supabase.from('documents').update({ title: meta.title.trim(), description: meta.description.trim() || null, category_id: meta.category_id || null, meeting_date: isAta && meta.meeting_date ? meta.meeting_date : null }).eq('id', id);
       if (error) throw error;
       await saveAudience('document', id, aud);
     },
@@ -103,6 +104,7 @@ export default function AdminDocumento() {
               <div className="field"><label htmlFor="ad-t">Título</label><input id="ad-t" className="input" maxLength={160} value={meta.title} onChange={(e) => setMeta({ ...meta, title: e.target.value })} /></div>
               <div className="field"><label htmlFor="ad-d">Descrição</label><textarea id="ad-d" className="textarea" maxLength={1000} value={meta.description} onChange={(e) => setMeta({ ...meta, description: e.target.value })} /></div>
               <div className="field"><label htmlFor="ad-c">Categoria</label><select id="ad-c" className="select" value={meta.category_id} onChange={(e) => setMeta({ ...meta, category_id: e.target.value })}><option value="">Sem categoria</option>{(cats.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+              {isAta && <div className="field"><label htmlFor="ad-dr">Data da reunião</label><input id="ad-dr" type="date" className="input" value={meta.meeting_date} onChange={(e) => setMeta({ ...meta, meeting_date: e.target.value })} /></div>}
               <AudienceEditor value={aud} onChange={setAud} />
               <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={saveMeta.isPending}>Salvar</button>
             </fieldset>

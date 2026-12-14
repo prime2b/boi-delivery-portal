@@ -108,6 +108,24 @@ async function login(page, email, mfaSecret) {
       await snap(ap, 'admin-documento', 1440);
     });
 
+    const ataTitle = `Ata de reunião – 10/12/2026 – Franquia P2 ${run}`;
+    await step('admin cadastra ata de reunião da franquia (data, franquia e título sugerido), envia o arquivo e publica', async () => {
+      await ap.goto(`${BASE}/admin/documentos`);
+      await ap.getByRole('button', { name: 'Novo documento' }).click();
+      await ap.getByLabel('Categoria').selectOption({ label: 'Ata de reunião' });
+      await ap.getByLabel('Data da reunião').fill('2026-12-10');
+      await ap.getByLabel('Reunião com').selectOption({ label: `Franquia P2 ${run}` });
+      await ap.getByRole('button', { name: 'Criar' }).click();
+      await ap.waitForURL(/\/admin\/documentos\/[0-9a-f-]{36}$/);
+      await ap.getByRole('heading', { name: ataTitle, level: 1 }).waitFor();
+      await ap.getByLabel(/^Arquivo/).setInputFiles(pdfFile);
+      await ap.getByRole('button', { name: 'Enviar versão' }).click();
+      await ap.getByText('Nova versão registrada').waitFor();
+      await ap.getByRole('button', { name: 'Publicar' }).click();
+      await ap.getByText('Versão publicada como vigente').waitFor();
+      if ((await ap.getByLabel('Data da reunião').inputValue()) !== '2026-12-10') throw new Error('data da reunião não gravada');
+    });
+
     await step('admin cria comunicado, envia, aprova e publica para toda a rede', async () => {
       await ap.goto(`${BASE}/admin/conecta/novo`);
       await ap.getByLabel('Título').fill(postTitle);
@@ -163,6 +181,15 @@ async function login(page, email, mfaSecret) {
       await tp.getByRole('button', { name: 'Confirmo que li esta versão' }).click();
       await tp.getByText('Leitura confirmada').waitFor();
       await snap(tp, 'documento-detalhe', 1440);
+    });
+    await step('franqueado vê a ata da sua franquia com a data da reunião e o filtro Ata de reunião', async () => {
+      await tp.goto(`${BASE}/portal/documentos`);
+      await tp.getByRole('button', { name: 'Ata de reunião', exact: true }).click();
+      await tp.getByRole('link', { name: ataTitle }).waitFor();
+      await tp.getByText('Reunião de 10/12/2026').waitFor();
+      if (await tp.getByRole('link', { name: docTitle }).count()) throw new Error('filtro de categoria mostrou documento de outra categoria');
+      await tp.getByRole('link', { name: ataTitle }).click();
+      await tp.getByText('Data da reunião').waitFor();
     });
     await step('franqueado vê a campanha e a peça', async () => {
       await tp.goto(`${BASE}/portal/marketing`);

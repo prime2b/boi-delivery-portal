@@ -18,10 +18,10 @@ export default function DocumentoDetalhe() {
     queryKey: ['portal-document', id],
     queryFn: async () => {
       const { data, error } = await supabase.from('documents')
-        .select('id,title,description,document_categories(name),version:document_versions!documents_current_version_fk(id,version,storage_path,file_name,mime,size_bytes,valid_from,requires_read,notes)')
+        .select('id,title,description,meeting_date,document_categories(name),version:document_versions!documents_current_version_fk(id,version,storage_path,file_name,mime,size_bytes,valid_from,requires_read,notes)')
         .eq('id', id).eq('status', 'published').maybeSingle();
       if (error) throw error;
-      return data as unknown as { id: string; title: string; description: string | null; document_categories: { name: string } | null;
+      return data as unknown as { id: string; title: string; description: string | null; meeting_date: string | null; document_categories: { name: string } | null;
         version: { id: string; version: number; storage_path: string; file_name: string; size_bytes: number; valid_from: string; requires_read: boolean; notes: string | null } | null } | null;
     },
   });
@@ -48,6 +48,7 @@ export default function DocumentoDetalhe() {
           {d.description && <p>{d.description}</p>}
           <dl className="grid grid-2" style={{ margin: 0 }}>
             <div><dt className="xs muted">Categoria</dt><dd style={{ margin: 0 }}>{d.document_categories?.name ?? '—'}</dd></div>
+            {d.meeting_date && <div><dt className="xs muted">Data da reunião</dt><dd style={{ margin: 0 }}>{fmtDate(d.meeting_date)}</dd></div>}
             <div><dt className="xs muted">Versão vigente</dt><dd style={{ margin: 0 }}>v{v.version} · desde {fmtDate(v.valid_from)}</dd></div>
             <div><dt className="xs muted">Arquivo</dt><dd style={{ margin: 0 }}>{v.file_name} · {fmtSize(v.size_bytes)}</dd></div>
           </dl>

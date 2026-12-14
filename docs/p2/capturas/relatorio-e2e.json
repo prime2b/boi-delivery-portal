@@ -1,5 +1,5 @@
 {
- "data": "2026-12-14T00:54:34.587Z",
+ "data": "2026-12-14T19:33:35.363Z",
  "resultados": [
   {
    "name": "admin entra com MFA",
@@ -7,6 +7,10 @@
   },
   {
    "name": "admin cria documento, envia versão com leitura obrigatória e publica para a franquia",
+   "ok": true
+  },
+  {
+   "name": "admin cadastra ata de reunião da franquia (data, franquia e título sugerido), envia o arquivo e publica",
    "ok": true
   },
   {
@@ -23,6 +27,10 @@
   },
   {
    "name": "franqueado vê documento obrigatório, abre, baixa e confirma leitura",
+   "ok": true
+  },
+  {
+   "name": "franqueado vê a ata da sua franquia com a data da reunião e o filtro Ata de reunião",
    "ok": true
   },
   {
