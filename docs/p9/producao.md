@@ -211,3 +211,10 @@ Há 4 rascunhos de teste nas filas de revisão: 2 do primeiro teste (formais, po
 - Chave do mapa no navegador: restrição de sites com os dois endereços (feito pelo responsável).
 - Pendente do responsável: "Always Use HTTPS" no Cloudflare; conferir login, convite e recuperação de senha no endereço novo e o mapa.
 - Para desfazer: voltar `site_url`/`uri_allow_list` ao `netlify.app` e os dois secrets para o `netlify.app`.
+
+## Chave do Google Maps: risco aceito (15/12/2026)
+- Em produção existe **uma única chave** do Google Maps, usada no navegador (`VITE_GOOGLE_MAPS_BROWSER_KEY`, visível no código do site) e no servidor (`GOOGLE_MAPS_API_KEY`, função `places`). O ADR-0010 previa duas chaves; em produção ficou uma só.
+- Restrição por **site** na chave única quebra a busca de lugares (o servidor não envia site de origem): erro "Provedor de lugares respondeu 403: Permission denied on the service". Sem a restrição, a busca e o mapa funcionam.
+- Uma tentativa de restringir a chave só às APIs "Maps JavaScript API" e "Places API (New)" também parou o mapa (causa não confirmada; o código só chama `places.googleapis.com/v1` e a Maps JavaScript API). A chave voltou a ficar **sem restrições**.
+- **Decisão do responsável:** manter assim por ora. **Risco:** a chave está pública no código do site e sem restrição, então qualquer pessoa pode usá-la e o custo cai no projeto. Mitigação sem mexer na chave: limite diário de consultas (cota) da Places API (New) e da Maps JavaScript API e alerta de orçamento no Google Cloud.
+- Correção definitiva (não aplicada): duas chaves, a do navegador restrita a sites e à Maps JavaScript API; a do servidor sem restrição de aplicativo e restrita à Places API (New); depois apagar a antiga.
