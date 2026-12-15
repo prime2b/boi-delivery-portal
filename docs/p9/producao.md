@@ -204,3 +204,10 @@ Há 4 rascunhos de teste nas filas de revisão: 2 do primeiro teste (formais, po
 | Antivírus nos arquivos enviados | Descartado | Arquivos enviados não passam por varredura de malware |
 | Teste de restauração do backup na nuvem | Descartado | A restauração pelo painel do Supabase nunca foi ensaiada em nuvem (só localmente, com diferença zero). Em desastre, o tempo e o resultado da restauração são desconhecidos; perda de até 24 h (sem PITR) |
 | Cópia agendada dos arquivos do Storage | Descartado | PDFs, imagens e anexos não têm cópia fora do Supabase; um incidente no Storage perderia esses arquivos. O script `scripts/storage-backup.mjs` continua no repositório para uso manual |
+
+## Domínio de produção: portal.boidelivery.com.br (15/12/2026)
+- Endereço oficial do portal: **https://portal.boidelivery.com.br** (CNAME `portal` → `boi-delivery-portal.netlify.app`, Cloudflare). O `franqueado.boidelivery.com.br` não foi usado: o Netlify bloqueava o domínio por estar o `boidelivery.com.br` (site principal, publicado pelo Bolt.new) em outro projeto; o `portal` foi liberado depois.
+- Supabase de produção (aplicado com autorização do responsável): Auth `site_url` = `https://portal.boidelivery.com.br`; `uri_allow_list` = `https://portal.boidelivery.com.br/**` e `https://boi-delivery-portal.netlify.app/**` (transição); secrets `APP_SITE_URL` = domínio novo e `APP_ALLOWED_ORIGINS` = os dois endereços. CORS das funções conferido para os dois origens.
+- Chave do mapa no navegador: restrição de sites com os dois endereços (feito pelo responsável).
+- Pendente do responsável: "Always Use HTTPS" no Cloudflare; conferir login, convite e recuperação de senha no endereço novo e o mapa.
+- Para desfazer: voltar `site_url`/`uri_allow_list` ao `netlify.app` e os dois secrets para o `netlify.app`.
